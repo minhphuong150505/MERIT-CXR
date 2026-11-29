@@ -71,6 +71,12 @@ Repo đã được dọn về một pipeline (nhánh `cleanup/r1-main-pipeline`;
   hiệu chỉnh nhóm `scripts/residual_pooled_calibration.py`).
 - **Stage 2 báo cáo** = adapter P2 (`meta_cxr_qformer_with_mhcac_prompt` + `--prompt-style paper_context` +
   `--train-cues oracle_mix`, beam 4 / lp 2). Cue R1 đi vào qua `--cue-override`; bước A/B chưa qua quy tắc.
+- **Stage 2 đầy đủ trên OFF + R1 đã chạy xong 2026-11-30** (`~/s2main_20261127/`, công thức P2, mọi kiểm đều qua, giữ
+  epoch 2, val loss 0,94892). Test n = 2.800, beam 4 / lp 2: BLEU-1 0,442 / BLEU-4 0,196 / METEOR 0,194 / ROUGE-L 0,358 /
+  CIDEr 0,437 / BERTScore 0,471, CheXbert micro F1-14 0,5645 (bài báo 0,390 / 0,102 / 0,173 / 0,280 / 0,291 / 0,426).
+  So với P2 (ghép cặp, chỉ mô tả): BERTScore +0,0051, CheXbert micro F1-14 +0,0001, macro F1-5 −0,0150 — đều trong ngưỡng
+  nhiễu seed Stage 2, nên **ngang P2, không tốt hơn**. Không phải điều kiện của bài báo (mô hình đọc indication + FINDINGS
+  lần trước). Chi tiết: `docs/handoff/PLAN-2026-11-27-main-pipeline-eval.md`, "Execution report — phần 2".
 - **Giữ lại có chủ đích:** mã View Fusion ON (hướng novelty), XAI, `record["class_logits"]` (cue_override đọc),
   `oracle_cues.py`.
 

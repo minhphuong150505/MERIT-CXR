@@ -89,3 +89,37 @@ OFF + R1 từ `~/r1table_20261127/table_test.json` (bootstrap 2.000). AUROC khô
 
 OFF + R1 − OFF (cặp): wP −0,0088*, wR +0,0202*, wF1 +0,0190 [+0,0171, +0,0209], F1-5 +0,0365 [+0,0328, +0,0405], macro
 recall −0,0006 (CI qua 0). ON − OFF+R1 chưa bootstrap cặp.
+
+## Execution report — phần 2, Stage 2 đầy đủ trên OFF + R1 (GPU 2026-11-27 17:38 → 2026-11-30 00:05, `~/s2main_20261127/`)
+
+Checkout `~/Meta-CXR-s2main` ở `9367c52`, manifest v3. **Mọi kiểm đều qua:** Stage-1 load `missing=758 unexpected=0`;
+"train R1 override" (91.528 study PL, đổi cue 20.091 study / 25.440 ô, khớp OFF 1,0), "val R1 override" (714 PL, đổi 170 /
+220), test "[cues] override" (1.088 PL, đổi 450 / 609; cả beam và greedy); adapter có `adapter_model.safetensors` +
+`img_proj.pt`; `n_failed 0` ở cả hai lượt sinh (2.800 / 2.800); log kết thúc `S2MAIN_ALL_DONE`.
+
+Train: epoch 1 train 1,01238 / val 0,98335; **epoch 2 train 0,84234 / val 0,94892 (giữ epoch 2)**; train 49h25m (17:38 → 19:04 ngày 29), sinh beam 2h58m, greedy 1h51m. (P2: val 0,95619,
+Stage 1 khác nên không so được trực tiếp.)
+
+**Test n = 2.800, giao thức bài báo (không phải điều kiện của bài báo: mô hình đọc indication + FINDINGS lần trước):**
+
+| | BLEU-1 | BLEU-4 | METEOR | ROUGE-L | CIDEr | BERTScore | CheXbert micro F1-14 | macro F1-14 | micro F1-5 | macro F1-5 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **OFF + R1, beam 4 / lp 2 (số chính)** | 0,442 | 0,196 | 0,194 | 0,358 | 0,437 | 0,471 | 0,5645 | 0,4268 | 0,6069 | 0,5359 |
+| OFF + R1, greedy | 0,380 | 0,171 | 0,180 | 0,355 | 0,366 | 0,476 | 0,5662 | 0,4297 | 0,6056 | 0,5392 |
+| P2 (ON), beam — đã báo cáo | 0,434 | 0,190 | 0,190 | 0,355 | 0,416 | 0,466 | 0,5644 | 0,4253 | 0,6148 | 0,5509 |
+| P2 (ON), greedy | 0,376 | 0,168 | 0,177 | 0,354 | 0,375 | 0,474 | 0,5631 | 0,4242 | 0,6087 | 0,5417 |
+| Bài báo META-CXR | 0,390 | 0,102 | 0,173 | 0,280 | 0,291 | 0,426 | — | — | — | — |
+
+Hàng P2 tái hiện đúng số đã báo cáo (0,434 / 0,190 / 0,190 / 0,355 / 0,416 / 0,466; CheXbert micro F1-14 0,564).
+Độ dài trung vị: beam 48 từ (P2 47), greedy 39 (P2 39).
+
+**OFF + R1 beam − P2 beam, ghép cặp theo `sample_key`, bootstrap 2.000 (chỉ MÔ TẢ):** BERTScore +0,0051 [+0,0015; +0,0088],
+ROUGE-L +0,0033 [+0,0000; +0,0067], BLEU-4 +0,0044 [+0,0007; +0,0084], CIDEr +0,0210 [−0,0096; +0,0513], lexicon CE
+−0,0041 (CI qua 0); CheXbert micro F1-14 +0,0001 [−0,0088; +0,0092], macro F1-14 +0,0014 (CI qua 0), micro F1-5 −0,0078
+[−0,0191; +0,0036], macro F1-5 −0,0150 [−0,0299; −0,0003]. 146 / 2.800 báo cáo trùng từng chữ.
+
+**Đọc (theo quy tắc chốt trước):** mọi hiệu nằm trong NB Stage 2 (BERTScore 0,0054, CheXbert micro F1-14 0,0192), kể cả
+những hiệu có CI loại 0 — một seed mỗi bên, Stage 1 và cohort `oracle_mix` khác nhau, nên KHÔNG đọc là khác biệt. Kết
+luận: Stage 2 trên Stage 1 của pipeline chính (OFF + R1) cho chất lượng báo cáo **ngang** P2 (ON); việc đổi Stage 1 sang
+OFF + R1 không làm Stage 2 tệ đi và cũng không chứng minh được tốt hơn. F1-5 (CheXbert) hơi thấp hơn, macro F1-5 có CI
+chạm biên 0, vẫn trong NB. Chỉ số tổng hợp ở `~/s2main_20261127/score/{paper_protocol,ce_chexbert}.json` trên máy train.

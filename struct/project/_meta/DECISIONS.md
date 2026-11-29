@@ -1454,3 +1454,8 @@ trùng 20/20 từng chữ (cần `env_config` trỏ manifest v3 cho Stage 2).
 được tính và đưa vào Stage 2 làm cue (`--cue-rule cutpoints`, file trong `configs/stage1_cutpoints/`). Thay phần
 "headline = cutpoint" của quyết định 2026-10-10; không đổi code (`evaluate_stage1.py` không `--cutpoints` đã là argmax).
 Lượt Stage 2 đang chạy (`~/s2main_20261127/`) giữ cue cutpoint. Số: `docs/BAO_CAO_STAGE1_ARGMAX_2026-11-27.md`.
+
+**Bổ sung 2026-11-30 — kết quả Stage 2 của pipeline chính.** Lượt Stage 2 đầy đủ trên OFF + R1 (cue cutpoint, công thức P2)
+xong, mọi kiểm qua. Test n = 2.800, beam: BERTScore 0,471, CheXbert micro F1-14 0,5645; so với P2 mọi hiệu nằm trong NB
+Stage 2 (một seed mỗi bên) → ngang P2. Số đầy đủ: `docs/handoff/PLAN-2026-11-27-main-pipeline-eval.md` (phần 2). Không đổi
+code. Chọn adapter nào để báo cáo là quyết định của user.

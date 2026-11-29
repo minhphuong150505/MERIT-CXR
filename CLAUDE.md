@@ -54,6 +54,13 @@ any number):** Stage-1 paper-protocol table = `residual_stack.py --save-arms` (o
 `~/nomv_probe_20261024/cutpoints_nomv.json` is GONE from the host (the directory was deleted); it is now tracked as
 `configs/stage1_cutpoints/run_20261024_nomv.json`, refitted from OFF's val npz and bit-identical to `off_cut` in step
 B's `r1_val.npz`. Use that path everywhere the old one appears.
+✅ **Stage 2 full run on OFF + R1 DONE 2026-11-30 (`~/s2main_20261127/`, P2 recipe, every guard passed, epoch 2 kept,
+val loss 0.94892):** test n=2,800, beam 4 / lp 2: BLEU-1 0.442 / BLEU-4 0.196 / METEOR 0.194 / ROUGE-L 0.358 / CIDEr 0.437 /
+BERTScore 0.471, CheXbert micro F1-14 0.5645, macro F1-14 0.4268, micro / macro F1-5 0.6069 / 0.5359 (greedy 0.380 / 0.171 /
+0.180 / 0.355 / 0.366 / 0.476, CheXbert 0.5662). Paired vs P2 beam (descriptive, by the pre-declared rule): BERTScore
++0.0051 [+0.0015, +0.0088], CheXbert micro F1-14 +0.0001, macro F1-5 -0.0150 [-0.0299, -0.0003] -- all within the Stage-2
+NB (0.0054 / 0.0192), one seed each, so **Stage 2 on OFF + R1 is level with P2, not better**. Not the paper's conditions
+(indication + prior FINDINGS). Record: the plan's "Execution report — phần 2".
 ⚠ The `mimic_cxr_full.yaml` edit changes its size/mtime, so in a checkout that pulls it the Stage-2
 `cohort_id` and the `oracle_mix` draw change (the mtime trap below); the user accepted this.
 ✅ **Verified on the training host 2026-11-27** (`~/d029check_20261127/`, fresh clone of `53b86b2` at
