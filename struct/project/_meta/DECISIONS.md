@@ -1459,3 +1459,10 @@ Lượt Stage 2 đang chạy (`~/s2main_20261127/`) giữ cue cutpoint. Số: `d
 xong, mọi kiểm qua. Test n = 2.800, beam: BERTScore 0,471, CheXbert micro F1-14 0,5645; so với P2 mọi hiệu nằm trong NB
 Stage 2 (một seed mỗi bên) → ngang P2. Số đầy đủ: `docs/handoff/PLAN-2026-11-27-main-pipeline-eval.md` (phần 2). Không đổi
 code. Chọn adapter nào để báo cáo là quyết định của user.
+
+## D-031 — Số Stage 2 báo cáo = adapter của pipeline chính (2026-11-30)
+
+**Quyết định của user:** adapter Stage 2 báo cáo là lượt `~/s2main_20261127/` (công thức P2, Stage 1 = OFF + R1, cue
+cutpoint). Test n = 2.800, beam 4 / lp 2: BLEU-1 0,442 / BLEU-4 0,196 / METEOR 0,194 / ROUGE-L 0,358 / CIDEr 0,437 /
+BERTScore 0,471, CheXbert micro F1-14 0,5645. Thay adapter P2 (`~/stage2_p2_20261011`, Stage 1 ON), nay chỉ là hàng đối
+chiếu; hai bên ngang nhau trong NB Stage 2. Lý do: Stage 1 và Stage 2 báo cáo cùng một pipeline (D-029). Không đổi code.

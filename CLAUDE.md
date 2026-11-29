@@ -21,8 +21,11 @@ group of deletions):
   (`scripts/residual_stack.py`, experts from `scripts/lateral_lora_fit.py`, features from
   `scripts/lateral_lora_cache.py` / `encoder_probe_features.py`); calibration
   `scripts/residual_pooled_calibration.py`. Test reading: the "Residual-lateral" bullets below.
-- **Stage 2 reported** = the P2 adapter (`meta_cxr_qformer_with_mhcac_prompt` + `--prompt-style
-  paper_context` + `--train-cues oracle_mix`, beam 4 / lp 2). R1 cues go in through `--cue-override`
+- **Stage 2 reported (D-031, user decision 2026-11-30)** = the MAIN-PIPELINE adapter `~/s2main_20261127/full/adapters/...`
+  (P2 recipe -- `meta_cxr_qformer_with_mhcac_prompt` + `--prompt-style paper_context` + `--train-cues oracle_mix`,
+  beam 4 / lp 2 -- trained on OFF Stage 1 with R1 cutpoint cues; test n=2,800 BERTScore 0.471, CheXbert micro F1-14
+  0.5645). The older P2 adapter (`~/stage2_p2_20261011`, Stage 1 = fusion ON) is now the comparison row only; every
+  "reported P2" sentence below is history. R1 cues go in through `--cue-override`
   (`training/dataio/cue_override.py`, `scripts/r1_stage2_cues.py`); step A/B did not pass their rule.
 - **Kept on purpose:** View Fusion ON code (early fusion, StreamAdapters, MPC, view consistency — the
   novelty direction), XAI (`training/explainability/`, `scripts/explain_stage2.py`,

@@ -69,8 +69,10 @@ Repo đã được dọn về một pipeline (nhánh `cleanup/r1-main-pipeline`;
   lateral R1 cộng ở đầu ra cho study có ảnh frontal + lateral (`scripts/residual_stack.py`, chuyên gia từ
   `scripts/lateral_lora_fit.py`, đặc trưng từ `scripts/lateral_lora_cache.py` / `encoder_probe_features.py`;
   hiệu chỉnh nhóm `scripts/residual_pooled_calibration.py`).
-- **Stage 2 báo cáo** = adapter P2 (`meta_cxr_qformer_with_mhcac_prompt` + `--prompt-style paper_context` +
-  `--train-cues oracle_mix`, beam 4 / lp 2). Cue R1 đi vào qua `--cue-override`; bước A/B chưa qua quy tắc.
+- **Stage 2 báo cáo (D-031, quyết định của user 2026-11-30)** = adapter của pipeline chính `~/s2main_20261127/`
+  (công thức P2: `meta_cxr_qformer_with_mhcac_prompt` + `--prompt-style paper_context` + `--train-cues oracle_mix`,
+  beam 4 / lp 2; train trên Stage 1 OFF với cue cutpoint + R1). Adapter P2 cũ (`~/stage2_p2_20261011`, Stage 1 ON) chỉ
+  còn là hàng đối chiếu. Cue R1 đi vào qua `--cue-override`; bước A/B chưa qua quy tắc.
 - **Stage 2 đầy đủ trên OFF + R1 đã chạy xong 2026-11-30** (`~/s2main_20261127/`, công thức P2, mọi kiểm đều qua, giữ
   epoch 2, val loss 0,94892). Test n = 2.800, beam 4 / lp 2: BLEU-1 0,442 / BLEU-4 0,196 / METEOR 0,194 / ROUGE-L 0,358 /
   CIDEr 0,437 / BERTScore 0,471, CheXbert micro F1-14 0,5645 (bài báo 0,390 / 0,102 / 0,173 / 0,280 / 0,291 / 0,426).

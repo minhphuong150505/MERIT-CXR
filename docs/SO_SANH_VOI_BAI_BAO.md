@@ -1,5 +1,25 @@
 # So sánh kết quả với bài báo META-CXR
 
+> **⚠ Cập nhật 2026-11-30 (D-029, D-030, D-031) — số chính hiện tại là của pipeline OFF + R1; phần còn lại của tài liệu
+> (Stage 1 = `run_20261005_paper` theo cutpoint, Stage 2 = adapter P2) là lịch sử.**
+>
+> | Chỉ số | Bài báo | Đề tài (pipeline chính) | Chênh lệch |
+> |---|---|---|---|
+> | F1 có trọng số, 14 bệnh (giai đoạn 1, argmax) | 0,73 | 0,793 | +0,063 |
+> | F1 trung bình 5 bệnh (giai đoạn 1, argmax) | 0,701 | 0,692 | −0,009 |
+> | BLEU-1 (giai đoạn 2, beam 4) | 0,390 | 0,442 | +0,052 |
+> | BLEU-4 | 0,102 | 0,196 | +0,094 |
+> | METEOR | 0,173 | 0,194 | +0,021 |
+> | ROUGE-L | 0,280 | 0,358 | +0,078 |
+> | CIDEr | 0,291 | 0,437 | +0,146 |
+> | BERTScore | 0,426 | 0,471 | +0,045 |
+> | F1 hiệu quả lâm sàng (CheXbert macro, 14 bệnh) | 0,428 | 0,427 | −0,001 |
+>
+> Giai đoạn 1: test 3.269 study, argmax (giao thức bài báo), [`BAO_CAO_STAGE1_ARGMAX_2026-11-27.md`](BAO_CAO_STAGE1_ARGMAX_2026-11-27.md).
+> Giai đoạn 2: test 2.800 study, adapter `~/s2main_20261127/` (công thức P2 trên Stage 1 OFF + cue R1),
+> [`handoff/PLAN-2026-11-27-main-pipeline-eval.md`](handoff/PLAN-2026-11-27-main-pipeline-eval.md) phần 2. Không phải điều
+> kiện của bài báo: mô hình giai đoạn 2 đọc thêm indication và FINDINGS lần trước.
+
 Cập nhật 2026-10-15 (thêm giải mã MBR ở mục 2.2). Hai checkpoint được báo cáo, cấu hình huấn
 luyện, kết quả theo các phép đo của bài báo và nguyên nhân sai khác. Chỉ số tổng hợp, không có
 văn bản báo cáo hay ID bệnh nhân.
