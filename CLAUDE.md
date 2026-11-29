@@ -64,6 +64,9 @@ BERTScore 0.471, CheXbert micro F1-14 0.5645, macro F1-14 0.4268, micro / macro 
 +0.0051 [+0.0015, +0.0088], CheXbert micro F1-14 +0.0001, macro F1-5 -0.0150 [-0.0299, -0.0003] -- all within the Stage-2
 NB (0.0054 / 0.0192), one seed each, so **Stage 2 on OFF + R1 is level with P2, not better**. Not the paper's conditions
 (indication + prior FINDINGS). Record: the plan's "Execution report — phần 2".
+🧪 **Stage 2 with the PAPER's configuration on OFF (user-approved 2026-11-30, running, `~/s2paper_20261130/`):** `--prompt-style
+paper`, Eq. 22 cues (`configs/stage1_thresholds_eq22/run_20261024_nomv.json`, fitted on OFF's val), `--train-cues predicted`,
+LoRA r8/a16, lr 1e-4, 2 epochs, no R1. Descriptive only. Plan: `docs/handoff/PLAN-2026-11-30-stage2-paper-repro.md`.
 ⚠ The `mimic_cxr_full.yaml` edit changes its size/mtime, so in a checkout that pulls it the Stage-2
 `cohort_id` and the `oracle_mix` draw change (the mtime trap below); the user accepted this.
 ✅ **Verified on the training host 2026-11-27** (`~/d029check_20261127/`, fresh clone of `53b86b2` at

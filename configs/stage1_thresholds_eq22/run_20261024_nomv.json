@@ -1,0 +1,81 @@
+{
+  "format": "meta_cxr_per_class_roc_distance_v1",
+  "metadata": {
+    "num_samples": 1808,
+    "rule": "per (finding, class): argmin sqrt((1-TPR)^2 + FPR^2) on the one-vs-rest ROC (META-CXR Eq. 22)",
+    "source": "/home/phuong/run_20261024_nomv/phase1c/mimic_cxr_full_blip2/result/val_predictions_epoch_best.npz",
+    "split": "val"
+  },
+  "thresholds": {
+    "Atelectasis": {
+      "negative": 0.43582233786582947,
+      "positive": 0.5006120204925537,
+      "uncertain": 0.06581742316484451
+    },
+    "Cardiomegaly": {
+      "negative": 0.178507000207901,
+      "positive": 0.6764155030250549,
+      "uncertain": 0.1344708949327469
+    },
+    "Consolidation": {
+      "negative": 0.6884005069732666,
+      "positive": 0.254262238740921,
+      "uncertain": 0.035010021179914474
+    },
+    "Edema": {
+      "negative": 0.3128356337547302,
+      "positive": 0.4479576051235199,
+      "uncertain": 0.19173069298267365
+    },
+    "Enlarged Cardiomediastinum": {
+      "negative": 0.6395660042762756,
+      "positive": 0.09086915850639343,
+      "uncertain": 0.24338513612747192
+    },
+    "Fracture": {
+      "negative": 0.9307980537414551,
+      "positive": 0.06538127362728119,
+      "uncertain": 0.0034873310942202806
+    },
+    "Lung Lesion": {
+      "negative": 0.921527624130249,
+      "positive": 0.07081007212400436,
+      "uncertain": 0.007759868633002043
+    },
+    "Lung Opacity": {
+      "negative": 0.433518648147583,
+      "positive": 0.46770933270454407,
+      "uncertain": 0.05194944888353348
+    },
+    "No Finding": {
+      "negative": 0.8542903065681458,
+      "positive": 0.14686934649944305,
+      "uncertain": null
+    },
+    "Pleural Effusion": {
+      "negative": 0.36209672689437866,
+      "positive": 0.5624253749847412,
+      "uncertain": 0.0721965879201889
+    },
+    "Pleural Other": {
+      "negative": 0.9321951866149902,
+      "positive": 0.06135496124625206,
+      "uncertain": 0.020670032128691673
+    },
+    "Pneumonia": {
+      "negative": 0.5741846561431885,
+      "positive": 0.3117985427379608,
+      "uncertain": 0.17946521937847137
+    },
+    "Pneumothorax": {
+      "negative": 0.735135018825531,
+      "positive": 0.24623987078666687,
+      "uncertain": 0.014339135959744453
+    },
+    "Support Devices": {
+      "negative": 0.20772764086723328,
+      "positive": 0.7988641262054443,
+      "uncertain": 0.0025415460113435984
+    }
+  }
+}

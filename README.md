@@ -79,6 +79,9 @@ Repo đã được dọn về một pipeline (nhánh `cleanup/r1-main-pipeline`;
   So với P2 (ghép cặp, chỉ mô tả): BERTScore +0,0051, CheXbert micro F1-14 +0,0001, macro F1-5 −0,0150 — đều trong ngưỡng
   nhiễu seed Stage 2, nên **ngang P2, không tốt hơn**. Không phải điều kiện của bài báo (mô hình đọc indication + FINDINGS
   lần trước). Chi tiết: `docs/handoff/PLAN-2026-11-27-main-pipeline-eval.md`, "Execution report — phần 2".
+- **Đang chạy (2026-11-30): Stage 2 theo cấu hình bài báo trên Stage 1 OFF** (`--prompt-style paper`, cue Eq. 22 trong
+  `configs/stage1_thresholds_eq22/run_20261024_nomv.json`, cue lúc train từ MHCAC, LoRA r8/a16, 2 epoch, không R1). Lượt mô
+  tả: `docs/handoff/PLAN-2026-11-30-stage2-paper-repro.md`.
 - **Giữ lại có chủ đích:** mã View Fusion ON (hướng novelty), XAI, `record["class_logits"]` (cue_override đọc),
   `oracle_cues.py`.
 
