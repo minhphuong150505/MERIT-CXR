@@ -48,7 +48,7 @@ class TemporalTargetPolicy(str, Enum):
 # Confidence-bin cut points. These are placeholders that MUST be re-derived on the
 # validation set before ``probability_bins`` is used in a real run; using raw or
 # uncalibrated probabilities here would put unjustified confidence words in the
-# prompt. Documented in stage2_prompt_design.md.
+# prompt. Documented in stage2_prompt_design.md (removed 2026-12-01).
 HIGH_CONFIDENCE = 0.85
 MODERATE_CONFIDENCE = 0.60
 
@@ -63,7 +63,7 @@ def confidence_bin(probability: float) -> str:
 
 # Temporal / interval-change cues. Word-boundaried and case-insensitive. Used both
 # by the prompt guard wording and by the target audit / rewrite policy. This is a
-# lexical heuristic, not a clinical judgement -- see stage2_temporal_target_audit.md.
+# lexical heuristic, not a clinical judgement -- see stage2_temporal_target_audit.md (removed 2026-12-01).
 _TEMPORAL_PATTERNS = [
     r"compared (?:with|to) (?:the )?prior",
     r"comparison (?:with|to) (?:the )?prior",
@@ -179,7 +179,7 @@ def apply_temporal_target_policy(
     ``new_target is None`` means "exclude this sample". ``keep`` is the identity
     (backward compatible). This is deliberately not auto-applied by training; a
     run opts in via config and the choice is recorded. See
-    stage2_temporal_target_audit.md.
+    stage2_temporal_target_audit.md (removed 2026-12-01).
     """
     if policy is TemporalTargetPolicy.KEEP or prior_available:
         return target, "kept"

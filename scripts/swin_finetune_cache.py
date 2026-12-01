@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """uint8 cache of MedCLIP-Swin's 224x224 input, for the Swin fine-tune probe.
 
-Plan and reading rule: ``docs/handoff/PLAN-2026-10-31-swin-finetune-probe.md``. Same
+Plan and reading rule: ``docs/handoff/PLAN-2026-10-31-swin-finetune-probe.md`` (removed 2026-12-01). Same
 studies, order, labels and keys as ``scripts/encoder_probe_features.py`` (anchor image
 only, clean, seeded ``--limit`` subset), but instead of features it stores the image
 ``medclip_preprocess`` builds BEFORE ``/255`` and the MedCLIP mean/std: padded to a black

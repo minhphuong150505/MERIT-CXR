@@ -4,7 +4,7 @@
 
 # NHIỆM VỤ: Huấn luyện META-Former + MHCAC theo đúng 3 pha của bài báo META-CXR
 
-Repo: ~/Meta-CXR. Đọc CLAUDE.md, docs/handoff/README.md và file bàn giao blank-as-negative (PLAN-2026-09-24-blank-as-negative.md). Nhiệm vụ này chạy TRÊN cấu hình đó: blank → negative, 14 nhãn, mention gate tắt, `ignore_uncertain`.
+Repo: ~/Meta-CXR. Đọc CLAUDE.md, docs/handoff/README.md và file bàn giao blank-as-negative (PLAN-2026-09-24-blank-as-negative.md (removed 2026-12-01)). Nhiệm vụ này chạy TRÊN cấu hình đó: blank → negative, 14 nhãn, mention gate tắt, `ignore_uncertain`.
 Tạo file bàn giao: docs/handoff/PLAN-2026-09-24-meta-former-3phase.md (chép prompt này vào phần Plan). Khi xong, nối `## Execution report` vào cùng file.
 
 ## Nguồn sự thật
@@ -88,7 +88,7 @@ Không có khối `phases` thì chạy như cũ (một pha), để các run cũ 
 - KHÔNG chạy full 3 pha. Chờ người dùng duyệt execution report.
 
 ### G. Tài liệu (cùng commit)
-- README, CLAUDE.md, docs/so_sanh_voi_repo_goc.md: thêm mục "META-Former 3 pha theo bài báo". Ghi rõ nguồn là bài báo, không phải code gốc.
+- README, CLAUDE.md, docs/so_sanh_voi_repo_goc.md (removed 2026-12-01): thêm mục "META-Former 3 pha theo bài báo". Ghi rõ nguồn là bài báo, không phải code gốc.
 - struct/project/_meta/DECISIONS.md: ghi quyết định bật lại ITC/ITM/LM (ở pha 1a và 1c) cùng Swin. Lý do mới: tách pha + encoder đóng băng → feature cache → batch lớn. Ghi rõ đây là quyết định của người dùng, và tham chiếu lịch sử bật/tắt cũ trong CLAUDE.md.
 
 ### H. Đo tác động của ITC/ITM/LM lên phân loại (chỉ đo, không đổi thiết kế)

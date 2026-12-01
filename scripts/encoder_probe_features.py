@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Per-encoder features (global vector + coarse token grid) for the encoder probe.
 
-Reading rule and design: ``docs/handoff/PLAN-2026-10-31-encoder-probe.md``. For every
+Reading rule and design: ``docs/handoff/PLAN-2026-10-31-encoder-probe.md`` (removed 2026-12-01). For every
 study of a split (or a seeded subset), the ANCHOR image only, clean (no training
 augmentation), pretrained encoders, this writes per encoder ``<name>_global.npy``
 ``[N, Dg]`` and ``<name>_grid.npy`` ``[N, T, D]`` (float16 memmaps), plus

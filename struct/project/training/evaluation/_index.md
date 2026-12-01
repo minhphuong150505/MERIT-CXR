@@ -146,7 +146,7 @@ Xem [CALL_GRAPH.md §4](../../_meta/CALL_GRAPH.md#4-evaluation--top-down).
 - `error_analysis.py` là **nơi duy nhất ngoài test** dùng `safety/` — cụ thể là
   `safety/claims.py`. Phần còn lại của `safety/` chưa được nối.
 
-- ⚠ `docs/evaluator_audit.md` và `docs/evaluator_validation.md` là **biên bản tại
+- ⚠ `docs/evaluator_audit.md` và `docs/evaluator_validation.md` (removed 2026-12-01) là **biên bản tại
   một thời điểm**. Kiểm lại với code trước khi trích dẫn.
 
 ## Related documentation

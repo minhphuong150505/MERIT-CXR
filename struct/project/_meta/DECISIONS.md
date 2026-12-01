@@ -911,7 +911,7 @@ explanation-aware nói chung là sai.
 weight đã tính lại trên máy train (train, mức study): âm tính là đa số ở mọi
 nhãn, 7/14 `w_pos` chạm cap 10; No Finding 74.305 dương / 146.074 âm. Smoke 1
 epoch sạch; **chưa có run đầy đủ**. Xem
-`docs/handoff/PLAN-2026-09-24-blank-as-negative.md`.
+`docs/handoff/PLAN-2026-09-24-blank-as-negative.md` (removed 2026-12-01).
 
 **Đảo ngược** mục "Ô trống CheXpert bị mask; chọn checkpoint theo val loss;
 manifest v2 (2026-08-14)" ở trên, chỉ riêng phần ô trống. Phần chọn checkpoint
@@ -1278,7 +1278,7 @@ PromptMRG (Jin et al., AAAI 2024) dùng loss này trên MIMIC-CXR: macro F1 CE
 **Hệ quả.** Không tương thích ngược về mặt cấu hình: `class_weights` và
 `logit_adjustment` không được đặt cùng lúc. Checkpoint cũ vẫn load (offset không
 lưu vào state dict). Val loss không còn so được với các run dùng `class_weights`.
-Kết quả GPU: xem `docs/handoff/PLAN-2026-10-01-logit-adjusted-loss.md`.
+Kết quả GPU: xem `docs/handoff/PLAN-2026-10-01-logit-adjusted-loss.md` (removed 2026-12-01).
 
 ## D-026 — Siêu tham số MHCAC theo bài báo (2026-10-05)
 
@@ -1391,7 +1391,7 @@ góc chụp như lúc dựng record Stage 2 (`eval_mode_modules: [view_fusion]`)
 **Hệ quả.** Checkpoint của 1q thiếu block encoder 1c đã mở (`keep` chỉ là hợp các `trainable`) →
 chỉ dùng qua `scripts/merge_qformer_refit.py`, file gộp từ chối nếu tensor nào ngoài Q-Former lệch.
 Stage 2 dựng mô hình với `--stage1-options model.qformer_input_norm=per_stream`. Khác thứ tự bài
-báo (Q-Former train sau MHCAC). Cổng và quy tắc: `docs/handoff/PLAN-2026-10-15-qformer-refit.md`.
+báo (Q-Former train sau MHCAC). Cổng và quy tắc: `docs/handoff/PLAN-2026-10-15-qformer-refit.md` (removed 2026-12-01).
 
 **Cập nhật 2026-11-27:** toàn bộ mã của D-028 (pha `phase1q`, `qformer_input_norm`,
 `lambda_query_diversity`, `qformer_dropout`, `eval_mode_modules`,
@@ -1447,3 +1447,27 @@ Bộ test CPU ở máy phát triển: 21 lỗi nền (thiếu torchvision/transf
 **Kiểm trên máy train 2026-11-27** (`~/d029check_20261127/`, clone `53b86b2`): bộ test 1.244 đạt / 0 lỗi / 2 bỏ qua;
 OFF val evaluate-only trùng npz đã lưu từng bit (6/6 mảng); adapter P2 sinh lại 20 study test của G0 2026-10-28
 trùng 20/20 từng chữ (cần `env_config` trỏ manifest v3 cho Stage 2).
+
+## D-030 — Chấm Stage 1 bằng argmax; cutpoint chỉ cho cue Stage 2 (2026-11-27)
+
+**Quyết định của user:** argmax (giao thức bài báo) là luật chấm điểm mô hình Stage 1; hai cutpoint fit trên val vẫn
+được tính và đưa vào Stage 2 làm cue (`--cue-rule cutpoints`, file trong `configs/stage1_cutpoints/`). Thay phần
+"headline = cutpoint" của quyết định 2026-10-10; không đổi code (`evaluate_stage1.py` không `--cutpoints` đã là argmax).
+Lượt Stage 2 đang chạy (`~/s2main_20261127/`) giữ cue cutpoint. Số: `docs/BAO_CAO_STAGE1_ARGMAX_2026-11-27.md`.
+
+**Bổ sung 2026-11-30 — kết quả Stage 2 của pipeline chính.** Lượt Stage 2 đầy đủ trên OFF + R1 (cue cutpoint, công thức P2)
+xong, mọi kiểm qua. Test n = 2.800, beam: BERTScore 0,471, CheXbert micro F1-14 0,5645; so với P2 mọi hiệu nằm trong NB
+Stage 2 (một seed mỗi bên) → ngang P2. Số đầy đủ: `docs/handoff/PLAN-2026-11-27-main-pipeline-eval.md` (phần 2). Không đổi
+code. Chọn adapter nào để báo cáo là quyết định của user.
+
+## D-031 — Số Stage 2 báo cáo = adapter của pipeline chính (2026-11-30)
+
+**Quyết định của user:** adapter Stage 2 báo cáo là lượt `~/s2main_20261127/` (công thức P2, Stage 1 = OFF + R1, cue
+cutpoint). Test n = 2.800, beam 4 / lp 2: BLEU-1 0,442 / BLEU-4 0,196 / METEOR 0,194 / ROUGE-L 0,358 / CIDEr 0,437 /
+BERTScore 0,471, CheXbert micro F1-14 0,5645. Thay adapter P2 (`~/stage2_p2_20261011`, Stage 1 ON), nay chỉ là hàng đối
+chiếu; hai bên ngang nhau trong NB Stage 2. Lý do: Stage 1 và Stage 2 báo cáo cùng một pipeline (D-029). Không đổi code.
+
+**Bổ sung 2026-12-01 — tái hiện Stage 2 theo cấu hình bài báo (user duyệt 2026-11-30).** Prompt `paper`, cue Eq. 22
+fit trên val của OFF (`configs/stage1_thresholds_eq22/run_20261024_nomv.json`), cue lúc train từ MHCAC, LoRA r8/a16, 2 epoch,
+Stage 1 OFF không R1. Test beam: BLEU-1 0,363 / BLEU-4 0,100 / METEOR 0,143 / ROUGE-L 0,268 / CIDEr 0,160 / BERTScore 0,371,
+CheXbert micro F1-14 0,493. Lượt mô tả; không đổi D-031. Số: `docs/handoff/PLAN-2026-11-30-stage2-paper-repro.md`.

@@ -34,6 +34,6 @@ Ghi báo cáo.
 
 ## Developer notes
 Kết quả script này là đầu vào cho quyết định `temporal_target_policy`. Xem
-`docs/stage2_temporal_target_audit.md` (biên bản cũ — kiểm lại với dữ liệu hiện tại).
+`docs/stage2_temporal_target_audit.md` (removed 2026-12-01) (biên bản cũ — kiểm lại với dữ liệu hiện tại).
 
 ← [`_index.md`](_index.md) · [HOME](../../HOME.md)

@@ -1,4 +1,4 @@
-"""Pins the encoder-probe helpers (docs/handoff/PLAN-2026-10-31-encoder-probe.md)."""
+"""Pins the encoder-probe helpers (docs/handoff/PLAN-2026-10-31-encoder-probe.md (removed 2026-12-01))."""
 
 import importlib.util
 from pathlib import Path

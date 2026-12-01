@@ -7,7 +7,7 @@ Bối cảnh lâm sàng của một study cho prompt Stage 2: mục INDICATION/H
 chính báo cáo và FINDINGS của **lần chụp trước gần nhất** của cùng bệnh nhân. Bằng
 chứng: chép FINDINGS lần trước (không học gì) đã ngang bài báo ở BLEU-1/BLEU-4 và hơn
 mô hình v3 0,12 CE lexicon; 90% FINDINGS test có ngôn ngữ so sánh thời gian
-(`docs/TONG_HOP_2026-10-11.md`).
+(`docs/TONG_HOP_2026-10-11.md` (removed 2026-12-01)).
 
 ## Quy tắc chống rò rỉ (`tests/test_study_context.py`)
 - lần trước = study **sớm hơn hẳn** (StudyDate + StudyTime, `merge_asof` với
