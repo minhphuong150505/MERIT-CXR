@@ -36,3 +36,38 @@ cặp theo `sample_key`, bootstrap 2.000. Hiệu nằm trong NB Stage 2 (BERTSco
 đọc là khác biệt. Lượt này khác pipeline chính ở nhiều điểm cùng lúc (prompt, cue rule, cue lúc train, LoRA, lr, Stage 1
 không R1), nên hiệu với pipeline chính KHÔNG quy được cho một thay đổi nào. Tham chiếu lịch sử: v3 (paper mode, Stage 1
 ON, 1 epoch, beam) 0,357 / 0,098 / 0,137 / 0,265 / 0,128 / 0,369 — không ghép cặp được (khác khoá).
+
+## Execution report (GPU 2026-11-30 00:35 → 2026-12-01 18:04, `~/s2paper_20261130/`)
+
+Checkout `~/Meta-CXR-s2paper` ở `2caa0b7`. **Mọi kiểm đều qua:** file Eq. 22 tracked trùng bản fit trên host; manifest
+v3; smoke 00:36 → 00:40; adapter r 8 / alpha 16 / prompt `paper` (smoke và full); Stage-1 load `unexpected=0`; mỗi lượt sinh
+`n_written 2800`, `n_failed 0`; log kết thúc `S2PAPER_ALL_DONE`.
+
+Train ~18h mỗi epoch (~1,35 it/s, nhanh hơn P2): epoch 1 train 1,07458 / val 1,04485; **epoch 2 train 0,93272 / val
+1,03259 (giữ epoch 2)**; xong 2026-12-01 13:42. Sinh beam 2h36m, greedy 1h34m.
+
+**Test n = 2.800, giao thức bài báo:**
+
+| | BLEU-1 | BLEU-4 | METEOR | ROUGE-L | CIDEr | BERTScore | CheXbert micro F1-14 | macro F1-14 | micro F1-5 | macro F1-5 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Cấu hình bài báo, beam 4 / lp 2** | 0,363 | 0,100 | 0,143 | 0,268 | 0,160 | 0,371 | 0,4931 | 0,3176 | 0,5429 | 0,4752 |
+| Cấu hình bài báo, greedy | 0,228 | 0,061 | 0,110 | 0,237 | 0,101 | 0,322 | 0,3950 | 0,2760 | 0,4553 | 0,3909 |
+| Pipeline chính (D-031), beam | 0,442 | 0,196 | 0,194 | 0,358 | 0,437 | 0,471 | 0,5645 | 0,4268 | 0,6069 | 0,5359 |
+| Bài báo META-CXR | 0,390 | 0,102 | 0,173 | 0,280 | 0,291 | 0,426 | — | 0,428 (CE) | — | — |
+| v3 (paper mode, Stage 1 ON, 1 epoch, 10/2026), beam | 0,357 | 0,098 | 0,137 | 0,265 | 0,128 | 0,369 | — | — | — | — |
+
+Độ dài trung vị: beam 48 từ, greedy 29 (pipeline chính 48 / 39).
+
+**Cấu hình bài báo beam − pipeline chính beam (ghép cặp, bootstrap 2.000):** BERTScore −0,0997 [−0,1053; −0,0940], ROUGE-L
+−0,0903, CIDEr −0,2771, BLEU-4 −0,0972, lexicon CE −0,0920; CheXbert micro F1-14 −0,0714 [−0,0824; −0,0593], macro F1-14
+−0,1092, micro F1-5 −0,0641, macro F1-5 −0,0607. Mọi CI loại 0 và mọi hiệu lớn hơn NB Stage 2 nhiều lần.
+
+**Đọc (theo quy tắc chốt trước, lượt mô tả):**
+- So với bài báo: BLEU-1 / BLEU-4 / ROUGE-L sát số bài báo (−0,027 / −0,002 / −0,012); METEOR −0,030, CIDEr −0,131,
+  BERTScore −0,055 thấp hơn; CheXbert macro F1-14 0,318 so với CE 0,428 của bài báo (bài báo không nói rõ labeler, nên chỉ
+  tham khảo). Kết quả gần v3 (cùng prompt, Stage 1 khác, 1 epoch), nên 2 epoch và Stage 1 OFF không đổi bức tranh.
+- So với pipeline chính: kém rõ trên mọi chỉ số. Lượt này khác pipeline chính ở nhiều điểm cùng lúc (không indication /
+  FINDINGS lần trước, cue Eq. 22, cue lúc train từ MHCAC, LoRA r8, lr 1e-4, không R1), nên hiệu KHÔNG quy được cho một thay
+  đổi nào.
+- Đây là số "tái hiện cấu hình bài báo" (LLM vẫn là MedGemma 4B, D-027), không thay số báo cáo D-031.
+Chỉ số tổng hợp: `~/s2paper_20261130/score/{paper_protocol,ce_chexbert}.json` trên máy train.

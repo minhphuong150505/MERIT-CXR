@@ -1466,3 +1466,8 @@ code. Chọn adapter nào để báo cáo là quyết định của user.
 cutpoint). Test n = 2.800, beam 4 / lp 2: BLEU-1 0,442 / BLEU-4 0,196 / METEOR 0,194 / ROUGE-L 0,358 / CIDEr 0,437 /
 BERTScore 0,471, CheXbert micro F1-14 0,5645. Thay adapter P2 (`~/stage2_p2_20261011`, Stage 1 ON), nay chỉ là hàng đối
 chiếu; hai bên ngang nhau trong NB Stage 2. Lý do: Stage 1 và Stage 2 báo cáo cùng một pipeline (D-029). Không đổi code.
+
+**Bổ sung 2026-12-01 — tái hiện Stage 2 theo cấu hình bài báo (user duyệt 2026-11-30).** Prompt `paper`, cue Eq. 22
+fit trên val của OFF (`configs/stage1_thresholds_eq22/run_20261024_nomv.json`), cue lúc train từ MHCAC, LoRA r8/a16, 2 epoch,
+Stage 1 OFF không R1. Test beam: BLEU-1 0,363 / BLEU-4 0,100 / METEOR 0,143 / ROUGE-L 0,268 / CIDEr 0,160 / BERTScore 0,371,
+CheXbert micro F1-14 0,493. Lượt mô tả; không đổi D-031. Số: `docs/handoff/PLAN-2026-11-30-stage2-paper-repro.md`.
