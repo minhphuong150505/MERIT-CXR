@@ -272,12 +272,12 @@ sống. Chúng mâu thuẫn nhau và mâu thuẫn với code hiện tại.
 `docs/SETUP_GUIDE.md`, `docs/CHECKPOINT_WORKFLOW.md`, `docs/gpu_pilot_checklist.md`.
 
 **Chỉ đọc như lịch sử:** `code_audit_latest.md`, `code_audit_second_pass.md`,
-`evaluator_audit.md`, `evaluator_validation.md`, `final_branch_integration_audit.md`,
+`evaluator_audit.md`, `evaluator_validation.md` (removed 2026-12-01), `final_branch_integration_audit.md`,
 `final_merge_conflicts.md`, `final_merge_plan.md`, `findings_phase_a.md`,
 `medgemma_real_runtime_smoke.md`, `migration_guide.md`,
 `pending_medgemma_finetuning_teardown.md`, `refactor_hotspots.md`,
 `round4_baseline.md`, `round5_baseline.md`, `test_report_second_pass.md`,
-`stage2_temporal_target_audit.md`, `stage2_prompt_audit.md`.
+`stage2_temporal_target_audit.md` (removed 2026-12-01), `stage2_prompt_audit.md`.
 
 Chúng dẫn nhiều đường đã chết (`evaluation/eval_final_200.py`, `outputs/paper_assets.py`,
 bucket GCS đã xóa, và từ 2026-08-13 là cả `cloud/` lẫn `docs/cloud/`). Đừng trích

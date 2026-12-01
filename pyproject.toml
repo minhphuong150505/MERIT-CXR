@@ -40,7 +40,7 @@ eval-generation = [
 # package, and NotImplementedError if the package is present but the adapter
 # has not been wired and validated against published reference scores.
 #
-# See docs/evaluator_validation.md ("Những gì KHÔNG được kiểm chứng").
+# See docs/evaluator_validation.md (removed 2026-12-01) ("Những gì KHÔNG được kiểm chứng").
 
 # The repo is not yet a src-layout package; modules are imported by path from
 # the repo root. Declaring packages here would misrepresent that. This file

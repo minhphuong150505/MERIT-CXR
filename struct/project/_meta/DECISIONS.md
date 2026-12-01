@@ -911,7 +911,7 @@ explanation-aware nói chung là sai.
 weight đã tính lại trên máy train (train, mức study): âm tính là đa số ở mọi
 nhãn, 7/14 `w_pos` chạm cap 10; No Finding 74.305 dương / 146.074 âm. Smoke 1
 epoch sạch; **chưa có run đầy đủ**. Xem
-`docs/handoff/PLAN-2026-09-24-blank-as-negative.md`.
+`docs/handoff/PLAN-2026-09-24-blank-as-negative.md` (removed 2026-12-01).
 
 **Đảo ngược** mục "Ô trống CheXpert bị mask; chọn checkpoint theo val loss;
 manifest v2 (2026-08-14)" ở trên, chỉ riêng phần ô trống. Phần chọn checkpoint
@@ -1278,7 +1278,7 @@ PromptMRG (Jin et al., AAAI 2024) dùng loss này trên MIMIC-CXR: macro F1 CE
 **Hệ quả.** Không tương thích ngược về mặt cấu hình: `class_weights` và
 `logit_adjustment` không được đặt cùng lúc. Checkpoint cũ vẫn load (offset không
 lưu vào state dict). Val loss không còn so được với các run dùng `class_weights`.
-Kết quả GPU: xem `docs/handoff/PLAN-2026-10-01-logit-adjusted-loss.md`.
+Kết quả GPU: xem `docs/handoff/PLAN-2026-10-01-logit-adjusted-loss.md` (removed 2026-12-01).
 
 ## D-026 — Siêu tham số MHCAC theo bài báo (2026-10-05)
 
@@ -1391,7 +1391,7 @@ góc chụp như lúc dựng record Stage 2 (`eval_mode_modules: [view_fusion]`)
 **Hệ quả.** Checkpoint của 1q thiếu block encoder 1c đã mở (`keep` chỉ là hợp các `trainable`) →
 chỉ dùng qua `scripts/merge_qformer_refit.py`, file gộp từ chối nếu tensor nào ngoài Q-Former lệch.
 Stage 2 dựng mô hình với `--stage1-options model.qformer_input_norm=per_stream`. Khác thứ tự bài
-báo (Q-Former train sau MHCAC). Cổng và quy tắc: `docs/handoff/PLAN-2026-10-15-qformer-refit.md`.
+báo (Q-Former train sau MHCAC). Cổng và quy tắc: `docs/handoff/PLAN-2026-10-15-qformer-refit.md` (removed 2026-12-01).
 
 **Cập nhật 2026-11-27:** toàn bộ mã của D-028 (pha `phase1q`, `qformer_input_norm`,
 `lambda_query_diversity`, `qformer_dropout`, `eval_mode_modules`,

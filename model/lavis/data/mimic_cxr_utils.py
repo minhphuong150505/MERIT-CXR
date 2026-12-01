@@ -11,7 +11,7 @@ UNKNOWN_VIEW_ID = 3
 
 # Upper bound on auxiliary views per study. One was the only value ever trained
 # (and stays the shipped default); 2-3 exist for the multi-view ablation
-# (docs/handoff/PLAN-2026-10-06-multi-aux-views.md). Measured on
+# (docs/handoff/PLAN-2026-10-06-multi-aux-views.md (removed 2026-12-01)). Measured on
 # full_allviews_v2: a second complementary view exists for 4.2% of train /
 # 4.9% val / 5.3% test studies, a third for 0.1% or fewer, so 3 already covers
 # every study that has one.

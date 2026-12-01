@@ -4,7 +4,7 @@
 
 ## Purpose
 Probe trên đặc trưng của [`encoder_probe_features.py`](encoder_probe_features.py.doc.md) và quy tắc
-đọc của `docs/handoff/PLAN-2026-10-31-encoder-probe.md`. Fit trên train (10% holdout chọn L2/epoch),
+đọc của `docs/handoff/PLAN-2026-10-31-encoder-probe.md` (removed 2026-12-01). Fit trên train (10% holdout chọn L2/epoch),
 chấm một lần trên val.
 
 - **Tuyến tính:** softmax 3 lớp mỗi finding trên vector toàn cục đã chuẩn hóa; L2 ∈ {1e-4…1e-1}.

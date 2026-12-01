@@ -1,7 +1,7 @@
 """Stage-2 prompt builder: one shared, versioned, torch-free prompt entry point.
 
 Train and inference both call ``PromptBuilder.build_user_messages`` so the user
-turn is provably identical. See ``docs/stage2_prompt_design.md``.
+turn is provably identical. See ``docs/stage2_prompt_design.md`` (removed 2026-12-01).
 """
 
 from __future__ import annotations

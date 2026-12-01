@@ -53,4 +53,4 @@ datasets:
 
 `MIMIC_CXR_Dataset.__init__` · `tests/test_external_eval_chexpert.py`.
 Kết quả chấm bằng `scripts/evaluate_chexpert_crossdomain.py`. Lệnh:
-`docs/handoff/PLAN-2026-10-16-chexpert-table4.md`.
+`docs/handoff/PLAN-2026-10-16-chexpert-table4.md` (removed 2026-12-01).

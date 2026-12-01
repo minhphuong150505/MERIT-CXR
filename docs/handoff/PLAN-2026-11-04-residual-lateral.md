@@ -25,11 +25,11 @@ Repo: `~/Meta-CXR` (github.com/minhphuong150505/Meta-CXR), nhánh `feat/stage2-f
 Đọc trước khi làm bất cứ việc gì:
 - `CLAUDE.md`, nhất là mục USER GOAL 2026-10-25 và D-023 (ba lớp). Đọc thêm `AGENTS.md` và `docs/handoff/README.md`.
 - `.claude/skills/multi-view-novelty/SKILL.md`. Rule 1 và Rule 2 trong đó áp dụng nguyên vẹn cho prompt này.
-- `docs/KET_QUA_MULTI_VIEW.md` và các plan sau:
+- `docs/KET_QUA_MULTI_VIEW.md` (removed 2026-12-01) và các plan sau:
   - `PLAN-2026-10-24-multi-view-ablation.md`: bẫy phase override, đường dẫn của OFF.
   - `PLAN-2026-10-26-pilot-seed-noise.md`: công thức NB.
-  - `PLAN-2026-10-27-multi-view-evidence-val.md`: nhóm PL, mẹo anchor lateral, re-key.
-  - `PLAN-2026-10-31-encoder-probe.md` và `PLAN-2026-10-31-swin-finetune-probe.md`.
+  - `PLAN-2026-10-27-multi-view-evidence-val.md` (removed 2026-12-01): nhóm PL, mẹo anchor lateral, re-key.
+  - `PLAN-2026-10-31-encoder-probe.md` (removed 2026-12-01) và `PLAN-2026-10-31-swin-finetune-probe.md` (removed 2026-12-01).
 
 Tạo file bàn giao `docs/handoff/PLAN-<YYYY-MM-DD>-residual-lateral.md` và chép nguyên prompt này vào phần Plan. Sau mỗi bước, nối `## Execution report — <bước>, <ngày>` vào cùng file, theo mẫu trong `docs/handoff/README.md`.
 
@@ -51,7 +51,7 @@ Tạo file bàn giao `docs/handoff/PLAN-<YYYY-MM-DD>-residual-lateral.md` và ch
 
 ## 1. Bối cảnh: vì sao chọn hướng này
 
-- **Các biến thể trước đều không thắng OFF vượt NB:** early fusion (P15/P30/P50), cờ EVOKE, 3 aux view, Swin-only, late fusion (LF/LD/AH), tokens (TK). Mẫu lặp lại ở mọi lần: lợi nhỏ ở study hai view, mất nhỏ ở study một view, tổng gần 0. Xem `docs/KET_QUA_MULTI_VIEW.md`.
+- **Các biến thể trước đều không thắng OFF vượt NB:** early fusion (P15/P30/P50), cờ EVOKE, 3 aux view, Swin-only, late fusion (LF/LD/AH), tokens (TK). Mẫu lặp lại ở mọi lần: lợi nhỏ ở study hai view, mất nhỏ ở study một view, tổng gần 0. Xem `docs/KET_QUA_MULTI_VIEW.md` (removed 2026-12-01).
 - **Nút thắt là biểu diễn.** Encoder probe cho thấy một probe attention trên MedCLIP-Swin đóng băng đạt ngang toàn bộ mô hình.
 - **Các encoder đọc ảnh lateral kém, hoặc chưa rõ.**
   - BioViL và BioViL-T chỉ được pretrain trên ảnh frontal (arXiv 2204.09817 và 2301.04558).
@@ -291,7 +291,7 @@ Chấm như Bước 0, nhưng thay bản đóng băng bằng `L_LoRA` và `C_LoR
 - **Tài liệu**, cập nhật trong cùng commit:
   - `CLAUDE.md` và `README.md`;
   - `.claude/skills/multi-view-novelty/SKILL.md`, mục "Where things stand";
-  - `docs/KET_QUA_MULTI_VIEW.md`, thêm một mục mới;
+  - `docs/KET_QUA_MULTI_VIEW.md` (removed 2026-12-01), thêm một mục mới;
   - trang `struct/` cho mỗi script và module mới.
 - **Commit và push** chỉ sau khi user duyệt.
 
@@ -706,7 +706,7 @@ val_pl_all --scored-split test` (R1 fit trên val, cutpoint PL của mỗi arm f
 test; ngoài PL dùng cutpoint của OFF). Test CPU: +4.
 
 **Guard (dừng nếu hỏng):** `ntfs3`, GPU rảnh, không job khác, thư mục ra chưa có; số study PL của test = **1.196** (số đã
-ghi ở `PLAN-2026-10-27-multi-view-test-auroc.md`); `predict` trên val của từng seed trùng trung bình 2 file val B1 của seed
+ghi ở `PLAN-2026-10-27-multi-view-test-auroc.md` (removed 2026-12-01)); `predict` trên val của từng seed trùng trung bình 2 file val B1 của seed
 đó (max |Δp| ≤ 1e-4); khoá test của chuyên gia khớp khoá OFF test; ngoài PL trùng OFF từng bit (assert trong script).
 
 **Quy tắc đọc (mục 7 trên test PL, không đổi sau khi thấy số):**

@@ -101,6 +101,7 @@ Repo đã được dọn về một pipeline (nhánh `cleanup/r1-main-pipeline`;
 | Stage 2: `--finding-tokens`, `--finding-feature-ablation`, `--soft-token-ablation`, `--eval-cues`, `--num-samples` (MBR), `mbr_select_stage2.py` | argparse báo lỗi; manifest vẫn ghi `finding_tokens: "off"` dạng hằng số nên danh tính adapter/cache cũ không đổi |
 | P8 MedGemma ngoài (`medgemma_inference/`, `model/pretrained_medgemma/`), P9 demo Vicuna (`inference.py`, Docker), `utils/`, `threshold.json` | Đã xóa |
 | Prompt ablation, `mhcac.py`/`mhcac_2..11.py`, bản sao `vision_encoders/biovil_t/`, các script probe/chẩn đoán, 23 tài liệu cũ trong `docs/` | Đã xóa (còn trong git history) |
+| 79 file `.md` ngoài pipeline chính (2026-12-01, theo yêu cầu): plan của các thử nghiệm thất bại / đã gỡ (gồm các biến thể multi-view 10-25..10-27), báo cáo `.md` cũ trong `Eval/`, 7 tài liệu cũ trong `docs/` | Đã xóa (còn trong git history); mọi chỗ trỏ tới được ghi `(removed 2026-12-01)`, số liệu đã ghi trong README/CLAUDE.md giữ nguyên. Giữ: plan của pipeline chính và mọi so sánh tháng 11 |
 
 ⚠ Sửa `mimic_cxr_full.yaml` đổi size/mtime → đổi `cohort_id` Stage 2 và lượt rút `oracle_mix` ở checkout pull nó
 (người dùng chấp nhận). 🧪 **Số chính của pipeline (2026-11-27, plan `docs/handoff/PLAN-2026-11-27-main-pipeline-eval.md`, quy tắc chốt
@@ -163,7 +164,7 @@ phần DC cố định; nay chúng được đọc qua `post_layernorm` rồi tr
 
 ## Stage 1
 
-Stage 1 nhận mẫu theo study. Với `multi_view: true`, view ưu tiên PA/AP/lateral được chọn làm anchor và tối đa `model.data.max_aux_views` view phụ (YAML ship = 1) được fuse trước projection. Từ 2026-10-06 sampler cho phép tới 3 view phụ để kiểm chứng đa góc nhìn, nhưng chỉ ~5% study (4.2% train, 5.3% test) thực sự có view phụ thứ hai; thí nghiệm nằm ở `docs/handoff/PLAN-2026-10-06-multi-aux-views.md`. **Kết quả 2026-10-07: không có lợi, giữ `max_aux_views: 1`.** Train lại 1b+1c với tối đa 3 view phụ cho AUROC trung bình -0.0085 [-0.0132, -0.0028] và F1 5 bệnh -0.0114 trên test so với run paper, giảm ngang nhau cả ở các study không đổi input, còn nhóm 176 study có thêm view cũng không tốt hơn (một lần chạy mỗi bên). So sánh hai file dự đoán theo nhóm số view bằng `scripts/compare_stage1_predictions.py`. Hai cờ để bám EVOKE (arXiv 2411.10224, đối chiếu cả code công bố), thêm 2026-10-09, mặc định tắt: `model.view_fusion.detach_aux: true` cắt gradient từ fusion vào K/V ảnh phụ như EVOKE (ảnh phụ chỉ học qua MPC), và `model.loss.mpc_temperature` (mặc định 0.07, EVOKE dùng 0.5). **Kết quả 2026-10-10: bật cả hai cờ (D) kém hơn mặc định, giữ nguyên tắt.** Full run 1b+1c so với `run_20261005_paper` trên 3.269 study test: F1 5 bệnh -0.0160 [-0.0193, -0.0122], weighted F1 -0.0033, macro recall -0.0039 (đều có ý nghĩa), AUROC -0.0044 [-0.0102, +0.0018]; một run mỗi bên (`docs/handoff/PLAN-2026-10-09-evoke-flags.md`). **Ablation cả gói đa góc chụp, 2026-10-25:** train lại 1b+1c với `multi_view: false` (bỏ fusion, StreamAdapter, MPC, view consistency) so với run paper trên test: run paper hơn F1 5 bệnh +0.0129 [+0.0090, +0.0174], weighted F1 +0.0057, macro recall +0.0060 (có ý nghĩa), AUROC +0.0054 [-0.0005, +0.0112]; mức chênh dưới ngưỡng nhiễu ~0.015 và bằng nhau ở study một ảnh (+0.0126) với study hai ảnh (+0.0131), nên không quy được cho ảnh phụ; theo luật cutpoint hai bên ngang nhau (F1-5 0.748 so với 0.749). Một run mỗi bên, YAML giữ nguyên (`docs/handoff/PLAN-2026-10-24-multi-view-ablation.md`). Nhánh student dùng ảnh để tạo abnormality predictions và Q-Former representations; report text chỉ tham gia teacher branch trong lúc train.
+Stage 1 nhận mẫu theo study. Với `multi_view: true`, view ưu tiên PA/AP/lateral được chọn làm anchor và tối đa `model.data.max_aux_views` view phụ (YAML ship = 1) được fuse trước projection. Từ 2026-10-06 sampler cho phép tới 3 view phụ để kiểm chứng đa góc nhìn, nhưng chỉ ~5% study (4.2% train, 5.3% test) thực sự có view phụ thứ hai; thí nghiệm nằm ở `docs/handoff/PLAN-2026-10-06-multi-aux-views.md` (removed 2026-12-01). **Kết quả 2026-10-07: không có lợi, giữ `max_aux_views: 1`.** Train lại 1b+1c với tối đa 3 view phụ cho AUROC trung bình -0.0085 [-0.0132, -0.0028] và F1 5 bệnh -0.0114 trên test so với run paper, giảm ngang nhau cả ở các study không đổi input, còn nhóm 176 study có thêm view cũng không tốt hơn (một lần chạy mỗi bên). So sánh hai file dự đoán theo nhóm số view bằng `scripts/compare_stage1_predictions.py`. Hai cờ để bám EVOKE (arXiv 2411.10224, đối chiếu cả code công bố), thêm 2026-10-09, mặc định tắt: `model.view_fusion.detach_aux: true` cắt gradient từ fusion vào K/V ảnh phụ như EVOKE (ảnh phụ chỉ học qua MPC), và `model.loss.mpc_temperature` (mặc định 0.07, EVOKE dùng 0.5). **Kết quả 2026-10-10: bật cả hai cờ (D) kém hơn mặc định, giữ nguyên tắt.** Full run 1b+1c so với `run_20261005_paper` trên 3.269 study test: F1 5 bệnh -0.0160 [-0.0193, -0.0122], weighted F1 -0.0033, macro recall -0.0039 (đều có ý nghĩa), AUROC -0.0044 [-0.0102, +0.0018]; một run mỗi bên (`docs/handoff/PLAN-2026-10-09-evoke-flags.md` (removed 2026-12-01)). **Ablation cả gói đa góc chụp, 2026-10-25:** train lại 1b+1c với `multi_view: false` (bỏ fusion, StreamAdapter, MPC, view consistency) so với run paper trên test: run paper hơn F1 5 bệnh +0.0129 [+0.0090, +0.0174], weighted F1 +0.0057, macro recall +0.0060 (có ý nghĩa), AUROC +0.0054 [-0.0005, +0.0112]; mức chênh dưới ngưỡng nhiễu ~0.015 và bằng nhau ở study một ảnh (+0.0126) với study hai ảnh (+0.0131), nên không quy được cho ảnh phụ; theo luật cutpoint hai bên ngang nhau (F1-5 0.748 so với 0.749). Một run mỗi bên, YAML giữ nguyên (`docs/handoff/PLAN-2026-10-24-multi-view-ablation.md`). Nhánh student dùng ảnh để tạo abnormality predictions và Q-Former representations; report text chỉ tham gia teacher branch trong lúc train.
 
 - Entrypoint: [`pretraining/train.py`](pretraining/train.py)
 - Config production (một GPU, recipe duy nhất): [`pretraining/configs/mimic_cxr_full.yaml`](pretraining/configs/mimic_cxr_full.yaml)
@@ -212,7 +213,7 @@ Batch trở lại **16 × accum 4** (effective 64 không đổi) vì batch 8 ch�
 nhét vừa khối VL. Swin vẫn tắt — tắt Swin khôi phục `_native_stream_layouts`,
 cấu hình đã đo là tốt hơn.
 
-Chi tiết đầy đủ: [docs/handoff/PLAN-2026-08-19-itc-temp-probe.md](docs/handoff/PLAN-2026-08-19-itc-temp-probe.md).
+Chi tiết đầy đủ: `docs/handoff/PLAN-2026-08-19-itc-temp-probe.md` (removed 2026-12-01).
 
 ### Explanation-aware learning (ĐÃ TẮT trong production từ 2026-08-17)
 
@@ -370,8 +371,8 @@ Prompt v2 ở [`configs/stage2_prompt_v2.yaml`](configs/stage2_prompt_v2.yaml) l
 
 Temporal target policy mặc định vẫn là `keep`; guard trong prompt không đồng nghĩa dữ liệu train đã có prior linkage. Chi tiết:
 
-- [Stage 2 prompt design](docs/stage2_prompt_design.md)
-- [Temporal-target audit](docs/stage2_temporal_target_audit.md)
+- `docs/stage2_prompt_design.md` (removed 2026-12-01)
+- `docs/stage2_temporal_target_audit.md` (removed 2026-12-01)
 
 ## Evaluation
 
@@ -452,7 +453,7 @@ Pilot chọn công thức Stage 2: `docs/handoff/PLAN-2026-10-11-stage2-context-
 hệt trước):** phép thử chỉ suy luận, thay cue P/N/U của mọi study bằng lớp thật CheXpert (cùng ánh xạ
 với `--train-cues oracle_mix`), để đo adapter có đọc cue không. Lớp thật lấy từ chính báo cáo tham chiếu
 nên đây là mức trần có rò nhãn, không bao giờ là số báo cáo. Không dùng cùng `--soft-token-ablation`.
-Plan: `docs/handoff/PLAN-2026-10-28-stage2-final-channel-probes.md`.
+Plan: `docs/handoff/PLAN-2026-10-28-stage2-final-channel-probes.md` (removed 2026-12-01).
 **Đã chạy 2026-10-28 trên adapter Stage 2 được báo cáo (val 1.360, beam 4): mô hình đọc cả cue lẫn soft
 token.** Cue thật (đổi 11,1% ô cue): CheXbert micro F1-14 +0,091 [+0,075, +0,106], BERTScore +0,012, mọi
 chỉ số tăng (ngược với v3). Tráo soft token giữa các study: CheXbert micro F1-14 −0,135 [−0,155, −0,114],
@@ -463,14 +464,14 @@ khớp 8/20, chưa rõ nguyên nhân; so sánh ghép cặp không bị ảnh hư
 xác lập, nghiêng về phía xấu hơn.** Mức chênh trung bình hai seed: CheXbert micro F1-14 −0,0055
 [−0,0150, +0,0043], giảm ở cả hai seed; BERTScore +0,0010. Tỷ lệ báo cáo viết theo cue sai chỉ giảm từ
 0,713 xuống 0,691. Các finding bị cue bỏ sót vẫn bị bỏ sót theo ở khoảng 85% số ô. Không chạy full;
-recipe được báo cáo giữ share 0,2. Plan: `docs/handoff/PLAN-2026-10-28-stage2-cue-share.md`.
+recipe được báo cáo giữ share 0,2. Plan: `docs/handoff/PLAN-2026-10-28-stage2-cue-share.md` (removed 2026-12-01).
 **Pilot train Stage 2 với cue Eq. 22 (`--cue-rule paper_thresholds`, thiên về recall) thay cho cue
 cutpoint (2026-10-29/30, 2 seed, val 1.360): TỆ HƠN theo quy tắc đã chốt.** Mức chênh trung bình hai
 seed: BERTScore −0,0063 (vượt NB/√2 0,0038, giảm ở cả hai seed); CheXbert micro F1-14 −0,0022
 [−0,0148, +0,0101]. Báo cáo nhắc thêm khoảng 0,11 finding dương tính. Recall CheXbert chỉ tăng +0,007 /
 +0,014, còn precision giảm −0,022 / −0,016. Ở Stage 1, Eq. 22 nâng recall P/U của cue từ 0,556 lên 0,801,
 nhưng gần như không phần nào đến được báo cáo. Không chạy full; recipe được báo cáo giữ cue cutpoint. Plan:
-`docs/handoff/PLAN-2026-10-29-stage2-eq22-cues.md`.
+`docs/handoff/PLAN-2026-10-29-stage2-eq22-cues.md` (removed 2026-12-01).
 
 **`run_medgemma_qlora.py --seed` (2026-10-26, mặc định 16 = giống hệt trước):** đổi phần ngẫu
 nhiên của việc train Stage 2 (khởi tạo LoRA/projector, dropout, augmentation của record train,
@@ -493,7 +494,7 @@ fusion không thắng OFF.** Trung bình hai seed LF - OFF trên toàn val: weig
 [-0,0017; +0,0017], F1-5 -0,0005 [-0,0034; +0,0024], hai seed ngược dấu. Study một view kém nhẹ
 (wF1 -0,0024, trong ngưỡng nhiễu), study hai view nhỉnh nhẹ (wF1 +0,0021, CI qua 0). Bộ gộp hầu như
 không học (trọng số ảnh phụ ~0,5, tức là lấy trung bình). Không chạy full. Chi tiết:
-`docs/handoff/PLAN-2026-10-26-late-view-fusion.md`. Biến thể tiếp theo (user đã duyệt 2026-10-26):
+`docs/handoff/PLAN-2026-10-26-late-view-fusion.md` (removed 2026-12-01). Biến thể tiếp theo (user đã duyệt 2026-10-26):
 `model.view_fusion.late_detach_aux: true` (vắng = tắt) cho lượt chấm ảnh phụ chạy không gradient,
 để MHCAC chỉ học từ ảnh chính; bộ gộp vẫn được train. Không sửa YAML, đặt qua
 `run.phases.phase1b.model.view_fusion.late_detach_aux=true`. **Pilot val 2 seed (2026-10-27), cùng
@@ -502,7 +503,7 @@ quy tắc đọc: DỪNG, không thắng OFF.** LD - OFF trung bình hai seed tr
 kém ở study một view (so với LF: wF1 +0,0023, F1-5 +0,0037, có ý nghĩa) nhưng cũng xoá phần lợi ở study
 hai view (so với LF: wF1 -0,0029, macro recall -0,0073, có ý nghĩa). Nghĩa là với một MHCAC dùng
 chung, ảnh phụ chỉ giúp khi MHCAC được học trên ảnh nghiêng, và việc học đó làm ảnh chính kém đi gần
-bằng chừng ấy. Không chạy full. Chi tiết: `docs/handoff/PLAN-2026-10-26-late-fusion-detach-aux.md`.
+bằng chừng ấy. Không chạy full. Chi tiết: `docs/handoff/PLAN-2026-10-26-late-fusion-detach-aux.md` (removed 2026-12-01).
 Biến thể thứ ba (user đã duyệt 2026-10-27): `model.view_fusion.late_aux_head: true` (vắng = tắt) cho ảnh
 phụ một MHCAC riêng (`mhcac_aux`, khởi đầu là bản sao MHCAC chính) với loss riêng theo view, kiểu AuxLoss,
 và cắt mọi đường gradient từ ảnh phụ sang nhánh ảnh chính, để MHCAC chính học đúng mục tiêu của OFF.
@@ -512,7 +513,7 @@ hai seed trên toàn val: weighted F1 -0,0017 [-0,0036; +0,0002], F1-5 +0,0004 [
 hai view, AUROC +0,0229 (vẫn trong ngưỡng nhiễu seed) nhưng macro recall -0,0248 và weighted F1 -0,0043,
 cả hai vượt ngưỡng nhiễu. Nhánh ảnh chính giữ đúng mức của OFF (phép cắt gradient hoạt động), nhưng ảnh
 phụ vẫn không đem lại lợi ích ở các chỉ số quyết định. Không chạy full. Chi tiết:
-`docs/handoff/PLAN-2026-10-27-late-aux-head.md`.
+`docs/handoff/PLAN-2026-10-27-late-aux-head.md` (removed 2026-12-01).
 
 **[ĐÃ GỠ MÃ 2026-11-27, D-029 — chỉ còn là lịch sử]** Hướng thứ tư (user đã duyệt 2026-10-27, "TK"): `model.view_fusion.mode: tokens` (vắng = `early`). Token
 của ảnh phụ, qua cùng projector với ảnh chính, được nối vào trục key ảnh của MHCAC, kèm positional
@@ -530,8 +531,8 @@ khai báo trước, bắt buộc có phần lợi trên study hai view): KHÔNG 
 val: weighted F1 +0,0010 [-0,0002; +0,0024], F1-5 +0,0016 [-0,0007; +0,0042] (seed 7: -0,0051, có ý nghĩa); ở study
 hai view weighted F1 +0,0010, F1-5 +0,0002. Ngưỡng nhiễu ước lại từ bốn seed (F1-5 0,0081) lớn hơn ước lượng từ
 hai seed, nên lần qua ở pilot chỉ là nhiễu seed. Không chạy full, không đọc test; theo thỏa thuận chuyển sang
-viết kết quả âm. Chi tiết: `docs/handoff/PLAN-2026-10-27-aux-tokens-mhcac.md`. Tổng hợp mọi thí nghiệm
-multi-view (kết quả âm): `docs/KET_QUA_MULTI_VIEW.md`.
+viết kết quả âm. Chi tiết: `docs/handoff/PLAN-2026-10-27-aux-tokens-mhcac.md` (removed 2026-12-01). Tổng hợp mọi thí nghiệm
+multi-view (kết quả âm): `docs/KET_QUA_MULTI_VIEW.md` (removed 2026-12-01).
 **Chuyên gia lateral cộng vào đầu ra OFF đóng băng (2026-11-04, chỉ val, quy tắc khai báo trước).** Trên 797 study
 val có ảnh lateral, chuyên gia Swin đóng băng cộng vào OFF tăng AP lớp Positive trung bình F1-5 +0,0168
 [+0,0022; +0,0340], nhưng phần đặc thù lateral (so với một chuyên gia frontal đối chứng) +0,0129 [−0,0002; +0,0279]
@@ -559,7 +560,7 @@ Nguyên nhân thật có hai:
 
 Logit adjustment (kiểu PromptMRG hay kiểu Menon) chỉ dời điểm số của mỗi finding một hằng số, nên với
 cutpoint thì quyết định giữ nguyên 100%. Muốn tăng recall ở cùng mức precision, mô hình phải xếp hạng tốt
-hơn. Chi tiết: `docs/handoff/PLAN-2026-10-29-stage1-recall-input-audit.md`.
+hơn. Chi tiết: `docs/handoff/PLAN-2026-10-29-stage1-recall-input-audit.md` (removed 2026-12-01).
 
 **[ĐÃ GỠ MÃ 2026-11-27, D-029 — chỉ còn là lịch sử]** **`model.mhcac.asymmetric_loss: {gamma_neg, clip}` (tùy chọn, 2026-10-29; vắng khóa thì giống hệt bản cũ,
 đến từng bit).** Áp asymmetric loss của Ridnik et al. (ICCV 2021) lên các ô có nhãn Negative.
@@ -576,7 +577,7 @@ hơn. Chi tiết: `docs/handoff/PLAN-2026-10-29-stage1-recall-input-audit.md`.
   - AP giảm ở 11/14 finding.
   - Với cutpoint, chỉ số gần như không đổi. Với argmax, recall lên 0,98 nhưng precision rơi xuống 0,19,
     tức chỉ là dời điểm vận hành.
-  - Không chạy full. Chi tiết: `docs/handoff/PLAN-2026-10-29-stage1-asymmetric-loss.md`.
+  - Không chạy full. Chi tiết: `docs/handoff/PLAN-2026-10-29-stage1-asymmetric-loss.md` (removed 2026-12-01).
 
 **Mở khóa encoder nông ngay từ pha 1b ("U5", pilot val 2026-10-29, 2 seed, cùng quy tắc với ASL): TỆ HƠN,
 không dùng.**
@@ -588,7 +589,7 @@ không dùng.**
 - **Theo từng finding:** AP giảm ở 11/14 finding, kể cả các finding hiếm mà hướng này nhắm tới
   (Enlarged Cardiomediastinum −0,027, Consolidation −0,015, Lung Lesion −0,012).
 - **Kết luận:** ở budget pilot, mở khóa encoder không giúp xếp hạng. Chưa thử ở budget lớn (khoảng 10
-  epoch), mỗi lần chạy tốn hơn 6 giờ. Chi tiết: `docs/handoff/PLAN-2026-10-29-stage1-encoder-unfreeze-1b.md`.
+  epoch), mỗi lần chạy tốn hơn 6 giờ. Chi tiết: `docs/handoff/PLAN-2026-10-29-stage1-encoder-unfreeze-1b.md` (removed 2026-12-01).
 
 **Mở khóa encoder nông ở budget đầy đủ của pha 1b (L42, val 2026-10-30, 1 seed, quy tắc khai báo trước):
 TỆ HƠN, không dùng.**
@@ -601,12 +602,12 @@ TỆ HƠN, không dùng.**
   Pleural Other −0,056; chỉ Lung Lesion tăng (+0,030).
 - **Kết luận:** mở khóa encoder không tăng recall/xếp hạng của Stage 1 kể cả ở budget đầy đủ. Một seed,
   chỉ val, chưa có ngưỡng nhiễu ở budget này. Chi tiết:
-  `docs/handoff/PLAN-2026-10-30-stage1-encoder-unfreeze-full.md`.
+  `docs/handoff/PLAN-2026-10-30-stage1-encoder-unfreeze-full.md` (removed 2026-12-01).
 
 **Gộp epoch 2–4 của cùng một lần train pha 1b (snapshot ensemble, val 2026-10-30, CPU, 2 run): DỪNG.**
 Trung bình xác suất của epoch 2, 3, 4 so với checkpoint best: macro AP "có bệnh" +0,0001 (C42) và −0,0007
 (L42), trung bình −0,0003 [−0,0028; +0,0022]. Rào chắn đạt, nhưng xếp hạng không tốt lên, nên không thử trung
-bình trọng số. Chi tiết: `docs/handoff/PLAN-2026-10-30-stage1-epoch-ensemble.md`.
+bình trọng số. Chi tiết: `docs/handoff/PLAN-2026-10-30-stage1-epoch-ensemble.md` (removed 2026-12-01).
 
 **[ĐÃ GỠ MÃ 2026-11-27, D-029 — chỉ còn là lịch sử]** **Test-time augmentation (TTA) cho Stage 1 (val 2026-10-31, chỉ suy luận, 2 mô hình): DỪNG.**
 
@@ -617,7 +618,7 @@ bình trọng số. Chi tiết: `docs/handoff/PLAN-2026-10-30-stage1-epoch-ensem
 - **Kết quả:** trung bình 5 lượt (ảnh gốc, xoay ±5°, phóng 0,95 / 1,05) so với ảnh gốc: macro AP "có bệnh"
   +0,0032 (C42, pha 1b) và +0,0038 (mô hình đang báo cáo, pha 1c), trung bình +0,0035 [+0,0004; +0,0064], dưới
   ngưỡng +0,0042. AUROC không đổi. Dưới cutpoint, recall P/U còn GIẢM (−0,017 / −0,010).
-- Không chấm test. Chi tiết: `docs/handoff/PLAN-2026-10-30-stage1-tta.md`.
+- Không chấm test. Chi tiết: `docs/handoff/PLAN-2026-10-30-stage1-tta.md` (removed 2026-12-01).
 
 **Đo encoder đóng băng trên cùng dữ liệu (val 2026-10-31, chỉ đo, không train Stage 1): KHÔNG CÓ ỨNG VIÊN.**
 
@@ -629,7 +630,7 @@ bình trọng số. Chi tiết: `docs/handoff/PLAN-2026-10-30-stage1-epoch-ensem
   +0,0052, MedSigLIP +0,0001, đều dưới ngưỡng +0,02.
 - **Kết luận:** encoder mạnh nhất cho dữ liệu này là encoder đang dùng (MedCLIP-Swin); đổi encoder đóng băng không
   vượt được trần đó. Lưu ý: MedCLIP pretrain có MIMIC-CXR với split không xác minh được. Chi tiết:
-  `docs/handoff/PLAN-2026-10-31-encoder-probe.md`.
+  `docs/handoff/PLAN-2026-10-31-encoder-probe.md` (removed 2026-12-01).
 
 **Tinh chỉnh toàn bộ MedCLIP-Swin (val 2026-10-31, chỉ đo): DỪNG.** Swin đóng băng 0,4204, mở khóa 0,4158, chênh
 −0,0046 [−0,0119; +0,0029]. Swin mở khóa học thuộc tập train từ epoch 3 (holdout giảm khi train loss vẫn giảm). Swin chưa từng được mở khóa trong
@@ -640,7 +641,7 @@ không có 0,4315, chênh +0,0037 [+0,0001; +0,0081], dưới ngưỡng +0,02. B
 trước); pipeline chỉ đưa một ảnh nên một nửa đầu ra là hằng số. `scripts/biovil_prior_features.py` thêm ảnh thẳng của lần
 chụp trước gần nhất (cùng bệnh nhân, sớm hơn hẳn) và `scripts/biovil_prior_fit.py` so Swin + BioViL-T có/không có ảnh
 trước bằng probe attention. ĐI TIẾP khi chênh ≥ +0,02 và cận dưới CI > 0. Plan:
-`docs/handoff/PLAN-2026-10-31-biovil-prior-probe.md`.
+`docs/handoff/PLAN-2026-10-31-biovil-prior-probe.md` (removed 2026-12-01).
 
 - `scripts/swin_finetune_cache.py`: lưu ảnh 224 uint8 (trước chuẩn hóa) của đúng 40.000 study train và 1.808 study
   val của phép đo encoder.
@@ -649,7 +650,7 @@ trước bằng probe attention. ĐI TIẾP khi chênh ≥ +0,02 và cận dư�
   sự đổi trọng số Swin).
 - `scripts/swin_finetune_fit.py compare`: Δ = T − F macro AP "có bệnh" trên val. ĐI TIẾP khi Δ ≥ +0,02 và cận dưới
   CI > 0; KHÔNG ĐỦ khi 0 < Δ < 0,02 hoặc CI chạm 0; DỪNG khi Δ ≤ 0. Chỉ val, không đụng Stage 1 hay test.
-- Plan: `docs/handoff/PLAN-2026-10-31-swin-finetune-probe.md`.
+- Plan: `docs/handoff/PLAN-2026-10-31-swin-finetune-probe.md` (removed 2026-12-01).
 
 **Điểm vận hành thiên recall cho Stage 1 (2026-11-01, dòng bổ sung — headline giữ nguyên).** Dòng bổ sung hiện tại là
 **β = 1**: test recall "có bệnh" 0,692, precision 0,483, wF1 0,792, F1-5 0,718 (headline 0,531 / 0,608; argmax 0,719 /
@@ -692,12 +693,12 @@ mẫu, không dùng báo cáo tham chiếu:
 
 Utility chính là mô hình của BERTScore, nên mọi số từ MBR phải ghi "MBR (utility =
 BERTScore)" và chấm kèm BLEU/ROUGE-L/CIDEr/CheXbert. Quy tắc chọn trên val và lệnh đầy đủ:
-`docs/handoff/PLAN-2026-10-14-stage2-mbr-bertscore.md`.
+`docs/handoff/PLAN-2026-10-14-stage2-mbr-bertscore.md` (removed 2026-12-01).
 
 **Tổng hợp chẩn đoán 2026-10-11** (soft token META-Former sụp thành một vector ở pha 1a,
 pha 1c không giúp phân loại, Stage 2 bỏ qua cue, giá trị của báo cáo lần chụp trước, đề
-xuất chờ duyệt): [`docs/TONG_HOP_2026-10-11.md`](docs/TONG_HOP_2026-10-11.md); chỉ mục khác
-biệt so với bài báo: [`docs/CHI_MUC_TINH_MOI.md`](docs/CHI_MUC_TINH_MOI.md). So sánh với
+xuất chờ duyệt): `docs/TONG_HOP_2026-10-11.md` (removed 2026-12-01); chỉ mục khác
+biệt so với bài báo: `docs/CHI_MUC_TINH_MOI.md` (removed 2026-12-01). So sánh với
 bài báo (hai checkpoint được báo cáo và cấu hình của chúng, kết quả theo các phép đo của bài
 báo, sai khác và lý do, giải thích chênh lệch): [`docs/SO_SANH_VOI_BAI_BAO.md`](docs/SO_SANH_VOI_BAI_BAO.md).
 
@@ -711,7 +712,7 @@ per_stream`; MHCAC vẫn đọc token gốc), có loss phạt các query mang c�
 ⚠ Checkpoint của 1q không chứa các block encoder mà 1c đã mở khóa: chỉ dùng file do
 `scripts/merge_qformer_refit.py` ghi (từ chối nếu bất kỳ tensor nào ngoài Q-Former lệch), và dựng
 mô hình với `--stage1-options model.qformer_input_norm=per_stream`. Cổng, quy tắc pilot Stage 2 và
-lệnh: [`docs/handoff/PLAN-2026-10-15-qformer-refit.md`](docs/handoff/PLAN-2026-10-15-qformer-refit.md).
+lệnh: `docs/handoff/PLAN-2026-10-15-qformer-refit.md` (removed 2026-12-01).
 **Kết quả refit 2 epoch:** PR theo batch 2,32 (cổng ≥ 4; 1c là 1,00) → trượt; bản đồ attention 0,51 và
 ITC R@5 0,58 / 0,56 đạt. Pipeline dừng trước probe và pilot; Stage 2 không đổi. ⚠ Loss đa dạng bị
 "lách" qua dropout: nó được tính lúc train khi Q-Former còn dropout 0,1, và mô hình học cách khuếch
@@ -760,7 +761,7 @@ Checkpoint mới phải fit file ngưỡng riêng trên val của chính nó.
   thành hai bảng mà `MIMIC_CXR_Dataset` đã đọc
   (`model/lavis/data/external_eval.py`, 15 test CPU). ⚠ **Chưa chạy trên GPU**
   — dữ liệu CheXpert chưa có trên máy train. Lệnh:
-  `docs/handoff/PLAN-2026-10-16-chexpert-table4.md`.
+  `docs/handoff/PLAN-2026-10-16-chexpert-table4.md` (removed 2026-12-01).
 - **Bảng 3 — Clinical Efficacy**: precision / recall / macro F1 trên nhãn mà
   CheXpert labeler trích từ báo cáo sinh ra và báo cáo tham chiếu;
   `scripts/evaluate_clinical_efficacy.py`. ⚠ Labeler (CheXpert/CheXbert) không có
@@ -817,7 +818,7 @@ CIDEr 0.137 / BERTScore (rescale) 0.073, so với bài báo 0.390 / 0.102 / 0.17
 0.280 / 0.291 / 0.426. Nguyên nhân: 9.8% target train của `full_allviews_v2` mở đầu
 bằng dòng tiêu đề, 3.4% chỉ có tiêu đề. Parser đã sửa (`is_exam_header`); manifest
 dựng lại là `full_allviews_v3` và Stage 2 train lại trên đó, xem
-`docs/handoff/PLAN-2026-10-07-stage2-header-fix.md`.
+`docs/handoff/PLAN-2026-10-07-stage2-header-fix.md` (removed 2026-12-01).
 
 ✅ **2026-10-09: kết quả Stage-2 v3 (train lại trên `full_allviews_v3`, cùng
 Stage-1 `run_20261005_paper`, `--prompt-style paper`, `--cue-rule
@@ -905,7 +906,7 @@ nhiễu mà không có lỗi nào.
 được pass encode Stage-1 (~73 phút). Chỉ trúng khi `--checkpoint-root` và
 `--stage1-run` khớp lần train đó.
 
-Clinical adapters hiện chỉ khai báo CheXbert, RadGraph và CheXpert labeler. Chúng cần dependency/checkpoint riêng và chưa được wire/validate để trả metric; evaluator báo `unavailable` hoặc `not implemented`, không thay bằng điểm 0. Không nên suy diễn lexical metrics thành độ đúng lâm sàng. Xem [evaluator validation](docs/evaluator_validation.md) và [evaluator audit](docs/evaluator_audit.md).
+Clinical adapters hiện chỉ khai báo CheXbert, RadGraph và CheXpert labeler. Chúng cần dependency/checkpoint riêng và chưa được wire/validate để trả metric; evaluator báo `unavailable` hoặc `not implemented`, không thay bằng điểm 0. Không nên suy diễn lexical metrics thành độ đúng lâm sàng. Xem `docs/evaluator_validation.md` (removed 2026-12-01) và [evaluator audit](docs/evaluator_audit.md).
 
 ## Cấu trúc repository
 
@@ -1064,7 +1065,7 @@ CheXpert (8 không có bản ghi, 2.371 bản ghi trống toàn bộ) vẫn là 
 Smoke GPU 1 epoch (2.000 study) sạch ngày 2026-09-24: 0,36 s/it, `max mem`
 9.839 MiB, không NaN/inf. **Chưa có run đầy đủ nào dưới `negative`** — mọi số
 Stage-1 trong README đều đo dưới `ignore`. Chi tiết:
-`docs/handoff/PLAN-2026-09-24-blank-as-negative.md`.
+`docs/handoff/PLAN-2026-09-24-blank-as-negative.md` (removed 2026-12-01).
 
 Caveat cần nêu trong luận văn: ô trống là *không được nhắc tới*, không phải bác sĩ
 loại trừ — nên một phần "âm tính" là thiếu bằng chứng.
@@ -1251,7 +1252,7 @@ vận hành. AUROC tăng trên **14/14 nhãn**. Trần precision nhấc từ ~0.
 Chi phí: **+37%** thời gian mỗi epoch. ⚠ kappa và mở băng đi chung một run nên **chưa
 tách được đóng góp của từng cái**; lập luận gián tiếp là kappa không đổi được AUROC.
 
-Chi tiết đầy đủ: `Eval/stage1_test_02/README.md` (được commit từ 2026-10-16; `.npz`/`.png` vẫn bị ignore).
+Chi tiết đầy đủ: `Eval/stage1_test_02/README.md` (removed 2026-12-01) (được commit từ 2026-10-16; `.npz`/`.png` vẫn bị ignore).
 
 #### ⚠ Train thêm epoch KHÔNG giúp — đã đo, `run_20260821_ext` (2026-08-21)
 
@@ -1277,7 +1278,7 @@ AUROC tăng còn micro AUROC *giảm*, tức "lợi ích" nằm ở vài nhãn h
 (3) tách nhỏ điểm số — bỏ mention gate ra thì epoch 14 **thua** epoch 9 trên `q`
 (0.7304 vs 0.7354), nên chênh lệch chỉ là may mắn ở tích `m × q`.
 
-Chi tiết đầy đủ: `Eval/stage1_test_03/README.md` (được commit từ 2026-10-16; `.npz`/`.png` vẫn bị ignore).
+Chi tiết đầy đủ: `Eval/stage1_test_03/README.md` (removed 2026-12-01) (được commit từ 2026-10-16; `.npz`/`.png` vẫn bị ignore).
 
 #### ❌ `run_20260821_deep` — mở băng sâu hơn KHÔNG giúp gì (đo 2026-08-22)
 
@@ -1379,7 +1380,7 @@ tín hiệu: No Finding +0.2603, Pleural Other +0.2501, Fracture +0.1798.
 `medgemma_direct` không ảnh hưởng.
 
 Chi tiết đầy đủ (bảng từng nhãn, so sánh 5 arm, đóng góp của gate, lệnh tái tạo) nằm ở
-`Eval/stage1_test/README.md` — thư mục được commit từ 2026-10-16, riêng file `.npz` (chứa định danh
+`Eval/stage1_test/README.md` (removed 2026-12-01) — thư mục được commit từ 2026-10-16, riêng file `.npz` (chứa định danh
 study của MIMIC-CXR) và thư mục `predictions/` vẫn bị ignore.
 
 ### ❌ Stage 2 — cắm Stage 1 vào prompt KHÔNG giúp (đo 2026-09-07/08)
@@ -1566,12 +1567,12 @@ Bài báo META-CXR gốc có báo cáo classification và report-generation metr
 ## Tài liệu
 
 - [Stage 2 pipeline modes](docs/STAGE2_PIPELINE_MODES.md)
-- [Stage 2 prompt design](docs/stage2_prompt_design.md)
-- [Temporal-target audit](docs/stage2_temporal_target_audit.md)
-- [Evaluator validation](docs/evaluator_validation.md)
+- `docs/stage2_prompt_design.md` (removed 2026-12-01)
+- `docs/stage2_temporal_target_audit.md` (removed 2026-12-01)
+- `docs/evaluator_validation.md` (removed 2026-12-01)
 - [Feature cache](docs/FEATURE_CACHE.md)
 - [Notebook privacy](docs/notebook_privacy.md)
-- [So sánh với repo gốc của bài báo](docs/so_sanh_voi_repo_goc.md)
+- `docs/so_sanh_voi_repo_goc.md` (removed 2026-12-01)
 - [Bàn giao plan → thực thi](docs/handoff/README.md)
 
 ## Quy trình làm việc với agent (một Claude lập kế hoạch, một Claude thực thi)
@@ -1721,7 +1722,7 @@ python scripts/calibrate_cue_precision.py \
 # --prompt-config configs/experiment_native_qformer_guided.yaml
 ```
 
-Nguyên nhân và phép thử tiếp theo: [handoff root-cause](docs/handoff/PLAN-2026-09-08-stage2-root-cause.md).
+Nguyên nhân và phép thử tiếp theo: `docs/handoff/PLAN-2026-09-08-stage2-root-cause.md` (removed 2026-12-01).
 
 **Sửa token dừng chat.** MedGemma cấu hình stop IDs `[1, 106]`, nhưng code cũ
 ghi đè thành tokenizer EOS `1`, làm mất `<end_of_turn>` (`106`) dù target
@@ -1736,7 +1737,7 @@ lại stop IDs thực tế. Đây là lỗi dùng chung cho Arm A/C; cần đố
 
 Ba trạng thái được tách rõ: `not_provided` (chủ động bỏ cues), `abstained` (không chọn được cue), `predicted` (có dự đoán P/N/U). Hai trạng thái đầu không sinh structured block hay câu normal. Âm tính cho một phần nhãn chỉ được nêu cụ thể; chỉ đủ 13 nhãn âm tính mới được tóm tắt normal. Ảnh, soft tokens và instruction được giữ nguyên. Cache cũ được bổ sung trạng thái khi đọc, không đổi embedding. Template hash thay đổi để nhận diện semantics mới.
 
-Chạy rule khác trong output directory mới. Kiểm thử và audit cache validation nằm ở [handoff](docs/handoff/PLAN-2026-09-08-cue-contract.md); phép so generation sau sửa được ghi riêng trong [handoff root-cause](docs/handoff/PLAN-2026-09-08-stage2-root-cause.md).
+Chạy rule khác trong output directory mới. Kiểm thử và audit cache validation nằm ở `docs/handoff/PLAN-2026-09-08-cue-contract.md` (removed 2026-12-01); phép so generation sau sửa được ghi riêng trong `docs/handoff/PLAN-2026-09-08-stage2-root-cause.md` (removed 2026-12-01).
 
 Cache evaluation nay phân biệt stop IDs, cấu hình/template prompt và section mode,
 để bản sửa không đọc lại báo cáo/điểm cũ. Cache Stage 1 vẫn dùng riêng như trước.
@@ -2115,5 +2116,5 @@ Trước đó: CPU test trên host **1.066 passed / 2 skipped, exit 0** (baselin
 tham số.
 
 Kế hoạch đầy đủ, ngân sách, tiêu chí áp dụng, điều kiện abort và execution
-report: [`docs/handoff/PLAN-2026-09-10-mention-finding-tokens.md`](docs/handoff/PLAN-2026-09-10-mention-finding-tokens.md).
+report: `docs/handoff/PLAN-2026-09-10-mention-finding-tokens.md` (removed 2026-12-01).
 Kiểm thử CPU: `tests/test_finding_tokens.py` (38 test).

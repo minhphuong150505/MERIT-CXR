@@ -4,7 +4,7 @@
 
 ## Purpose
 Trích đặc trưng **từng encoder** cho phép đo encoder
-(`docs/handoff/PLAN-2026-10-31-encoder-probe.md`): mỗi study (chỉ ảnh anchor, ảnh sạch, encoder
+(`docs/handoff/PLAN-2026-10-31-encoder-probe.md` (removed 2026-12-01)): mỗi study (chỉ ảnh anchor, ảnh sạch, encoder
 pretrained) ghi một **vector toàn cục** `<tên>_global.npy` `[N, Dg]` và một **lưới token thô**
 `<tên>_grid.npy` `[N, T, D]` (memmap float16), cùng `labels.npy` (`[N, 14]`, 0/1/2, -100 = không
 nhãn) và `keys.npy` — digest có salt giống `sample_keys` mà eval hook Stage 1 ghi, để ghép cặp với

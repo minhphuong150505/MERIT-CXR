@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Swin fine-tune probe: frozen (F) vs fully unfrozen (T) MedCLIP-Swin, same head and budget.
 
-Plan and reading rule: ``docs/handoff/PLAN-2026-10-31-swin-finetune-probe.md``. Input is the
+Plan and reading rule: ``docs/handoff/PLAN-2026-10-31-swin-finetune-probe.md`` (removed 2026-12-01). Input is the
 uint8 cache of ``scripts/swin_finetune_cache.py``; the head is the encoder probe's
 ``build_attention_probe`` on Swin's 49 grid tokens + pooled token.
 

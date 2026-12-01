@@ -1,7 +1,7 @@
 # PLAN 2026-10-11 — Pilot trước khi train lại toàn bộ (CHỜ USER DUYỆT)
 
 Trạng thái: **đề xuất, chưa sửa code, chưa train.** Căn cứ:
-`docs/TONG_HOP_2026-10-11.md`, `docs/CHI_MUC_TINH_MOI.md`.
+`docs/TONG_HOP_2026-10-11.md` (removed 2026-12-01), `docs/CHI_MUC_TINH_MOI.md` (removed 2026-12-01).
 
 ## Mục tiêu
 
@@ -113,7 +113,7 @@ không dùng bối cảnh).
 ## Train toàn bộ (user duyệt 2026-10-11: cấu hình P2, 2 epoch)
 
 Stage 1 giữ nguyên (`run_20261005_paper`, pilot sửa BioViL không có lợi — xem
-`PLAN-2026-10-11-stage1-improvement.md`). Khởi chạy 2026-10-11 15:50, `~/stage2_p2_full.sh`
+`PLAN-2026-10-11-stage1-improvement.md` (removed 2026-12-01)). Khởi chạy 2026-10-11 15:50, `~/stage2_p2_full.sh`
 → `~/stage2_p2_20261011/`, mã `1e0e181` (cùng mã với pilot), log `~/stage2_p2_20261011.log`:
 
 ```

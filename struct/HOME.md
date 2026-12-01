@@ -296,7 +296,7 @@ Meta-CXR-source/
 │   ├── STAGE2_PIPELINE_MODES.md    ✅ nên theo
 │   ├── FEATURE_CACHE.md            ✅   notebook_privacy.md ✅
 │   ├── handoff/                    ✅ bàn giao planner → executor (cả hai là Claude)
-│   ├── so_sanh_voi_repo_goc.md     ✅ đối chiếu source với DasithEdirisinghe/META-CXR
+│   ├── so_sanh_voi_repo_goc.md (removed 2026-12-01)     ✅ đối chiếu source với DasithEdirisinghe/META-CXR
 │   └── (23 biên bản audit/baseline/merge cũ đã xóa 2026-11-27, xem git history)
 │
 ├── checkpoints/                    (generated — chỉ .gitkeep; LoRA Vicuna ở đây)

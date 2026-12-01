@@ -5,7 +5,7 @@ Status: **DONE 2026-10-25** (user go-ahead 2026-10-24). Result: execution report
 
 ## Question
 
-`docs/CHI_MUC_TINH_MOI.md` TM-05 records that the multi-view additions
+`docs/CHI_MUC_TINH_MOI.md` (removed 2026-12-01) TM-05 records that the multi-view additions
 (ViewFusion, StreamAdapter, MPC, view consistency) were never ablated against an
 anchor-only model. Every multi-view experiment so far varied *how* multi-view
 works (`max_aux_views` 3, EVOKE flags) and none beat the defaults. This plan

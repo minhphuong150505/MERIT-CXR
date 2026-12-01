@@ -5,7 +5,7 @@ evidence for it, measured on this project's test split: copying the patient's
 previous FINDINGS alone (no model) already matches the META-CXR paper's
 BLEU-1/BLEU-4 and beats the v3 model by 0.12 lexicon CE; 90% of test FINDINGS
 use temporal/comparison language; 91.7% of test studies carry INDICATION or
-HISTORY. See ``docs/TONG_HOP_2026-10-11.md``.
+HISTORY. See ``docs/TONG_HOP_2026-10-11.md`` (removed 2026-12-01).
 
 Leakage rules, pinned by ``tests/test_study_context.py``:
 
