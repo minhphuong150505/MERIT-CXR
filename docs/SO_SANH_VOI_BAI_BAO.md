@@ -19,6 +19,11 @@
 > Giai đoạn 2: test 2.800 study, adapter `~/s2main_20261127/` (công thức P2 trên Stage 1 OFF + cue R1),
 > [`handoff/PLAN-2026-11-27-main-pipeline-eval.md`](handoff/PLAN-2026-11-27-main-pipeline-eval.md) phần 2. Không phải điều
 > kiện của bài báo: mô hình giai đoạn 2 đọc thêm indication và FINDINGS lần trước.
+>
+> **Tái hiện cấu hình bài báo (2026-12-01)** — cùng Stage 1 OFF, prompt nguyên văn bài báo (không ngữ cảnh), cue Eq. 22,
+> LoRA r8/a16, 2 epoch, LLM MedGemma 4B: BLEU-1 0,363 / BLEU-4 0,100 / METEOR 0,143 / ROUGE-L 0,268 / CIDEr 0,160 /
+> BERTScore 0,371, CheXbert micro F1-14 0,493, macro F1-14 0,318 (bài báo 0,390 / 0,102 / 0,173 / 0,280 / 0,291 / 0,426;
+> CE 0,428). Chi tiết: [`handoff/PLAN-2026-11-30-stage2-paper-repro.md`](handoff/PLAN-2026-11-30-stage2-paper-repro.md).
 
 Cập nhật 2026-10-15 (thêm giải mã MBR ở mục 2.2). Hai checkpoint được báo cáo, cấu hình huấn
 luyện, kết quả theo các phép đo của bài báo và nguyên nhân sai khác. Chỉ số tổng hợp, không có

@@ -85,6 +85,9 @@ Repo đã được dọn về một pipeline (nhánh `cleanup/r1-main-pipeline`;
   micro F1-14 0,493 (bài báo 0,390 / 0,102 / 0,173 / 0,280 / 0,291 / 0,426). Kém pipeline chính rõ trên mọi chỉ số, nhưng
   khác nhiều điểm cùng lúc nên không quy được nguyên nhân. Chỉ là lượt tái hiện mô tả; số báo cáo vẫn theo D-031.
   Chi tiết: `docs/handoff/PLAN-2026-11-30-stage2-paper-repro.md`.
+- **Đang chạy (từ 2026-12-01 19:05): Stage 2 có ngữ cảnh (công thức P2) trên Stage 1 OFF, không R1** (`~/s2offctx_20261201/`).
+  Lượt này − lượt cấu hình bài báo = đóng góp của gói thay đổi Stage 2; pipeline chính − lượt này = đóng góp của R1. Plan:
+  `docs/handoff/PLAN-2026-12-01-stage2-off-context.md`.
 - **Giữ lại có chủ đích:** mã View Fusion ON (hướng novelty), XAI, `record["class_logits"]` (cue_override đọc),
   `oracle_cues.py`.
 
