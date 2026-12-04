@@ -146,7 +146,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
                              "Recomputes the P/N/U cues of PL studies from each record's own logits with "
                              "the lateral R1 residual (training/dataio/cue_override.py), after checking its "
                              "current cues against OFF's cutpoints; every other study keeps its cues byte "
-                             "for byte. Needs --cue-rule cutpoints.")
+                             "for byte. Needs --cue-rule cutpoints, or paper_thresholds with an npz from "
+                             "scripts/r1_eq22_cues.py.")
     stage1.add_argument("--stage1-cache-dir", type=Path, default=None,
                         help="Where .sensitive_stage1_cache lives. Point it at the "
                              "TRAINING output dir to reuse that run's encode pass; "
@@ -217,8 +218,8 @@ def validate_invocation(args: argparse.Namespace, mode) -> None:
     if getattr(args, "cue_override", None) is not None:
         if not mode.uses_mhcac_prompt:
             raise SystemExit("--cue-override needs a pipeline mode with MHCAC cues in the prompt")
-        if args.cue_rule != "cutpoints":
-            raise SystemExit("--cue-override replaces cutpoint cues; pass --cue-rule cutpoints")
+        if args.cue_rule not in ("cutpoints", "paper_thresholds"):
+            raise SystemExit("--cue-override needs --cue-rule cutpoints or paper_thresholds")
     if not mode.requires_stage1:
         if args.manifest is None or args.image_root is None:
             raise SystemExit(f"{mode.name} needs --manifest and --image-root")
@@ -344,14 +345,15 @@ def stage1_records(args: argparse.Namespace) -> list[dict]:
     return records
 
 
-def apply_cue_override(records: list[dict], path: Path, findings: Sequence[str]) -> dict[str, int | float]:
+def apply_cue_override(records: list[dict], path: Path, findings: Sequence[str],
+                       cue_rule: str = "cutpoints") -> dict[str, int | float]:
     """R1 cues for the PL records (``training/dataio/cue_override.py``); counts only."""
     try:
         from training.dataio.cue_override import apply_r1_cues, load_override
     except ImportError:  # script layout
         from dataio.cue_override import apply_r1_cues, load_override
 
-    return apply_r1_cues(records, load_override(path), findings)
+    return apply_r1_cues(records, load_override(path, cue_rule), findings)
 
 
 def subsample(records: list[dict], limit: int, seed: int) -> list[dict]:
@@ -408,7 +410,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if getattr(args, "cue_override", None) is not None:
         from training import train_eval_figure9_llm_variants_200 as fig9
 
-        args.cue_override_counts = apply_cue_override(records, args.cue_override, fig9.ABNORMALITIES_14)
+        args.cue_override_counts = apply_cue_override(records, args.cue_override, fig9.ABNORMALITIES_14,
+                                                      args.cue_rule)
         print(f"[cues] override {args.cue_override.name}: {args.cue_override_counts}", flush=True)
 
     if restricting:

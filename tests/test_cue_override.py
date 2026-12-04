@@ -84,3 +84,58 @@ def test_refuses_mismatch_and_missing_keys():
         co.apply_r1_cues([rec], ov, FINDINGS)
     with pytest.raises(SystemExit, match="not in the override"):
         co.apply_r1_cues([_record("zz", np.zeros((3, 3)), off_cut)], ov, FINDINGS)
+
+
+# --------------------------------------------------------------------------
+# 2026-12-04: Eq. 22 thresholds (--cue-rule paper_thresholds)
+# --------------------------------------------------------------------------
+def test_eq22_codes_match_threshold_calibration():
+    from training.evaluation.threshold_calibration import apply_thresholds
+
+    rng = np.random.default_rng(2)
+    p, thr = rng.dirichlet(np.ones(3), (500, 3)), rng.uniform(0.2, 0.8, (3, 3))
+    thr[1, 2] = np.nan
+    table = {n: dict(zip(("negative", "positive", "uncertain"), thr[j])) for j, n in enumerate(NAMES)}
+    got = co.eq22_codes(p, thr)
+    assert np.array_equal(got, apply_thresholds(p, table, tuple(NAMES)))
+    assert set(got.ravel()) == {-1, 0, 1, 2}
+
+
+def _eq22_override(r1_thr, off_thr, A):
+    ov = _override([0, -1], np.full((1, 1, 3, 3), [0.01, 0.98, 0.01]), A, np.zeros((1, 3, 3)), None, None, ["a", "b"])
+    del ov["off_cut"], ov["r1_cut"]
+    return ov | {"off_thr": off_thr, "r1_thr": r1_thr}
+
+
+def test_eq22_override_abstains_and_leaves_non_pl_alone():
+    thr = np.full((3, 3), 0.6)
+    logits = np.zeros((3, 3))  # every probability 1/3: nothing is listed
+    empty = {"positive": [], "negative": [], "uncertain": []}
+
+    def recs():
+        return [{"image_path": f"/x/{s}.jpg", "class_logits": logits, "pred_groups": dict(empty),
+                 "cue_state": "abstained"} for s in "ab"]
+    r = recs()
+    counts = co.apply_r1_cues(r, _eq22_override(thr, thr, np.zeros((1, 3))), FINDINGS)
+    assert counts == {"pl_records": 1, "changed_records": 0, "changed_cells": 0, "off_agreement": 1.0}
+    assert r[0]["pred_groups"] == empty and r[0]["cue_state"] == "abstained"
+    r = recs()
+    counts = co.apply_r1_cues(r, _eq22_override(thr, thr, np.full((1, 3), 3.0)), FINDINGS)
+    assert r[0]["pred_groups"]["positive"] == ["Cardiomegaly", "Edema"] and r[0]["cue_state"] == "predicted"
+    assert r[1]["pred_groups"] == empty and counts["changed_cells"] == 2
+    # a listed finding that OFF's thresholds would not list is a disagreement
+    r = recs()
+    r[0]["pred_groups"] = {**empty, "positive": ["Edema"]}
+    with pytest.raises(SystemExit, match="agree with OFF"):
+        co.apply_r1_cues(r, _eq22_override(thr, thr, np.zeros((1, 3))), FINDINGS)
+
+
+def test_load_override_refuses_the_other_rule(tmp_path):
+    base = {"keys": np.array(["k"]), "names": np.array(NAMES)}
+    np.savez(tmp_path / "cut.npz", **base, off_cut=np.zeros((3, 2)), r1_cut=np.zeros((3, 2)))
+    np.savez(tmp_path / "eq.npz", **base, off_thr=np.zeros((3, 3)), r1_thr=np.zeros((3, 3)))
+    co.load_override(tmp_path / "cut.npz")
+    co.load_override(tmp_path / "eq.npz", "paper_thresholds")
+    for name, rule in (("cut", "paper_thresholds"), ("eq", "cutpoints"), ("cut", "argmax")):
+        with pytest.raises(SystemExit):
+            co.load_override(tmp_path / f"{name}.npz", rule)

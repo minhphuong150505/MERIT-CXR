@@ -257,7 +257,7 @@ def test_stage1_options_default_to_none_and_parse_as_a_list(tmp_path):
 # --------------------------------------------------------------------------
 # 2026-11-07: --cue-override (OFF + lateral R1 cues for PL studies)
 # --------------------------------------------------------------------------
-def test_cue_override_needs_cutpoint_cues(tmp_path):
+def test_cue_override_needs_a_thresholded_cue_rule(tmp_path):
     from training.pipeline_modes import resolve_pipeline_modes
 
     name = "meta_cxr_qformer_with_mhcac_prompt"

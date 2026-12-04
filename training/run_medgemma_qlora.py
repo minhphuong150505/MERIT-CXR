@@ -120,7 +120,8 @@ def parse_args() -> argparse.Namespace:
         "--cue-override-train", type=Path, default=None,
         help="2026-11-07 (opt-in): <prefix>_train.npz from scripts/r1_stage2_cues.py. Recomputes "
              "the cues of PL TRAIN records from their own logits with the lateral R1 residual "
-             "(dataio/cue_override.py), BEFORE --train-cues oracle_mix. Needs --cue-rule cutpoints.",
+             "(dataio/cue_override.py), BEFORE --train-cues oracle_mix. Needs --cue-rule cutpoints, or "
+             "paper_thresholds with an npz from scripts/r1_eq22_cues.py.",
     )
     parser.add_argument(
         "--cue-override-val", type=Path, default=None,
@@ -538,7 +539,7 @@ def attach_prompt_inputs(args, train_records: list[dict], val_records: list[dict
             from dataio.cue_override import apply_r1_cues, load_override
         except ImportError:  # package layout
             from training.dataio.cue_override import apply_r1_cues, load_override
-        counts = apply_r1_cues(records, load_override(path), fig9.ABNORMALITIES_14)
+        counts = apply_r1_cues(records, load_override(path, args.cue_rule), fig9.ABNORMALITIES_14)
         report[f"cue_override_{split}"] = {"path": str(path), **counts}
         print(f"[cues] {split} R1 override {path.name}: {counts}", flush=True)
     if args.prompt_style == fig9.PROMPT_STYLE_PAPER_CONTEXT:
@@ -601,9 +602,9 @@ def main() -> None:
         raise SystemExit(str(exc)) from None
     paper_prompt = args.prompt_style in fig9.PAPER_PROMPT_STYLES
     if args.cue_override_train is not None or args.cue_override_val is not None:
-        if not needs_stage1 or args.cue_rule != fig9.CUE_RULE_CUTPOINTS:
+        if not needs_stage1 or args.cue_rule not in (fig9.CUE_RULE_CUTPOINTS, fig9.CUE_RULE_PAPER):
             raise SystemExit("--cue-override-train/--cue-override-val need a Stage-1 mode with "
-                             "--cue-rule cutpoints")
+                             "--cue-rule cutpoints or paper_thresholds")
     if args.train_cues == "oracle_mix":
         if not needs_stage1 or args.cue_rule == fig9.CUE_RULE_NONE:
             raise SystemExit("--train-cues oracle_mix needs a Stage-1 mode with cues "

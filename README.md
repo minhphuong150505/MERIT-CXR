@@ -408,6 +408,7 @@ Ngưỡng chỉ đúng cho checkpoint đã tạo ra nó. Không dùng lại ngư
 | 3 | `scripts/residual_stack.py` | Tìm trọng số kết hợp và chấm OFF + R1 |
 | 4 | `scripts/r1_stage1_table.py` | Lập bảng kết quả kèm khoảng tin cậy |
 | 5 | `scripts/r1_stage2_cues.py` | Xuất danh sách bất thường theo R1 cho giai đoạn 2 |
+| 6 (tuỳ chọn) | `scripts/r1_eq22_cues.py` | Đổi file của bước 5 sang ngưỡng Eq. 22 của bài báo, dùng với `--cue-rule paper_thresholds` |
 
 Tham số đầy đủ nằm trong [tài liệu R1](docs/handoff/PLAN-2026-11-04-residual-lateral.md).
 

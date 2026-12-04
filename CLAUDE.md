@@ -81,6 +81,11 @@ every CI excludes 0 and both exceed the Stage-2 NB many times over -- but the pa
 lr 3e-4, cutpoint cues) are NOT separated. **R1's share (MAIN - OFFCTX, beam): indistinguishable** -- BERTScore +0.0019
 [-0.0014, +0.0050], CheXbert micro F1-14 +0.0083 [+0.0010, +0.0156] (CI excludes 0 but below NB 0.0192, one seed). Do not claim R1
 improves the reports. D-031 unchanged. Plan + report: `docs/handoff/PLAN-2026-12-01-stage2-off-context.md`.
+🧪 **Stage 2 with the PAPER's configuration on OFF + R1 ("PAPERR1", user-approved 2026-12-04, launched that day,
+`~/s2paperr1_20261204/`):** every flag of the 2026-11-30 PAPER run, only the PL studies' cues change (Eq. 22 on OFF + R1), so
+PAPERR1 - PAPER isolates R1 without context. New opt-in: `--cue-override*` also accepts `--cue-rule paper_thresholds` with an npz
+from `scripts/r1_eq22_cues.py` (copies the R1 recipe bit for bit, refits Eq. 22 on val PL; `load_override` refuses an npz built for
+the other rule). Rule fixed beforehand, results: `docs/handoff/PLAN-2026-12-04-stage2-paper-r1.md`.
 ⚠ The `mimic_cxr_full.yaml` edit changes its size/mtime, so in a checkout that pulls it the Stage-2
 `cohort_id` and the `oracle_mix` draw change (the mtime trap below); the user accepted this.
 ✅ **Verified on the training host 2026-11-27** (`~/d029check_20261127/`, fresh clone of `53b86b2` at

@@ -231,4 +231,5 @@ legacy; còn lại `None`). Một `Namespace` thiếu thuộc tính này đượ
 
 `apply_cue_override` gọi [`training/dataio/cue_override.apply_r1_cues`](../training/dataio/cue_override.py.doc.md): cue của bản
 ghi PL tính lại từ logit của chính bản ghi bằng R1 lateral; bản ghi ngoài PL giữ cue từng byte; cue hiện có phải khớp cutpoint OFF
-≥ 99% ô. Chạy sau cache Stage-1. Chỉ với chế độ có cue MHCAC và `--cue-rule cutpoints`. Summary ghi `cue_override`, `cue_override_counts`.
+≥ 99% ô. Chạy sau cache Stage-1. Chỉ với chế độ có cue MHCAC và `--cue-rule cutpoints`, hoặc (2026-12-04) `paper_thresholds`
+với npz từ [`r1_eq22_cues.py`](r1_eq22_cues.py.doc.md). Summary ghi `cue_override`, `cue_override_counts`.
