@@ -1,4 +1,4 @@
-# Meta-CXR — Source Code Guide
+# MERIT-CXR — Source Code Guide
 
 > ⚠⚠ **D-023 (2026-09-29) — ba lớp, không bao giờ nhị phân.** mention gate, `uncertain_policy`, `study_presence`/`marginal_presence`, F1 dương tính và ngưỡng nhị phân đã bị XÓA khỏi code. Mọi đoạn bên dưới nhắc tới chúng là lịch sử. Đánh giá theo giao thức ba lớp của bài báo: `training/evaluation/classification_metrics.py`, `paper_protocol.py`. Xem [D-023](project/_meta/DECISIONS.md#d-023--ba-lớp-không-bao-giờ-nhị-phân-gỡ-toàn-bộ-khung-nhị-phân).
 
@@ -307,7 +307,7 @@ Meta-CXR-source/
 ├── requirements.txt                ✅ alias mặc định → requirements-stage1.txt
 ├── .pre-commit-config.yaml         ✅ notebook privacy guard
 ├── .gitignore                      ✅ chặn dữ liệu/artifact nhạy cảm; không chặn struct/
-├── README.md                       ✅ tiếng Việt, chi tiết, authoritative
+├── README.md                       ✅ tiếng Việt, giới thiệu dự án, kết quả, cách chạy
 └── AGENTS.md                       ✅ card cho phiên THỰC THI (agent-agnostic) → trỏ về CLAUDE.md
 ```
 
