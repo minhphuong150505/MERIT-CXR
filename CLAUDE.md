@@ -73,10 +73,14 @@ F1-14 0.4931, macro 0.3176 (paper 0.390 / 0.102 / 0.173 / 0.280 / 0.291 / 0.426;
 0.265 / 0.128 / 0.369). vs the main pipeline beam: BERTScore -0.0997, CheXbert micro F1-14 -0.0714, every CI excludes 0 --
 but many things differ at once, so no single cause. Descriptive reproduction only; D-031 numbers stay the reported ones.
 Plan + report: `docs/handoff/PLAN-2026-11-30-stage2-paper-repro.md`.
-🧪 **Stage 2 with context (P2 recipe) on OFF WITHOUT R1 ("OFFCTX", user request 2026-12-01, running since 19:05,
-`~/s2offctx_20261201/`):** OFFCTX - PAPER = the Stage-2 changes as one bundle; MAIN - OFFCTX = R1's share (only R1 differs;
-YAML `touch -r`'d to the main checkout so the `oracle_mix` draw matches). Descriptive; a delta counts only if its CI excludes 0
-AND it exceeds the Stage-2 NB. Plan: `docs/handoff/PLAN-2026-12-01-stage2-off-context.md`.
+✅ **Stage 2 with context (P2 recipe) on OFF WITHOUT R1 ("OFFCTX", user request 2026-12-01, DONE 2026-12-04,
+`~/s2offctx_20261201/`, every guard passed, epoch 2 kept, val loss 0.94875):** test n=2,800 beam: BLEU-1 0.441 / BLEU-4 0.195 /
+METEOR 0.193 / ROUGE-L 0.357 / CIDEr 0.431 / BERTScore 0.469, CheXbert micro F1-14 0.5562, macro 0.4269. **The Stage-2 changes
+as one bundle (OFFCTX - PAPER, beam): BERTScore +0.0978 [+0.0923, +0.1039], CheXbert micro F1-14 +0.0631 [+0.0522, +0.0744]**,
+every CI excludes 0 and both exceed the Stage-2 NB many times over -- but the parts (indication + prior FINDINGS, `oracle_mix`,
+lr 3e-4, cutpoint cues) are NOT separated. **R1's share (MAIN - OFFCTX, beam): indistinguishable** -- BERTScore +0.0019
+[-0.0014, +0.0050], CheXbert micro F1-14 +0.0083 [+0.0010, +0.0156] (CI excludes 0 but below NB 0.0192, one seed). Do not claim R1
+improves the reports. D-031 unchanged. Plan + report: `docs/handoff/PLAN-2026-12-01-stage2-off-context.md`.
 ⚠ The `mimic_cxr_full.yaml` edit changes its size/mtime, so in a checkout that pulls it the Stage-2
 `cohort_id` and the `oracle_mix` draw change (the mtime trap below); the user accepted this.
 ✅ **Verified on the training host 2026-11-27** (`~/d029check_20261127/`, fresh clone of `53b86b2` at

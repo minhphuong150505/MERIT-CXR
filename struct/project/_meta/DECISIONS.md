@@ -1471,3 +1471,9 @@ chiếu; hai bên ngang nhau trong NB Stage 2. Lý do: Stage 1 và Stage 2 báo 
 fit trên val của OFF (`configs/stage1_thresholds_eq22/run_20261024_nomv.json`), cue lúc train từ MHCAC, LoRA r8/a16, 2 epoch,
 Stage 1 OFF không R1. Test beam: BLEU-1 0,363 / BLEU-4 0,100 / METEOR 0,143 / ROUGE-L 0,268 / CIDEr 0,160 / BERTScore 0,371,
 CheXbert micro F1-14 0,493. Lượt mô tả; không đổi D-031. Số: `docs/handoff/PLAN-2026-11-30-stage2-paper-repro.md`.
+
+**Bổ sung 2026-12-04 — Stage 2 có ngữ cảnh trên OFF, không R1 (OFFCTX).** Cùng Stage 1 OFF, test n = 2.800, beam, ghép cặp. Cả gói
+thay đổi Stage 2 (OFFCTX − cấu hình bài báo): BERTScore +0,0978 [+0,0923; +0,1039], CheXbert micro F1-14 +0,0631
+[+0,0522; +0,0744]; chưa tách từng phần. R1 (pipeline chính − OFFCTX): BERTScore +0,0019 [−0,0014; +0,0050], CheXbert micro F1-14
++0,0083 [+0,0010; +0,0156], dưới NB 0,0192, nên không phân biệt được. Lượt mô tả; không đổi D-031. Số:
+`docs/handoff/PLAN-2026-12-01-stage2-off-context.md`.
