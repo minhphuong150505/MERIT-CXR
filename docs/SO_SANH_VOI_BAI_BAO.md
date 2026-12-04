@@ -37,8 +37,8 @@ văn bản báo cáo hay ID bệnh nhân.
 
 Mỗi giai đoạn chỉ nêu một checkpoint chính. Các thử nghiệm khác, kết quả âm và chỉ mục đầy đủ
 từng hạng mục (TM-01 … TM-29): `CHI_MUC_TINH_MOI.md` (removed 2026-12-01); chẩn đoán và thí
-nghiệm: `TONG_HOP_2026-10-11.md` (removed 2026-12-01). Bản Word/PDF dựng từ cùng nội dung
-bằng skill `thesis-docs`, đặt ở `Eval/so_sanh_bai_bao_20261014/` (không vào git).
+nghiệm: `TONG_HOP_2026-10-11.md` (removed 2026-12-01). Các bản Word/PDF tháng 10 nằm
+trong lịch sử Git. Bảng đầu tài liệu này chứa kết quả của pipeline hiện hành.
 
 
 ## Tóm tắt

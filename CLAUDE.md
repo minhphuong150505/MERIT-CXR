@@ -3857,8 +3857,9 @@ gains are exactly where "was it mentioned" carries the signal — `No Finding`
 +0.2603, `Pleural Other` +0.2501, `Fracture` +0.1798, `Support Devices` +0.0948
 — and those first three are precisely the labels that are degenerate under
 `masked_polarity`. `micro_auroc` goes 0.6384 -> 0.8183, `macro_specificity`
-0.6359 -> 0.8214. Per-label table: `Eval/stage1_test/mention_gate_contribution.csv`
-(tracked since 2026-10-16; its `.npz`/`.png` stay ignored).
+0.6359 -> 0.8214. The per-label table `Eval/stage1_test/mention_gate_contribution.csv`
+is available in Git history alongside the legacy tables under `Eval/stage1_test_02/`
+and `Eval/stage1_test_03/`.
 
 ⚠ `m` is **not** a calibrated mention probability — the gate trains with
 inverse-frequency weights (`n_not_mentioned / n_mentioned x kappa_gate`, kappa 2,
