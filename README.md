@@ -2,7 +2,7 @@
 
 # MERIT-CXR
 
-**M**ultimodal **E**xpert-guided **R**eport generation w**I**th **T**emporal context for **C**hest **X**-**R**ays
+**M**ulti-view **E**xpert-token **R**eporting with **I**ndication and **T**emporal context
 
 **Phân loại bất thường và sinh báo cáo X-quang ngực bằng mô hình thị giác – ngôn ngữ**
 
@@ -21,10 +21,15 @@
 
 ## 1. Giới thiệu
 
-Tên **MERIT** nêu hai ý chính của dự án:
+**MERIT** là viết tắt của *Multi-view Expert-token Reporting with Indication and Temporal context*. Trong tiếng Anh, *merit* nghĩa là "giá trị, công trạng". Tên gọi giữ lại dòng dõi META-CXR và nêu ba trụ mới của dự án:
 
-- **Expert-guided:** các expert token của MHCAC và chuyên gia lateral R1 tạo ra danh sách bất thường để dẫn hướng việc viết báo cáo.
-- **Temporal context:** mô hình đọc thêm FINDINGS của lần chụp trước của cùng bệnh nhân.
+| Thành phần tên | Ý nghĩa trong dự án | |
+|---|---|:---:|
+| **Multi-view** | Dùng thêm ảnh nghiêng bên cạnh ảnh thẳng, qua chuyên gia lateral R1 | Trụ mới |
+| **Expert-token** | Expert token của bộ phân loại MHCAC | Kế thừa META-CXR |
+| **Reporting** | Sinh phần FINDINGS của báo cáo X-quang | Kế thừa META-CXR |
+| **Indication** | Đọc chỉ định chụp của ca hiện tại | Trụ mới |
+| **Temporal context** | Đọc FINDINGS của lần chụp trước của cùng bệnh nhân | Trụ mới |
 
 Với một ca chụp X-quang ngực, MERIT-CXR làm hai việc:
 
