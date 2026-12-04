@@ -85,9 +85,11 @@ Repo đã được dọn về một pipeline (nhánh `cleanup/r1-main-pipeline`;
   micro F1-14 0,493 (bài báo 0,390 / 0,102 / 0,173 / 0,280 / 0,291 / 0,426). Kém pipeline chính rõ trên mọi chỉ số, nhưng
   khác nhiều điểm cùng lúc nên không quy được nguyên nhân. Chỉ là lượt tái hiện mô tả; số báo cáo vẫn theo D-031.
   Chi tiết: `docs/handoff/PLAN-2026-11-30-stage2-paper-repro.md`.
-- **Đang chạy (từ 2026-12-01 19:05): Stage 2 có ngữ cảnh (công thức P2) trên Stage 1 OFF, không R1** (`~/s2offctx_20261201/`).
-  Lượt này − lượt cấu hình bài báo = đóng góp của gói thay đổi Stage 2; pipeline chính − lượt này = đóng góp của R1. Plan:
-  `docs/handoff/PLAN-2026-12-01-stage2-off-context.md`.
+- **Stage 2 có ngữ cảnh (công thức P2) trên Stage 1 OFF, không R1: xong 2026-12-04** (`~/s2offctx_20261201/`). Test n = 2.800,
+  beam: BLEU-1 0,441 / BLEU-4 0,195 / METEOR 0,193 / ROUGE-L 0,357 / CIDEr 0,431 / BERTScore 0,469, CheXbert micro F1-14 0,556.
+  Cả gói thay đổi Stage 2 (so với cấu hình bài báo, cùng Stage 1): BERTScore +0,098, CheXbert micro F1-14 +0,063, vượt xa mức nhiễu;
+  chưa tách được từng phần trong gói. Phần của R1 (pipeline chính trừ lượt này): BERTScore +0,002, CheXbert micro F1-14 +0,008,
+  không phân biệt được với nhiễu. Chi tiết: `docs/handoff/PLAN-2026-12-01-stage2-off-context.md`.
 - **Giữ lại có chủ đích:** mã View Fusion ON (hướng novelty), XAI, `record["class_logits"]` (cue_override đọc),
   `oracle_cues.py`.
 
