@@ -2,6 +2,8 @@
 
 # MERIT-CXR
 
+**M**ultimodal **E**xpert-guided **R**eport generation w**I**th **T**emporal context for **C**hest **X**-**R**ays
+
 **Phân loại bất thường và sinh báo cáo X-quang ngực bằng mô hình thị giác – ngôn ngữ**
 
 *Nghiên cứu mở rộng từ bài báo [META-CXR](https://doi.org/10.1109/ACCESS.2025.3606961) (IEEE Access, 2025)*
@@ -18,6 +20,11 @@
 ---
 
 ## 1. Giới thiệu
+
+Tên **MERIT** nêu hai ý chính của dự án:
+
+- **Expert-guided:** các expert token của MHCAC và chuyên gia lateral R1 tạo ra danh sách bất thường để dẫn hướng việc viết báo cáo.
+- **Temporal context:** mô hình đọc thêm FINDINGS của lần chụp trước của cùng bệnh nhân.
 
 Với một ca chụp X-quang ngực, MERIT-CXR làm hai việc:
 
