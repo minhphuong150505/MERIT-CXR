@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this checkout is
 
-`Meta-CXR-source/` is the **current** source repo (remote `git@github.com:minhphuong150505/Meta-CXR.git`,
+`Meta-CXR-source/` is the **current** source repo (remote `git@github.com:minhphuong150505/MERIT-CXR.git`, renamed from `Meta-CXR` on 2026-12-04; old URLs redirect,
 branch `main`). It is a sibling of the older `../META-CXR/` checkout. The parent
 `../CLAUDE.md` describes that older layout — where it disagrees with this file
 (no `stage2/`, `safety/`, `runtime/`, `scripts/`, `training/evaluation/`,
@@ -955,7 +955,7 @@ host has **no SSH key for GitHub**, so it was cloned over HTTPS:
 
 ```bash
 ssh phuong@100.116.167.90        # see the Tailscale-name note above
-git clone https://github.com/minhphuong150505/Meta-CXR.git ~/Meta-CXR
+git clone https://github.com/minhphuong150505/MERIT-CXR.git ~/Meta-CXR
 cd ~/Meta-CXR
 ```
 
@@ -972,8 +972,9 @@ deleted on 2026-08-13 to cut cost — the user trains locally. Do not reintroduc
 `cloud/`, `docs/cloud/`, GCS upload flows, or hardware-named configs. Anything
 in git history describing them is dead.
 
-`README.md` is authoritative and detailed (written in Vietnamese) — read it before
-making claims about pipeline status. GPU evidence is limited: the tracked Table 5
+`README.md` (Vietnamese) was rewritten on 2026-12-04 as the public MERIT-CXR project page: method,
+main-pipeline results, how to run. The old experiment log is `git show cb2844a:README.md`; keep new
+experiment logs out of the README. GPU evidence is limited: the tracked Table 5
 Stage-1 **inference-only encoder ablation** completed 4/4 configurations on the
 full test split, but this does not validate current Stage-1/Stage-2 training or
 reproduce Stage-2 metrics. Do not generalize that evaluation result into a claim
