@@ -30,7 +30,7 @@ All notable changes to **MERIT-CXR** are documented in this file.
 ### Documentation, Tooling & CI
 
 - Rewrote `README.md` and `AGENTS.md` to reflect the clean MERIT-CXR package layout, unified CLI, research invariants, and developer/AI-agent workflows.
-- Structured documentation under `docs/architecture/`, `docs/guides/`, `docs/experiments/`, `docs/results/`, and `docs/migrations/` (including `PATH_MAPPING.md` and `REFACTOR_REPORT.md`).
+- Structured documentation under `docs/architecture/`, `docs/guides/`, `docs/experiments/`, `docs/results/`, and `docs/migrations/` (including `path_mapping.md` and `refactor_report.md`).
 - Added `Makefile`, `.env.example`, `CONTRIBUTING.md`, and CPU GitHub Actions CI workflow (`.github/workflows/ci.yml`).
 - Resolved all 402 baseline Ruff lint violations across project-managed source files.
 

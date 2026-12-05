@@ -7,9 +7,9 @@ retrain both Stage-2 arms at another seed (~5 h GPU). Val only; test is not scor
 
 ## Why
 
-`PLAN-2026-10-26-stage2-fusion-on-off.md` (removed 2026-12-01) found ON' - OFF CheXbert micro F1-14 -0.0171
+`plan-2026-10-26-stage2-fusion-on-off.md` (removed 2026-12-01) found ON' - OFF CheXbert micro F1-14 -0.0171
 [-0.0329, -0.0012] at the fixed Stage-2 seed. That CI is a bootstrap over val studies, and for
-Stage 1 the same kind of CI was shown NOT to cover seed noise (`PLAN-2026-10-26-pilot-seed-noise.md`).
+Stage 1 the same kind of CI was shown NOT to cover seed noise (`plan-2026-10-26-pilot-seed-noise.md`).
 Stage 2 could not be rerun at another seed: the seed was hardwired, and the rerun of ON' reproduced
 the old arm A on 1,360 of 1,360 reports.
 

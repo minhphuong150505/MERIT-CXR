@@ -4,7 +4,7 @@
 
 ## Purpose
 Trích đặc trưng **từng encoder** cho phép đo encoder
-(`docs/handoff/PLAN-2026-10-31-encoder-probe.md` (removed 2026-12-01)): mỗi study (chỉ ảnh anchor, ảnh sạch, encoder
+(`docs/handoff/plan-2026-10-31-encoder-probe.md` (removed 2026-12-01)): mỗi study (chỉ ảnh anchor, ảnh sạch, encoder
 pretrained) ghi một **vector toàn cục** `<tên>_global.npy` `[N, Dg]` và một **lưới token thô**
 `<tên>_grid.npy` `[N, T, D]` (memmap float16), cùng `labels.npy` (`[N, 14]`, 0/1/2, -100 = không
 nhãn) và `keys.npy` — digest có salt giống `sample_keys` mà eval hook Stage 1 ghi, để ghép cặp với
@@ -30,7 +30,7 @@ Dataset dựng với `anchor_priority=[lateral, PA, AP]`; chỉ giữ study **PL
 `view_map.npz` là map của cả split. Kiểm tra: thứ tự study của index anchor-lateral trùng index mặc
 định; anchor lateral của từng study PL trùng lateral mà `max_aux_views=1` ghép; key ảnh của từng
 batch trùng key lateral kỳ vọng. Không có cờ thì đầu ra như cũ. Plan:
-`docs/handoff/PLAN-2026-11-04-residual-lateral.md`.
+`docs/handoff/plan-2026-11-04-residual-lateral.md`.
 
 ## Hàm thuần (ghim bởi `tests/test_encoder_probe.py`)
 `raddino_preprocess`, `medsiglip_preprocess`, `grid_tokens` (patch theo hàng → gộp trung bình).

@@ -911,7 +911,7 @@ explanation-aware nói chung là sai.
 weight đã tính lại trên máy train (train, mức study): âm tính là đa số ở mọi
 nhãn, 7/14 `w_pos` chạm cap 10; No Finding 74.305 dương / 146.074 âm. Smoke 1
 epoch sạch; **chưa có run đầy đủ**. Xem
-`docs/handoff/PLAN-2026-09-24-blank-as-negative.md` (removed 2026-12-01).
+`docs/handoff/plan-2026-09-24-blank-as-negative.md` (removed 2026-12-01).
 
 **Đảo ngược** mục "Ô trống CheXpert bị mask; chọn checkpoint theo val loss;
 manifest v2 (2026-08-14)" ở trên, chỉ riêng phần ô trống. Phần chọn checkpoint
@@ -1023,7 +1023,7 @@ Với checkpoint Stage-1 train dưới D-019, các đường này đọc head **
 
 **Ngày:** 2026-09-24 · **Status:** ✅ Confirmed (quyết định của user). **Chỉ
 mới smoke trên GPU, chưa có run đầy đủ.** Plan và báo cáo:
-`docs/handoff/PLAN-2026-09-24-meta-former-3phase.md`.
+`docs/handoff/plan-2026-09-24-meta-former-3phase.md`.
 
 **Nguồn sự thật là BÀI BÁO** (Edirisinghe et al., IEEE Access 2025, mục
 "Model pre-training and fine tuning"), không phải code
@@ -1180,7 +1180,7 @@ cuối 1b AUROC 0,7869, 1c 0,7851 — pha 1c không đổi phân loại; cosine 
 ≈ 0. Test (n=3.269, calibrate trên val, `study_presence`, `q_pos`): macro AUROC
 0,7642, micro 0,8460, AUPRC 0,3220, F1 dương 0,3498. Chưa so sánh có kiểm soát
 với `run_20260820_ft` (khác quy tắc chấm, policy ô trống, gate). Chi tiết:
-`docs/handoff/PLAN-2026-09-24-meta-former-3phase.md`.
+`docs/handoff/plan-2026-09-24-meta-former-3phase.md`.
 
 ## D-023 — Ba lớp, không bao giờ nhị phân: gỡ toàn bộ khung nhị phân
 
@@ -1226,7 +1226,7 @@ Cả hai nằm trong `training/evaluation/paper_protocol.py`.
 - Repo chưa có loader CheXpert val và chưa có labeler cho CE.
 - Không có RadGraph/RadCliQ.
 
-Handoff: `docs/handoff/PLAN-2026-09-29-three-class-only.md`.
+Handoff: `docs/handoff/plan-2026-09-29-three-class-only.md`.
 
 ## D-024 — Chọn checkpoint Stage 1 theo `macro_recall` (2026-10-01)
 
@@ -1278,7 +1278,7 @@ PromptMRG (Jin et al., AAAI 2024) dùng loss này trên MIMIC-CXR: macro F1 CE
 **Hệ quả.** Không tương thích ngược về mặt cấu hình: `class_weights` và
 `logit_adjustment` không được đặt cùng lúc. Checkpoint cũ vẫn load (offset không
 lưu vào state dict). Val loss không còn so được với các run dùng `class_weights`.
-Kết quả GPU: xem `docs/handoff/PLAN-2026-10-01-logit-adjusted-loss.md` (removed 2026-12-01).
+Kết quả GPU: xem `docs/handoff/plan-2026-10-01-logit-adjusted-loss.md` (removed 2026-12-01).
 
 ## D-026 — Siêu tham số MHCAC theo bài báo (2026-10-05)
 
@@ -1391,7 +1391,7 @@ góc chụp như lúc dựng record Stage 2 (`eval_mode_modules: [view_fusion]`)
 **Hệ quả.** Checkpoint của 1q thiếu block encoder 1c đã mở (`keep` chỉ là hợp các `trainable`) →
 chỉ dùng qua `scripts/merge_qformer_refit.py`, file gộp từ chối nếu tensor nào ngoài Q-Former lệch.
 Stage 2 dựng mô hình với `--stage1-options model.qformer_input_norm=per_stream`. Khác thứ tự bài
-báo (Q-Former train sau MHCAC). Cổng và quy tắc: `docs/handoff/PLAN-2026-10-15-qformer-refit.md` (removed 2026-12-01).
+báo (Q-Former train sau MHCAC). Cổng và quy tắc: `docs/handoff/plan-2026-10-15-qformer-refit.md` (removed 2026-12-01).
 
 **Cập nhật 2026-11-27:** toàn bộ mã của D-028 (pha `phase1q`, `qformer_input_norm`,
 `lambda_query_diversity`, `qformer_dropout`, `eval_mode_modules`,
@@ -1403,7 +1403,7 @@ Status: **Confirmed (user chọn từng nhóm, 2026-11-27).** Chưa commit lúc 
 
 **Quyết định.** User chọn OFF (`run_20261024_nomv`) + residual lateral R1 làm pipeline chính và yêu cầu xóa
 những gì không liên quan, xác nhận từng nhóm. Kết quả số đo của mọi nhánh bị gỡ vẫn nằm trong `CLAUDE.md`
-và các `docs/handoff/PLAN-*.md`; mã thì chỉ còn trong git history.
+và các `docs/handoff/plan-*.md`; mã thì chỉ còn trong git history.
 
 **Đã gỡ.**
 
@@ -1453,11 +1453,11 @@ trùng 20/20 từng chữ (cần `env_config` trỏ manifest v3 cho Stage 2).
 **Quyết định của user:** argmax (giao thức bài báo) là luật chấm điểm mô hình Stage 1; hai cutpoint fit trên val vẫn
 được tính và đưa vào Stage 2 làm cue (`--cue-rule cutpoints`, file trong `configs/stage1_cutpoints/`). Thay phần
 "headline = cutpoint" của quyết định 2026-10-10; không đổi code (`evaluate_stage1.py` không `--cutpoints` đã là argmax).
-Lượt Stage 2 đang chạy (`~/s2main_20261127/`) giữ cue cutpoint. Số: `docs/BAO_CAO_STAGE1_ARGMAX_2026-11-27.md`.
+Lượt Stage 2 đang chạy (`~/s2main_20261127/`) giữ cue cutpoint. Số: `docs/results/stage1_argmax_report_2026-11-27.md`.
 
 **Bổ sung 2026-11-30 — kết quả Stage 2 của pipeline chính.** Lượt Stage 2 đầy đủ trên OFF + R1 (cue cutpoint, công thức P2)
 xong, mọi kiểm qua. Test n = 2.800, beam: BERTScore 0,471, CheXbert micro F1-14 0,5645; so với P2 mọi hiệu nằm trong NB
-Stage 2 (một seed mỗi bên) → ngang P2. Số đầy đủ: `docs/handoff/PLAN-2026-11-27-main-pipeline-eval.md` (phần 2). Không đổi
+Stage 2 (một seed mỗi bên) → ngang P2. Số đầy đủ: `docs/handoff/plan-2026-11-27-main-pipeline-eval.md` (phần 2). Không đổi
 code. Chọn adapter nào để báo cáo là quyết định của user.
 
 ## D-031 — Số Stage 2 báo cáo = adapter của pipeline chính (2026-11-30)
@@ -1470,13 +1470,13 @@ chiếu; hai bên ngang nhau trong NB Stage 2. Lý do: Stage 1 và Stage 2 báo 
 **Bổ sung 2026-12-01 — tái hiện Stage 2 theo cấu hình bài báo (user duyệt 2026-11-30).** Prompt `paper`, cue Eq. 22
 fit trên val của OFF (`configs/stage1_thresholds_eq22/run_20261024_nomv.json`), cue lúc train từ MHCAC, LoRA r8/a16, 2 epoch,
 Stage 1 OFF không R1. Test beam: BLEU-1 0,363 / BLEU-4 0,100 / METEOR 0,143 / ROUGE-L 0,268 / CIDEr 0,160 / BERTScore 0,371,
-CheXbert micro F1-14 0,493. Lượt mô tả; không đổi D-031. Số: `docs/handoff/PLAN-2026-11-30-stage2-paper-repro.md`.
+CheXbert micro F1-14 0,493. Lượt mô tả; không đổi D-031. Số: `docs/handoff/plan-2026-11-30-stage2-paper-repro.md`.
 
 **Bổ sung 2026-12-04 — Stage 2 có ngữ cảnh trên OFF, không R1 (OFFCTX).** Cùng Stage 1 OFF, test n = 2.800, beam, ghép cặp. Cả gói
 thay đổi Stage 2 (OFFCTX − cấu hình bài báo): BERTScore +0,0978 [+0,0923; +0,1039], CheXbert micro F1-14 +0,0631
 [+0,0522; +0,0744]; chưa tách từng phần. R1 (pipeline chính − OFFCTX): BERTScore +0,0019 [−0,0014; +0,0050], CheXbert micro F1-14
 +0,0083 [+0,0010; +0,0156], dưới NB 0,0192, nên không phân biệt được. Lượt mô tả; không đổi D-031. Số:
-`docs/handoff/PLAN-2026-12-01-stage2-off-context.md`.
+`docs/handoff/plan-2026-12-01-stage2-off-context.md`.
 
 ## D-032 — Tái cấu trúc thành gói `src/merit_cxr` (2026-12-05)
 
@@ -1486,7 +1486,7 @@ thay đổi Stage 2 (OFFCTX − cấu hình bài báo): BERTScore +0,0978 [+0,09
 **shim**: `sys.modules[__name__]` trỏ sang module mới và `__main__` gọi `main()` của module mới, nên mọi lệnh cũ vẫn chạy.
 `model/__init__.py` đăng ký `model.lavis` là package chỉ có path, trỏ vào `third_party/lavis/`. `local_config.py` thành
 wrapper lazy của `merit_cxr.runtime.config` (đọc `configs/paths.yaml`, nếu không có thì `configs/env_config.yaml`). Bảng
-ánh xạ đầy đủ: `docs/migrations/PATH_MAPPING.md`.
+ánh xạ đầy đủ: `docs/migrations/path_mapping.md`.
 
 **Đã kiểm (CPU, 2026-12-05, so `b24904d` với `2472605`):**
 - So AST từng hàm giữa bản cũ và bản mới. Khác biệt chỉ là đường dẫn import, chú thích kiểu, `super()` không đối số,
@@ -1498,7 +1498,7 @@ wrapper lazy của `merit_cxr.runtime.config` (đọc `configs/paths.yaml`, nế
   nên `git pull` không đổi mtime → `cohort_id` Stage 2 và lượt rút `oracle_mix` không đổi.
 - Bộ test CPU với `PYTHONPATH=src`: chỉ còn các lỗi nền có từ trước (thiếu transformers/torchvision); 4 test
   `test_native_independence` trước lỗi nay đạt.
-- **Chưa chạy trên GPU.** Bước kiểm trên máy train: `docs/handoff/PLAN-2026-12-05-package-refactor-host-check.md`.
+- **Chưa chạy trên GPU.** Bước kiểm trên máy train: `docs/handoff/plan-2026-12-05-package-refactor-host-check.md`.
 
 **Hệ quả bắt buộc:** mọi venv chạy project phải `pip install --no-deps --no-build-isolation -e .` (cả `~/.venvs/chexbert`).
 Thiếu bước này mọi shim báo `ModuleNotFoundError: No module named 'merit_cxr'`. ⚠ Bản cài editable chỉ trỏ về MỘT checkout. Máy train có nhiều checkout, nên chạy từ checkout khác sẽ âm thầm dùng code (và `configs/`) của checkout đã cài. Checkout tạm hay checkout để so sánh thì dùng `PYTHONPATH=<checkout>/src`, rồi kiểm `merit_cxr.__file__`. Không `git pull` trên máy train khi một
@@ -1511,12 +1511,19 @@ shim → module thật. Mỗi thư mục của gói có `_index.md` sinh từ do
 hàm và hành vi đúng, đường dẫn import trong văn bản có thể còn là đường dẫn cũ.
 
 **Dọn dẹp cùng đợt (user yêu cầu 2026-12-05):** giữ mọi so sánh Stage 1 OFF với pipeline chính và báo cáo Stage 2 của các
-lượt gần đây (MAIN, PAPER, OFFCTX, PAPERR1). Xoá khỏi git: `Eval/paper_metrics_20261005` (arm A / C / zero-shot),
-`Eval/eval_bundle_20260913` (pilot finding tokens), `Eval/paper_compare_20260915`, `Eval/tong_hop_20261011`,
-`Eval/stage1_paper_20261006` (`run_20260930_3class` / View Fusion ON), `scripts/pipeline_stage2_rest.sh` (chuỗi arm A/C),
-16 file `.pyc` trong `biovil_t/__pycache__/`, trang `results/table5_*`. File chỉ có ở máy phát triển (`Eval/stage1_test*`,
-`Eval/heatmap`, `Eval/thesis_eval_20260913/data`, phần không track của `stage1_paper_20261006`) được CHUYỂN ra
-`../_archive_eval_old_20261205/` ngoài repo, không xoá. Commit thêm `Eval/vai_tro_lateral_20261107/` (đã quét định danh)
-và `docs/handoff/PLAN-2026-11-11-stage1-eval-operating-point.md`.
+lượt gần đây (MAIN, PAPER, OFFCTX, PAPERR1). Xoá khỏi git: `eval/paper_metrics_20261005` (arm A / C / zero-shot),
+`eval/eval_bundle_20260913` (pilot finding tokens), `eval/paper_compare_20260915`, `eval/tong_hop_20261011`,
+`eval/stage1_paper_20261006` (`run_20260930_3class` / View Fusion ON), `scripts/pipeline_stage2_rest.sh` (chuỗi arm A/C),
+16 file `.pyc` trong `biovil_t/__pycache__/`, trang `results/table5_*`. File chỉ có ở máy phát triển (`eval/stage1_test*`,
+`eval/heatmap`, `eval/thesis_eval_20260913/data`, phần không track của `stage1_paper_20261006`) được CHUYỂN ra
+`../_archive_eval_old_20261205/` ngoài repo, không xoá. Commit thêm `eval/lateral_role_20261107/` (đã quét định danh)
+và `docs/handoff/plan-2026-11-11-stage1-eval-operating-point.md`.
 
 **Bổ sung 2026-12-05 (quyết định của user):** (1) `README.md` giữ tiếng Anh từ 0.2.0, thay quy tắc "README tiếng Việt". (2) Xoá `requirements.txt`, `requirements-stage1.txt`, `requirements-stage2.txt` ở root: cùng danh sách gói và phiên bản với `environments/stage1.lock.txt` + `stage2.lock.txt` (đã so), chỉ khác là còn ghim torch 2.5.1 / torchvision 0.20.1 (sm_90). `scripts/vm_preflight.py` trỏ sang `environments/`.
+
+**Bổ sung 2026-12-05 (quyết định của user) — quy ước đặt tên:** tên tiếng Anh, chữ thường, `snake_case`. Đã đổi: `Eval/` -> `eval/`
+(`Distributed/` -> `label_distribution_20260815/`, `stats/` -> `split_stats_20260816/`, `vai_tro_lateral_20261107/` ->
+`lateral_role_20261107/`); `docs/handoff/PLAN-*` -> `plan-*`; tài liệu viết hoa -> chữ thường và vào `docs/guides/` hoặc
+`docs/results/`; `configs/experiment_native_*.yaml` -> `configs/experiments/native_*.yaml`. Không đổi: các thư mục shim,
+`pretraining/configs/mimic_cxr_full.yaml` (bẫy mtime của Stage 2), file vendored, thư mục run cũ trên máy train. Bảng quy ước:
+`CONTRIBUTING.md`, mục "Naming Conventions".

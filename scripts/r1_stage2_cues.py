@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """R1 cue-override npz files (val and train) for the Stage-2 CLIs' ``--cue-override`` flags.
 
-Plan and reading rules: ``docs/handoff/PLAN-2026-11-04-residual-lateral.md``, sections "R1 vào giai đoạn 2" (bước A,
+Plan and reading rules: ``docs/handoff/plan-2026-11-04-residual-lateral.md``, sections "R1 vào giai đoạn 2" (bước A,
 bước B). The npz carries the R1 RECIPE (``training/dataio/cue_override.py`` documents the format and how it is
 applied to each record's own logits):
 

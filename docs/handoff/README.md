@@ -8,7 +8,7 @@ work up.
 
 ## One file per unit of work
 
-`PLAN-<YYYY-MM-DD>-<topic>.md`, e.g. `PLAN-2026-08-19-qformer-gate-check.md`.
+`plan-<YYYY-MM-DD>-<topic>.md`, e.g. `plan-2026-08-19-qformer-gate-check.md`.
 
 **The planner writes, before any execution:**
 

@@ -66,6 +66,6 @@ test được mà không import LAVIS.
 Đổi `anchor_priority` đổi ảnh nào là tín hiệu chính → **kết quả không so sánh được**
 với checkpoint cũ. Đổi `max_aux_views` đổi `N_max` và chi phí encode aux. Trước 2026-10-06 sampler
 từ chối mọi giá trị > 1; nay cho tới 3 cho ablation đa góc nhìn
-(`docs/handoff/PLAN-2026-10-06-multi-aux-views.md` (removed 2026-12-01)). Đo trên `full_allviews_v2`:
+(`docs/handoff/plan-2026-10-06-multi-aux-views.md` (removed 2026-12-01)). Đo trên `full_allviews_v2`:
 chỉ 4.2% train / 4.9% val / 5.3% test study có aux thứ hai, nên nâng cap chỉ đổi
 input của ~5% study. YAML ship vẫn là 1; chưa chạy trên GPU.

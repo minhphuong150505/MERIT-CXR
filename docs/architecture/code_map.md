@@ -36,4 +36,4 @@ Quick directory and module index for navigating `src/merit_cxr/`, `configs/`, `t
 
 ## Legacy Compatibility Shims
 
-All historical import paths (`pretraining/`, `training/`, `mhcac/`, `vision_encoders/`, `biovil_t/`, `stage2/`, `safety/`, `runtime/`, `preporcessing/`, `local_config.py`, `scripts/`) delegate to `src/merit_cxr/`. See [`docs/migrations/PATH_MAPPING.md`](../migrations/PATH_MAPPING.md).
+All historical import paths (`pretraining/`, `training/`, `mhcac/`, `vision_encoders/`, `biovil_t/`, `stage2/`, `safety/`, `runtime/`, `preporcessing/`, `local_config.py`, `scripts/`) delegate to `src/merit_cxr/`. See [`docs/migrations/path_mapping.md`](../migrations/path_mapping.md).

@@ -6,7 +6,7 @@
 
 ## Purpose
 LoRA tối giản cho `nn.Linear` (Hu et al. 2021), chỉ dùng torch, vì venv Stage 1 không có `peft` và
-không được thêm dependency. Dùng ở Bước 1 của `docs/handoff/PLAN-2026-11-04-residual-lateral.md`
+không được thêm dependency. Dùng ở Bước 1 của `docs/handoff/plan-2026-11-04-residual-lateral.md`
 ([`lateral_lora_fit.py`](../../training/r1/train_expert.py.doc.md)). Không module nào của pipeline train
 import file này.
 

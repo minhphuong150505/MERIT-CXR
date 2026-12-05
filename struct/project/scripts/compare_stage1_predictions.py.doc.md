@@ -3,7 +3,7 @@
 ## Mục đích
 So sánh ghép cặp hai file dự đoán Stage-1 (`.npz`) trên **cùng các study, cùng thứ
 tự** — giao thức bài báo (argmax ba lớp, D-023). Viết cho ablation đa góc nhìn
-(`docs/handoff/PLAN-2026-10-06-multi-aux-views.md` (removed 2026-12-01)): hai arm chỉ khác
+(`docs/handoff/plan-2026-10-06-multi-aux-views.md` (removed 2026-12-01)): hai arm chỉ khác
 `model.data.max_aux_views`.
 
 ## Đầu vào / đầu ra

@@ -5,7 +5,7 @@ scripts/count_chexpert_blank_policy.py (counts only, no identifiers).
 Run, then render:
     python3 build.py
     ~/.venvs/thesis-docs/bin/python ../../.claude/skills/thesis-docs/scripts/render_doc.py \
-        noi_dung.md phan_bo_nhan_chexpert.docx --pdf
+        noi_dung.md chexpert_label_distribution.docx --pdf
 """
 import json
 from pathlib import Path

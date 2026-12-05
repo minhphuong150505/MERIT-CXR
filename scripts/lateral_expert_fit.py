@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lateral expert ``L_enc`` and its frontal control ``C_enc`` on PL studies, one npz per seed.
 
-Plan and reading rule: ``docs/handoff/PLAN-2026-11-04-residual-lateral.md`` (Step 0).
+Plan and reading rule: ``docs/handoff/plan-2026-11-04-residual-lateral.md`` (Step 0).
 Both experts are the encoder probe's attention head (``encoder_probe_fit.build_attention_probe``)
 on ONE frozen encoder, three classes, trained with the study's labels on the SAME PL train
 studies, with the same 10% holdout and the same recipe as ``encoder_probe_fit.fit_attention``

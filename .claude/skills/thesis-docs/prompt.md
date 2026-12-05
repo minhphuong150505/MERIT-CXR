@@ -39,7 +39,7 @@ Quy tắc:
 - Mỗi câu kết luận phải có một dòng ::check tương ứng trong file nội dung.
 - Không ký tự đặc biệt, không icon, không bookmark, không gạch đầu dòng trong văn bản; dùng dấu phẩy thập phân.
 - Không đưa dữ liệu bệnh nhân, định danh hay văn bản báo cáo vào tài liệu.
-- Xuất .docx và .pdf vào [THƯ MỤC ĐẦU RA, mặc định Eval/<tên>_<ngày>/], soát PDF trước khi báo xong.
+- Xuất .docx và .pdf vào [THƯ MỤC ĐẦU RA, mặc định eval/<tên>_<ngày>/], soát PDF trước khi báo xong.
 ```
 
 ## 3. Prompt ngắn, dùng cho tài liệu ngắn

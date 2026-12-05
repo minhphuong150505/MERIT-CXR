@@ -457,7 +457,7 @@ class MIMIC_CXR_Dataset(BaseDataset, __DisplMixin):
         if processor_cfg.get("tta", None) is not None:
             raise ValueError(
                 "vis_processor tta was removed on 2026-11-27; delete the key "
-                "(docs/handoff/PLAN-2026-10-30-stage1-tta.md (removed 2026-12-01))"
+                "(docs/handoff/plan-2026-10-30-stage1-tta.md (removed 2026-12-01))"
             )
         resize_op = Resize(resize_size)
         crop_op = CenterCrop(self.img_size)

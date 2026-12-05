@@ -48,7 +48,7 @@ Toàn test: OFF weighted F1 0,8189, F1-5 0,7496; OFF + R1 0,8203 / 0,7517 (hiệ
 
 ## Nguồn
 
-- Plan và quy tắc: `docs/handoff/PLAN-2026-11-27-main-pipeline-eval.md` (execution report phần 1 + bảng argmax).
+- Plan và quy tắc: `docs/handoff/plan-2026-11-27-main-pipeline-eval.md` (execution report phần 1 + bảng argmax).
 - Trên máy train: `~/r1table_20261127/table_test.json`, `~/argmax_on_20261127/metrics.json` (chỉ số tổng hợp).
 - Cách chấm: `scripts/evaluate_stage1.py` (không `--cutpoints` = argmax); OFF + R1:
   `scripts/residual_stack.py --save-arms` + `scripts/r1_stage1_table.py`.

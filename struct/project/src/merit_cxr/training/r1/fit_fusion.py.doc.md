@@ -6,7 +6,7 @@
 
 ## Purpose
 Residual **R1 ở lớp đầu ra** trên OFF đóng băng, chỉ cho study PL, và reading rule của
-`docs/handoff/PLAN-2026-11-04-residual-lateral.md` (mục 2 và 7). Với mỗi finding f:
+`docs/handoff/plan-2026-11-04-residual-lateral.md` (mục 2 và 7). Với mỗi finding f:
 
 `z_ON = log p_OFF + Σ_E a[f,E] · log p_E + b[f]`, `a ∈ [0, 3]`, `b[f,neg] = 0`,
 

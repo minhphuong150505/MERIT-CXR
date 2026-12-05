@@ -14,7 +14,7 @@ from stage2.prompts.schemas import CueState, PartKind
 from stage2.prompts.templates import COMPACT_NORMAL_STATEMENT, STRUCTURED_HEADER
 
 ROOT = Path(__file__).resolve().parents[1]
-PROMPT = ROOT / "configs/experiment_native_qformer_guided.yaml"
+PROMPT = ROOT / "configs/experiments/native_qformer_guided.yaml"
 
 
 def render(record):

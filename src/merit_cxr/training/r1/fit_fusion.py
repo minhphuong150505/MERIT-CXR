@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Output-level residual R1 on a frozen OFF model, for PL studies only; reading rule of Step 0/1/2a.
 
-Plan and reading rule: ``docs/handoff/PLAN-2026-11-04-residual-lateral.md`` (sections 2 and 7).
+Plan and reading rule: ``docs/handoff/plan-2026-11-04-residual-lateral.md`` (sections 2 and 7).
 For every finding f and every PL study (frontal PA/AP anchor + lateral aux):
 
     z_ON = log p_OFF + sum_E a[f, E] * log p_E + b[f],   a in [0, A_MAX], b[f, neg] = 0,

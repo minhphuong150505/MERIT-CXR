@@ -4,7 +4,7 @@
 Paper protocol (three-class argmax, D-023). Both files must hold the same
 studies in the same order -- same ``sample_keys``, same ``labels`` -- so every
 bootstrap resample scores both arms on identical studies. Built for the
-multi-view ablation (docs/handoff/PLAN-2026-10-06-multi-aux-views.md (removed 2026-12-01)), where
+multi-view ablation (docs/handoff/plan-2026-10-06-multi-aux-views.md (removed 2026-12-01)), where
 the arms differ only in ``model.data.max_aux_views``.
 
 Besides the whole split it scores subgroups by how many images the model saw,

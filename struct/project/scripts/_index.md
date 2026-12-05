@@ -180,4 +180,4 @@ automatically. Low-level Figure-9 helper defaults remain historical compatibilit
 
 ## Finding tokens — đã gỡ 2026-11-27
 
-`--finding-tokens` và `--finding-feature-ablation` không còn (D-029). Kết quả âm tính: `docs/handoff/PLAN-2026-09-10-mention-finding-tokens.md` (removed 2026-12-01).
+`--finding-tokens` và `--finding-feature-ablation` không còn (D-029). Kết quả âm tính: `docs/handoff/plan-2026-09-10-mention-finding-tokens.md` (removed 2026-12-01).

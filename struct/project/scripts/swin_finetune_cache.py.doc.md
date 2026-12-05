@@ -4,7 +4,7 @@
 
 ## Purpose
 Cache uint8 đầu vào 224×224 của MedCLIP-Swin cho phép đo tinh chỉnh Swin
-(`docs/handoff/PLAN-2026-10-31-swin-finetune-probe.md` (removed 2026-12-01)). Cùng study, thứ tự, nhãn và key với
+(`docs/handoff/plan-2026-10-31-swin-finetune-probe.md` (removed 2026-12-01)). Cùng study, thứ tự, nhãn và key với
 [`encoder_probe_features.py`](encoder_probe_features.py.doc.md): chỉ ảnh anchor, không augmentation,
 tập con `--limit` theo seed. Lưu ảnh của `medclip_preprocess` TRƯỚC khi chia 255 và chuẩn hóa (pad vuông
 đen, resize 224 bicubic, một kênh). Từ chối split `test`.

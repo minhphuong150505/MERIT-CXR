@@ -4,8 +4,8 @@
 
 # NHIỆM VỤ: Huấn luyện META-Former + MHCAC theo đúng 3 pha của bài báo META-CXR
 
-Repo: ~/Meta-CXR. Đọc CLAUDE.md, docs/handoff/README.md và file bàn giao blank-as-negative (PLAN-2026-09-24-blank-as-negative.md (removed 2026-12-01)). Nhiệm vụ này chạy TRÊN cấu hình đó: blank → negative, 14 nhãn, mention gate tắt, `ignore_uncertain`.
-Tạo file bàn giao: docs/handoff/PLAN-2026-09-24-meta-former-3phase.md (chép prompt này vào phần Plan). Khi xong, nối `## Execution report` vào cùng file.
+Repo: ~/Meta-CXR. Đọc CLAUDE.md, docs/handoff/README.md và file bàn giao blank-as-negative (plan-2026-09-24-blank-as-negative.md (removed 2026-12-01)). Nhiệm vụ này chạy TRÊN cấu hình đó: blank → negative, 14 nhãn, mention gate tắt, `ignore_uncertain`.
+Tạo file bàn giao: docs/handoff/plan-2026-09-24-meta-former-3phase.md (chép prompt này vào phần Plan). Khi xong, nối `## Execution report` vào cùng file.
 
 ## Nguồn sự thật
 Nguồn chính là BÀI BÁO (Edirisinghe et al., IEEE Access 2025, doi 10.1109/ACCESS.2025.3606961, mục Implementation → Representation Learning). KHÔNG lấy code DasithEdirisinghe/META-CXR làm chuẩn: code đó đã comment toàn bộ ITC/ITM/ITG ở mọi commit và chỉ phản ánh bước train MHCAC.

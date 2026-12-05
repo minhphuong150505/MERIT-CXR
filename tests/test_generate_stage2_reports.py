@@ -180,7 +180,7 @@ class TestEarlyValidation:
         args = gen.parse_args([
             "--output-dir", str(tmp_path), "--checkpoint-root", str(tmp_path),
             "--pipeline-mode", "meta_cxr_native_qformer_guided",
-            "--adapter", str(adapter), "--prompt-config", str(_REPO_ROOT / "configs/experiment_native_qformer_guided.yaml"),
+            "--adapter", str(adapter), "--prompt-config", str(_REPO_ROOT / "configs/experiments/native_qformer_guided.yaml"),
         ])
         gen.validate_invocation(args, self._mode("meta_cxr_native_qformer_guided"))
 

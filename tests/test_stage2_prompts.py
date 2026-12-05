@@ -419,7 +419,7 @@ def _arm_payload(name):
     """The config with comments stripped, so only the settings are compared."""
     from pathlib import Path
 
-    path = Path(__file__).resolve().parents[1] / "configs" / f"experiment_{name}.yaml"
+    path = Path(__file__).resolve().parents[1] / "configs" / "experiments" / f"{name}.yaml"
     return [
         line for line in path.read_text(encoding="utf-8").splitlines()
         if line.strip() and not line.lstrip().startswith("#")

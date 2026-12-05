@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Step 1: adapt MedCLIP-Swin to one view with LoRA; L_frozen / L_lora / C_lora experts on PL studies.
 
-Plan, gates and reading rule: ``docs/handoff/PLAN-2026-11-04-residual-lateral.md`` (Step 1,
+Plan, gates and reading rule: ``docs/handoff/plan-2026-11-04-residual-lateral.md`` (Step 1,
 gate G1). Input is ``scripts/lateral_lora_cache.py``'s cache (``<cache>/train``, ``<cache>/val``,
 both views of the same PL studies). Every arm uses the same studies, the same 10% holdout
 (``swin_finetune_fit.holdout_split``), the same head (``encoder_probe_fit.build_attention_probe``

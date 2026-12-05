@@ -1,4 +1,4 @@
-"""Pins Step 1 of the residual-lateral plan (docs/handoff/PLAN-2026-11-04-residual-lateral.md):
+"""Pins Step 1 of the residual-lateral plan (docs/handoff/plan-2026-11-04-residual-lateral.md):
 the minimal LoRA, the both-view cache's checks and the LoRA fit's pure helpers.
 
 Fake data only: no MIMIC rows, no GPU.

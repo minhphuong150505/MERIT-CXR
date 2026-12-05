@@ -3,7 +3,7 @@
 > Thư mục: [`scripts/`](_index.md) · Thêm 2026-11-04 · 🔬 chẩn đoán (chạy trên máy train)
 
 ## Purpose
-Bước 1 của `docs/handoff/PLAN-2026-11-04-residual-lateral.md`: cache uint8 đầu vào 224 của
+Bước 1 của `docs/handoff/plan-2026-11-04-residual-lateral.md`: cache uint8 đầu vào 224 của
 MedCLIP-Swin cho **cả hai view** của mọi study PL (frontal-anchor + một lateral). Một lượt dataset với
 `anchor_priority=[PA, AP, lateral]`, `max_aux_views=1`: `swin_image` là ảnh frontal, `aux_swin_image`
 là ảnh lateral (đúng ảnh `encoder_probe_features.py --views lateral` mã hoá). Chuyển uint8 bằng

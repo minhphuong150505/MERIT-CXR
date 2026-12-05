@@ -19,7 +19,7 @@ inside this directory.**
 - **80 files at the old paths are shims** (`pretraining/`, `training/`, `mhcac/`, `vision_encoders/`, `biovil_t/`,
   `stage2/prompts/`, `safety/`, `runtime/`, `preporcessing/`, 8 files in `scripts/`): `sys.modules[__name__]` is the new
   module and `__main__` calls its `main()`. **Every command in this file still works by its old path.** Edit the module in
-  `src/merit_cxr/`, never the shim. Map: `docs/migrations/PATH_MAPPING.md`; per directory: `struct/project/src/merit_cxr/**/_index.md`.
+  `src/merit_cxr/`, never the shim. Map: `docs/migrations/path_mapping.md`; per directory: `struct/project/src/merit_cxr/**/_index.md`.
 - ⚠ **Every venv must have the package installed:** `pip install --no-deps --no-build-isolation -e .` (in
   `~/.venvs/meta-cxr-stage1-311` AND `~/.venvs/chexbert`). Without it every shim dies with
   `ModuleNotFoundError: No module named 'merit_cxr'`. `--no-deps` is not optional: it keeps pip away from torch. On the CPU
@@ -32,7 +32,7 @@ inside this directory.**
   `python -c "import merit_cxr; print(merit_cxr.__file__)"` before trusting a run.
 - ⚠ **Do not `git pull` on the host while a run is going.** A live process still does lazy imports (e.g. at the final
   scoring step) and would land on the new shims. Pull after it ends, then install `-e .`, then follow
-  `docs/handoff/PLAN-2026-12-05-package-refactor-host-check.md`.
+  `docs/handoff/plan-2026-12-05-package-refactor-host-check.md`.
 - Verified on CPU 2026-12-05 (AST comparison of every function, `b24904d` vs `2472605`): only import paths, type hints and
   ruff rewrites changed; `mimic_cxr_full.yaml` and the cutpoint/Eq. 22 files are untouched, so a pull does not move their
   mtime (Stage-2 `cohort_id` / `oracle_mix` draws unchanged). `local_config.py` is now a LAZY wrapper over
@@ -47,10 +47,10 @@ inside this directory.**
   PubMedCLIP/MedCLIP wrappers) keep all rights with its authors. `ETHICS.md` = intended use + data governance.
   Update `THIRD_PARTY_NOTICES.md` whenever a new external model, dataset or vendored code is added.
 - **Cleanup 2026-12-05 (user request):** kept every Stage-1 OFF vs main-pipeline comparison and the Stage-2 reports of the
-  recent runs (MAIN, PAPER, OFFCTX, PAPERR1). Removed from git: `Eval/paper_metrics_20261005`, `Eval/eval_bundle_20260913`,
-  `Eval/paper_compare_20260915`, `Eval/tong_hop_20261011`, `Eval/stage1_paper_20261006`, `scripts/pipeline_stage2_rest.sh`,
-  the tracked `biovil_t/__pycache__/*.pyc`. Local-only leftovers (`Eval/stage1_test*`, `Eval/heatmap`,
-  `Eval/thesis_eval_20260913/data`) were MOVED to `../_archive_eval_old_20261205/`, not deleted. Every number quoted from
+  recent runs (MAIN, PAPER, OFFCTX, PAPERR1). Removed from git: `eval/paper_metrics_20261005`, `eval/eval_bundle_20260913`,
+  `eval/paper_compare_20260915`, `eval/tong_hop_20261011`, `eval/stage1_paper_20261006`, `scripts/pipeline_stage2_rest.sh`,
+  the tracked `biovil_t/__pycache__/*.pyc`. Local-only leftovers (`eval/stage1_test*`, `eval/heatmap`,
+  `eval/thesis_eval_20260913/data`) were MOVED to `../_archive_eval_old_20261205/`, not deleted. Every number quoted from
   those files below stays as history (git history has the files).
 
 ## ⚠⚠⚠ MAIN PIPELINE SINCE 2026-11-27 (user decision, D-029): OFF + residual lateral R1
@@ -90,9 +90,9 @@ names them now fails):**
 | `mhcac/mhcac.py`, `mhcac_2..11.py`, the `vision_encoders/biovil_t/` copy (use the repo-root `biovil_t/`) | gone |
 | Probe / diagnostic scripts: `probe_soft_tokens*.py`, `probe_image_features.py`, `biovil_prior_*.py`, `check_itc_gate.py`, `compare_stage1_operating_points.py`, `diagnose_qformer_collapse.py`, `diagnose_stream_scale.py`, `embed_cxr_encoders.py`, `embed_medgemma_images.py`, `evaluate_stage1_cutpoints.py`, `prior_report_baseline.py`, `retrieval_report_baselines.py` | gone (git history) |
 | 23 stale `docs/*.md` audits / baselines / migration notes | gone |
-| 79 `.md` files outside the main pipeline (2026-12-01, user request): handoff plans of failed / retired experiments (incl. the multi-view variants 10-25..10-27), old `Eval/**/*.md` reports, `docs/TONG_HOP_2026-10-11.md`, `CHI_MUC_TINH_MOI.md`, `KET_QUA_MULTI_VIEW.md`, `so_sanh_voi_repo_goc.md`, `stage2_prompt_design.md`, `stage2_temporal_target_audit.md`, `evaluator_validation.md` | gone; every reference is marked `(removed 2026-12-01)`, the numbers quoted in this file stay, the files are in git history. Kept: the main-pipeline plans and every November comparison |
+| 79 `.md` files outside the main pipeline (2026-12-01, user request): handoff plans of failed / retired experiments (incl. the multi-view variants 10-25..10-27), old `eval/**/*.md` reports, `docs/TONG_HOP_2026-10-11.md`, `CHI_MUC_TINH_MOI.md`, `KET_QUA_MULTI_VIEW.md`, `so_sanh_voi_repo_goc.md`, `stage2_prompt_design.md`, `stage2_temporal_target_audit.md`, `evaluator_validation.md` | gone; every reference is marked `(removed 2026-12-01)`, the numbers quoted in this file stay, the files are in git history. Kept: the main-pipeline plans and every November comparison |
 
-🧪 **Main-pipeline numbers, 2026-11-27 (plan `docs/handoff/PLAN-2026-11-27-main-pipeline-eval.md`, rules fixed before
+🧪 **Main-pipeline numbers, 2026-11-27 (plan `docs/handoff/plan-2026-11-27-main-pipeline-eval.md`, rules fixed before
 any number):** Stage-1 paper-protocol table = `residual_stack.py --save-arms` (opt-in; JSON unchanged) +
 `scripts/r1_stage1_table.py` (re-scores Step 3's single test reading, paired bootstrap vs OFF; needs
 `evaluate_classification(decisions=...)`, opt-in). Stage 2 full run on OFF + R1 cues; its test override comes from
@@ -114,7 +114,7 @@ n=2,800, beam: BLEU-1 0.363 / BLEU-4 0.100 / METEOR 0.143 / ROUGE-L 0.268 / CIDE
 F1-14 0.4931, macro 0.3176 (paper 0.390 / 0.102 / 0.173 / 0.280 / 0.291 / 0.426; close to v3's 0.357 / 0.098 / 0.137 /
 0.265 / 0.128 / 0.369). vs the main pipeline beam: BERTScore -0.0997, CheXbert micro F1-14 -0.0714, every CI excludes 0 --
 but many things differ at once, so no single cause. Descriptive reproduction only; D-031 numbers stay the reported ones.
-Plan + report: `docs/handoff/PLAN-2026-11-30-stage2-paper-repro.md`.
+Plan + report: `docs/handoff/plan-2026-11-30-stage2-paper-repro.md`.
 ✅ **Stage 2 with context (P2 recipe) on OFF WITHOUT R1 ("OFFCTX", user request 2026-12-01, DONE 2026-12-04,
 `~/s2offctx_20261201/`, every guard passed, epoch 2 kept, val loss 0.94875):** test n=2,800 beam: BLEU-1 0.441 / BLEU-4 0.195 /
 METEOR 0.193 / ROUGE-L 0.357 / CIDEr 0.431 / BERTScore 0.469, CheXbert micro F1-14 0.5562, macro 0.4269. **The Stage-2 changes
@@ -122,12 +122,12 @@ as one bundle (OFFCTX - PAPER, beam): BERTScore +0.0978 [+0.0923, +0.1039], CheX
 every CI excludes 0 and both exceed the Stage-2 NB many times over -- but the parts (indication + prior FINDINGS, `oracle_mix`,
 lr 3e-4, cutpoint cues) are NOT separated. **R1's share (MAIN - OFFCTX, beam): indistinguishable** -- BERTScore +0.0019
 [-0.0014, +0.0050], CheXbert micro F1-14 +0.0083 [+0.0010, +0.0156] (CI excludes 0 but below NB 0.0192, one seed). Do not claim R1
-improves the reports. D-031 unchanged. Plan + report: `docs/handoff/PLAN-2026-12-01-stage2-off-context.md`.
+improves the reports. D-031 unchanged. Plan + report: `docs/handoff/plan-2026-12-01-stage2-off-context.md`.
 🧪 **Stage 2 with the PAPER's configuration on OFF + R1 ("PAPERR1", user-approved 2026-12-04, launched that day,
 `~/s2paperr1_20261204/`):** every flag of the 2026-11-30 PAPER run, only the PL studies' cues change (Eq. 22 on OFF + R1), so
 PAPERR1 - PAPER isolates R1 without context. New opt-in: `--cue-override*` also accepts `--cue-rule paper_thresholds` with an npz
 from `scripts/r1_eq22_cues.py` (copies the R1 recipe bit for bit, refits Eq. 22 on val PL; `load_override` refuses an npz built for
-the other rule). Rule fixed beforehand, results: `docs/handoff/PLAN-2026-12-04-stage2-paper-r1.md`.
+the other rule). Rule fixed beforehand, results: `docs/handoff/plan-2026-12-04-stage2-paper-r1.md`.
 ⚠ The `mimic_cxr_full.yaml` edit changes its size/mtime, so in a checkout that pulls it the Stage-2
 `cohort_id` and the `oracle_mix` draw change (the mtime trap below); the user accepted this.
 ✅ **Verified on the training host 2026-11-27** (`~/d029check_20261127/`, fresh clone of `53b86b2` at
@@ -182,7 +182,7 @@ called this a mistake and had all of it removed on 2026-09-29.** What exists now
   below are now supplementary (the cue operating point), not the headline. Test n=3,269, argmax: ON
   (`run_20261005_paper`) wP/wR/wF1 0.839 / 0.781 / 0.780, F1-5 0.669; OFF 0.846 / 0.781 / 0.774, F1-5 0.656;
   **OFF + R1 0.838 / 0.801 / 0.793, F1-5 0.692** (vs OFF wF1 +0.0190 [+0.0171, +0.0209], F1-5 +0.0365 -- mostly a
-  precision-for-recall shift; pooled AUROC does not rise). Report: `docs/BAO_CAO_STAGE1_ARGMAX_2026-11-27.md`.
+  precision-for-recall shift; pooled AUROC does not rise). Report: `docs/results/stage1_argmax_report_2026-11-27.md`.
 - ⚠ **[SUPERSEDED for scoring by D-030; cutpoints still drive Stage-2 cues] HEADLINE DECISION RULE SINCE 2026-10-10 (user decision): two
   validation-fitted cutpoints per finding, NOT argmax.** On
   `s = p_pos/(p_pos+p_neg)`: Negative < t1 <= Uncertain < t2 <= Positive, fitted
@@ -216,7 +216,7 @@ called this a mistake and had all of it removed on 2026-09-29.** What exists now
   and BLEU-4 -0.0031, both significant. The adapter was trained on Eq. 22 cues,
   so a cutpoint-cue Stage-2 retrain is the untested fair version. Reported
   Stage-2 numbers stay v3 / Eq. 22. Record:
-  `docs/handoff/PLAN-2026-10-10-cutpoint-headline.md`.
+  `docs/handoff/plan-2026-10-10-cutpoint-headline.md`.
 - ⚠ **Soft tokens COLLAPSE to one vector (probe 2026-10-11,
   `scripts/probe_soft_tokens_cached.py`, `run_20261005_paper`).** Mean cosine
   between the 32 tokens of a study **+0.9995** (untrained readout was +0.80).
@@ -224,7 +224,7 @@ called this a mistake and had all of it removed on 2026-09-29.** What exists now
   auroc_mean 0.713 vs MHCAC 0.745 on the same 2,780 studies -- equal on common
   findings, lost on rare ones (Fracture at chance, Pleural Other 0.83 -> 0.64).
   So the soft-token bottleneck is collapse (one effective token), not missing
-  14-label signal. Record: `docs/handoff/PLAN-2026-10-11-soft-token-probe.md` (removed 2026-12-01).
+  14-label signal. Record: `docs/handoff/plan-2026-10-11-soft-token-probe.md` (removed 2026-12-01).
   **Mechanism and consequences (2026-10-11, `docs/TONG_HOP_2026-10-11.md` (removed 2026-12-01)):** the
   collapse happens in PHASE 1a -- in the first two cross-attention layers every
   query attends PubMedCLIP's CLS token (index 196, 100% of studies), the 32 states
@@ -238,7 +238,7 @@ called this a mistake and had all of it removed on 2026-09-29.** What exists now
   the patient's previous FINDINGS alone matches the paper's BLEU-1/BLEU-4 and beats
   the model by 0.12 lexicon CE. Novelty index vs the paper:
   `docs/CHI_MUC_TINH_MOI.md` (removed 2026-12-01); pilot awaiting approval:
-  `docs/handoff/PLAN-2026-10-11-stage2-context-pilot.md`.
+  `docs/handoff/plan-2026-10-11-stage2-context-pilot.md`.
 - 🧪 **[CODE REMOVED 2026-11-27, D-029 — history only]** **Collapse fix, opt-in, user-approved 2026-10-15 -- NOT ADOPTED: attempt 1 failed its final gate,
   attempt 2 passed every gate and the Stage-2 pilot rejected it (both below):** phase
   `phase1q` re-fits ONLY the META-Former on a finished, frozen Stage-1 checkpoint
@@ -263,7 +263,7 @@ called this a mistake and had all of it removed on 2026-09-29.** What exists now
   diagnostic); `assert_input_norm_keys_match` refuses a mismatch either way.
   `generate_stage2_reports.py --soft-token-ablation permute_across` swaps soft tokens across
   studies (image-reliance probe). Gates, pilot rule, commands:
-  `docs/handoff/PLAN-2026-10-15-qformer-refit.md` (removed 2026-12-01).
+  `docs/handoff/plan-2026-10-15-qformer-refit.md` (removed 2026-12-01).
   ❌ **Refit 2 epochs on `run_20261005_paper/phase1c` (`~/qrefit_20261015/`): gate FAILED** --
   `final_pr_batch_centred` 2.32 (< 4; 1c 1.00), attention-map cos 0.51 (pass), ITC R@5 0.58 / 0.56
   (pass; 1c ~0.17). Stopped before the info gate and the pilot, as pre-declared; no Stage-2 change.
@@ -316,7 +316,7 @@ called this a mistake and had all of it removed on 2026-09-29.** What exists now
   - **A per-finding logit shift changes NOTHING under cutpoints.** That covers PromptMRG-style
     adaptive logit adjustment and Menon's: decisions are 100% identical, because the shift is monotone
     in `s`. Only better ranking raises recall at equal precision.
-  - Record: `docs/handoff/PLAN-2026-10-29-stage1-recall-input-audit.md` (removed 2026-12-01).
+  - Record: `docs/handoff/plan-2026-10-29-stage1-recall-input-audit.md` (removed 2026-12-01).
 - 🧪 **[CODE REMOVED 2026-11-27, D-029 — history only]** **`model.mhcac.asymmetric_loss: {gamma_neg, clip}` (opt-in 2026-10-29, user-approved; absent = off,
   bit-identical).**
   - Applies Ridnik et al. ICCV 2021 asymmetric focusing to Negative cells only: the cell costs
@@ -335,7 +335,7 @@ called this a mistake and had all of it removed on 2026-09-29.** What exists now
     - AUROC "present" -0.0119. AP fell on 11/14 findings.
     - Under cutpoints nothing moves (wF1 -0.0004, present recall +0.002).
     - Under argmax recall goes to 0.98 and precision to 0.19, i.e. an operating-point shift only.
-    - Record: `docs/handoff/PLAN-2026-10-29-stage1-asymmetric-loss.md` (removed 2026-12-01).
+    - Record: `docs/handoff/plan-2026-10-29-stage1-asymmetric-loss.md` (removed 2026-12-01).
 - ❌ **Shallow encoder unfreeze from the start of phase 1b ("U5"), val pilot 2026-10-29 (2 seeds, same rule
   as ASL): U5 WORSE.**
   - Setup: config overrides only, the 5 patterns of `run_20260820_ft` / phase 1c; no code change.
@@ -349,7 +349,7 @@ called this a mistake and had all of it removed on 2026-09-29.** What exists now
     -0.0142, re-scored 2026-10-29.
   - At the pilot budget the encoder unfreeze does not help ranking. Whether it helps over ~10 epochs (as in
     `run_20260820_ft`) is untested and costs ~6 h+ per run.
-  - Record: `docs/handoff/PLAN-2026-10-29-stage1-encoder-unfreeze-1b.md` (removed 2026-12-01).
+  - Record: `docs/handoff/plan-2026-10-29-stage1-encoder-unfreeze-1b.md` (removed 2026-12-01).
 - ❌ **The same unfreeze at FULL phase-1b budget ("L42", val 2026-10-30, 1 seed, pre-declared rule): WORSE.**
   - Setup: U5's overrides plus `$P.epochs=5`, all 220,216 studies, from `run_20261005_paper`'s
     `checkpoint_phase1a.pth`, against that run's own phase 1b (C42, seed 42). Gate G1: current code reproduces
@@ -361,13 +361,13 @@ called this a mistake and had all of it removed on 2026-09-29.** What exists now
   - L42 is below C42 at every epoch (-0.0064 / -0.0024 / -0.0113 / -0.0071 / -0.0077), so "the encoder needs
     more steps" is not supported. AP fell on 9/14 findings (Pleural Other -0.056; only Lung Lesion +0.030).
   - No stage B. No NB exists at full budget; single seed. Record:
-    `docs/handoff/PLAN-2026-10-30-stage1-encoder-unfreeze-full.md` (removed 2026-12-01).
+    `docs/handoff/plan-2026-10-30-stage1-encoder-unfreeze-full.md` (removed 2026-12-01).
 - ❌ **Epoch ensemble of phase 1b (mean 3-class probabilities of epochs 2-4 vs the run's best npz, val
   2026-10-30, CPU only, 2 runs): STOP.** Macro AP of "present" +0.0001 [-0.0050, +0.0048] on C42, -0.0007
   [-0.0027, +0.0015] on L42, mean -0.0003 (rule needed > +0.0042 and > 0 in both). Guardrails pass; per-finding
   AP moves in opposite directions between runs. The epochs of one 1b run rank almost identically, so weight
   averaging (SWA) was not tried. C42 best + L42 best: -0.0035. Record:
-  `docs/handoff/PLAN-2026-10-30-stage1-epoch-ensemble.md` (removed 2026-12-01).
+  `docs/handoff/plan-2026-10-30-stage1-epoch-ensemble.md` (removed 2026-12-01).
 - 🧪 **[CODE REMOVED 2026-11-27, D-029 — history only]** **Test-time augmentation, opt-in since 2026-10-30 (user-approved): `datasets.mimic_cxr.vis_processor.eval.tta:
   {degrees, scale}`** (`model/lavis/data/tta.py`, PIL only; absent = bit-identical). One fixed rotate/scale about the
   centre on the raw radiograph, in `_row_visual`, BEFORE every stream's own preprocessing. Refused for `train`, with
@@ -380,7 +380,7 @@ called this a mistake and had all of it removed on 2026-09-29.** What exists now
   the reported 1c model), mean +0.0035 -- below the 0.0042 bar. AUROC "present" -0.001. Under re-fitted cutpoints
   P/U recall FALLS (-0.017 / -0.010; hypothesis, not measured: averaging softens the probabilities and the wF1
   cutpoints move toward fewer positive calls). No single transformed pass beats id. G1: the id pass reproduced the stored val npz bit for bit.
-  Record: `docs/handoff/PLAN-2026-10-30-stage1-tta.md` (removed 2026-12-01).
+  Record: `docs/handoff/plan-2026-10-30-stage1-tta.md` (removed 2026-12-01).
 - ❌ **Frozen-encoder probe on the same data (val 2026-10-31, measurement only): NO CANDIDATE.**
   `scripts/encoder_probe_features.py` (anchor image, clean, pretrained encoders; global vector + 7x7/8x8 token grid per
   encoder; keys = the eval hook's salted `sample_keys`) and `scripts/encoder_probe_fit.py` (linear + attention probe,
@@ -392,7 +392,7 @@ called this a mistake and had all of it removed on 2026-09-29.** What exists now
   whole Stage-1 model. BioViL-T's backbone loads its pretrained weights correctly (362/364 tensors change; its 128-d
   projector loads with `joint_feature_size=128`). Caveat: MedCLIP's pretraining used MIMIC-CXR with an unverifiable
   split. Trap: the eval hook's npz writes "no label" as -1, this probe as -100. Import `biovil_t` from the repo root
-  (the `vision_encoders/biovil_t` copy, which lacked `device.py`, was deleted 2026-11-27). Record: `docs/handoff/PLAN-2026-10-31-encoder-probe.md` (removed 2026-12-01).
+  (the `vision_encoders/biovil_t` copy, which lacked `device.py`, was deleted 2026-11-27). Record: `docs/handoff/plan-2026-10-31-encoder-probe.md` (removed 2026-12-01).
 - ❌ **Swin fine-tune probe (val 2026-10-31, measurement only, pre-declared rule): STOP.** F (frozen) val macro AP
   0.4204 (G1 floor 0.4203), T (unfrozen) 0.4158, T - F -0.0046 [-0.0119, +0.0029]; T - R1C -0.0113 (descriptive). T's
   holdout peaks at epoch 2 (0.4344, +0.005 over F) then falls to 0.4196 as train loss keeps dropping, so it overfits the
@@ -406,7 +406,7 @@ called this a mistake and had all of it removed on 2026-09-29.** What exists now
   `~/encprobe_20261031`, frozen features cosine >= 0.999), G1 (F val macro AP >= 0.4203), G2 (T moves stages 1 and 4,
   F bit-identical). `compare` gives T - F with the pre-declared verdict GO_ON (>= +0.02, lower bound > 0) / NOT_ENOUGH
   / STOP (<= 0). Val only, no Stage-1 change. Pinned by `tests/test_swin_finetune.py`. Plan:
-  `docs/handoff/PLAN-2026-10-31-swin-finetune-probe.md` (removed 2026-12-01).
+  `docs/handoff/plan-2026-10-31-swin-finetune-probe.md` (removed 2026-12-01).
 - ⚠ **BioViL-T previous-image probe (val 2026-10-31, measurement only, pre-declared rule): NOT_ENOUGH.**
   attn(swin+biovilprior) 0.4352 vs attn(swin+biovil) 0.4315, +0.0037 [+0.0001, +0.0081] (needed >= +0.02; also below NB
   0.0042); same on the 1,246 val studies that have a prior (+0.0040), so it is not dilution. BioViL-T alone 0.4039 ->
@@ -419,7 +419,7 @@ called this a mistake and had all of it removed on 2026-09-29.** What exists now
   split, prior labels never read) and writes `swin_*`, `biovil_*` (no prior) and `biovilprior_*` features for the encoder
   probe's 40,000 train / 1,808 val studies; `scripts/biovil_prior_fit.py` reuses `fit_attention`. Gates: G0 (R1C npz),
   G1 (reproduce 0.4263 / 0.4039 / 0.4315 within 0.003). Rule: attn(swin+biovilprior) - attn(swin+biovil) >= +0.02 with
-  lower bound > 0 -> GO_ON, else NOT_ENOUGH / STOP. Plan: `docs/handoff/PLAN-2026-10-31-biovil-prior-probe.md` (removed 2026-12-01).
+  lower bound > 0 -> GO_ON, else NOT_ENOUGH / STOP. Plan: `docs/handoff/plan-2026-10-31-biovil-prior-probe.md` (removed 2026-12-01).
 - 🧪 **Recall-leaning operating point (2026-11-01). Supplementary row is now beta = 1
   (`configs/stage1_cutpoints/run_20261005_paper_recall_f1.json`; headline unchanged): test present recall 0.692 / precision
   0.483 (headline 0.531 / 0.608; argmax 0.719 / 0.484), wF1 0.792, F1-5 0.718. Chosen AFTER beta = 2's test reading (post
@@ -437,7 +437,7 @@ called this a mistake and had all of it removed on 2026-09-29.** What exists now
   stays N / U / P. `scripts/compare_stage1_operating_points.py crossfit|paired` compares headline, `f<beta>` and argmax
   (val cross-fit 2 x 10; paired test bootstrap). Same model, so a recall gain is a precision trade. Stage 2 keeps the
   headline cues (recall-leaning Eq. 22 cues were worse there, 2026-10-29). Plan, beta grid {1, 1.5, 2, 3, 4} chosen on val
-  before test: `docs/handoff/PLAN-2026-11-01-recall-operating-point.md`. Pinned by `tests/test_recall_operating_point.py`.
+  before test: `docs/handoff/plan-2026-11-01-recall-operating-point.md`. Pinned by `tests/test_recall_operating_point.py`.
 - **The only binary computations left are the two the paper itself uses**, in
   `training/evaluation/paper_protocol.py`: Table 4 CheXpert cross-domain
   (`p1/(p0+p1)`, Eq. 21) and Table 3 Clinical Efficacy (labeler positives).
@@ -464,7 +464,7 @@ was driving real work as recently as today: session
 `01a076cf-5a6f-77f2-9526-ae8335c5bafd` ran 2026-09-06 20:01 → 2026-09-08 15:52,
 SSH'd to the training host, launched two GPU jobs (the matched Stage-2
 evaluation and the arm C signal probe), and wrote both
-`docs/handoff/PLAN-2026-09-08-*.md`. Its results are quoted in this file. Do not
+`docs/handoff/plan-2026-09-08-*.md`. Its results are quoted in this file. Do not
 assume a tool is unavailable because a line here says so — check
 `command -v`.
 
@@ -508,7 +508,7 @@ second OOMed against it and, sharing the same output path, left *its* abort
 report behind as the file everyone read. One card, one run, one output path.
 
 The handoff artifact is a file, not a chat message, so a later session can pick
-it up cold: the planner writes `docs/handoff/PLAN-<YYYY-MM-DD>-<topic>.md` (exact
+it up cold: the planner writes `docs/handoff/plan-<YYYY-MM-DD>-<topic>.md` (exact
 commands, expected output, abort conditions), the executor appends an
 `## Execution report` section to the *same* file. See `docs/handoff/README.md`.
 
@@ -960,7 +960,7 @@ After that, three options, in the order they are worth trying:
 
 Only one kernel is installed (`7.0.0-29-generic`), so there is no older kernel to
 A/B against yet.
-Full record: `docs/handoff/PLAN-2026-08-19-stage1-run.md` (removed 2026-12-01).
+Full record: `docs/handoff/plan-2026-08-19-stage1-run.md` (removed 2026-12-01).
 
 ⚠ **SUPERSEDED 2026-09-02 — `/mnt/drive1tb` IS in `/etc/fstab` now** and
 survives a reboot; see the fstab entry and the driver trap in "The training
@@ -1152,7 +1152,7 @@ python scripts/evaluate_clinical_efficacy.py --generated-labels <csv> --referenc
 # (added 2026-10-16, model/lavis/data/external_eval.py: converts valid.csv into the
 # two tables MIMIC_CXR_Dataset reads; refuses non-valid/ paths and any label but
 # 0/1). NOT YET RUN on GPU or on the real valid.csv -- the data is not on the host
-# yet. Commands: docs/handoff/PLAN-2026-10-16-chexpert-table4.md (removed 2026-12-01). Table 3 CE uses
+# yet. Commands: docs/handoff/plan-2026-10-16-chexpert-table4.md (removed 2026-12-01). Table 3 CE uses
 # scripts/score_ce_chexbert.py (separate venv), see Stage 2 below.
 CUDA_VISIBLE_DEVICES=0 python scripts/evaluate_explanation.py \
     --checkpoint <checkpoint_best.pth> --cfg-path pretraining/configs/mimic_cxr_full.yaml \
@@ -1192,7 +1192,7 @@ load-bearing design constraint in the repo.
 
 Source of truth: the paper's "Model pre-training and fine tuning" section, NOT
 the upstream code (which comments out ITC/ITM/ITG in every commit). Plan and
-record: `docs/handoff/PLAN-2026-09-24-meta-former-3phase.md`.
+record: `docs/handoff/plan-2026-09-24-meta-former-3phase.md`.
 
 - ⚠ **2026-10-11 (user decision): phase 1b is 3 epochs and phase 1c is opt-in.**
   `scripts/run_stage1_phases.sh` runs `"phase1a phase1b"` by default and 1b now
@@ -1274,7 +1274,7 @@ record: `docs/handoff/PLAN-2026-09-24-meta-former-3phase.md`.
   classification by -0.002 AUROC (gradient cosine ~0, alignment 10-95x larger);
   test from 1c (`study_presence`, `q_pos`, val-calibrated): macro AUROC 0.7642,
   micro 0.8460, AUPRC 0.3220, pos. F1 0.3498 -- NOT yet a controlled comparison
-  with `run_20260820_ft`. Record: `docs/handoff/PLAN-2026-09-24-meta-former-3phase.md`.
+  with `run_20260820_ft`. Record: `docs/handoff/plan-2026-09-24-meta-former-3phase.md`.
   ⚠ Its 148 GB anchor-only feature cache
   (`~/run_20260925b_3phase/feature_cache_anchor`) was **deleted 2026-10-07** at
   the user's request to free `/home`; the run's checkpoints are kept. A new
@@ -1328,7 +1328,7 @@ study (not image) → anchor + ≤1 auxiliary view
   trained projectors vs shipped, AUROC mean -0.0197 [-0.0288, -0.0103]; with the
   shallow unfreeze added, -0.0358 [-0.0470, -0.0247]. Lower train loss, lower
   val AUROC. It does not test a 1a retrained on the patch layout. Record:
-  `docs/handoff/PLAN-2026-10-11-stage1-improvement.md` (removed 2026-12-01).
+  `docs/handoff/plan-2026-10-11-stage1-improvement.md` (removed 2026-12-01).
 - **Training augmentation reaches the BioViL stream only** (observed
   2026-10-11). `ReportDataset._row_visual` applies the random affine + jitter to
   `image` (BioViL, and RAD-DINO when enabled, which reads the same tensor),
@@ -1344,7 +1344,7 @@ study (not image) → anchor + ≤1 auxiliary view
   `num_views` (anchor + real auxiliaries seen) into the prediction `.npz`;
   `scripts/compare_stage1_predictions.py` does the paired bootstrap by view
   count. Plan (inference-only probe first, retrain only on request):
-  `docs/handoff/PLAN-2026-10-06-multi-aux-views.md` (removed 2026-12-01). **Measured 2026-10-07 --
+  `docs/handoff/plan-2026-10-06-multi-aux-views.md` (removed 2026-12-01). **Measured 2026-10-07 --
   no benefit; keep 1.** Inference-only (A): on the 176 test studies that gain a
   view, every point estimate rose but only macro recall cleared zero (+0.0083
   [+0.0012, +0.0152]). Retrained 1b+1c with the cap at 3 (B,
@@ -1368,7 +1368,7 @@ study (not image) → anchor + ≤1 auxiliary view
   significant), AUROC mean -0.0044 [-0.0102, +0.0018]; drops as much on
   single-view studies. One run per arm; B/C (one flag each) never run in full,
   by user decision. Smoke: seed-42 reruns are bit-identical, so flag deltas
-  are not GPU noise (`docs/handoff/PLAN-2026-10-09-evoke-flags.md` (removed 2026-12-01)). Differences
+  are not GPU noise (`docs/handoff/plan-2026-10-09-evoke-flags.md` (removed 2026-12-01)). Differences
   that remain on purpose: EVOKE makes EVERY image of a study the anchor in turn
   (`*_multiview_individual_*.json`, report repeated per image) -- this repo
   keeps one anchor per study (PA > AP > lateral); EVOKE's alignment loss sees
@@ -1390,7 +1390,7 @@ study (not image) → anchor + ≤1 auxiliary view
   view; only AUROC splits (views_1 -0.0003, views_2 +0.0107 [+0.0007, +0.0207],
   mostly the Uncertain class). Under the headline cutpoints the arms tie (B
   F1-5 0.748 vs 0.749). B's 1b is ~27% faster (5h12m vs 7h08m). One run per arm.
-  YAML unchanged. Record: `docs/handoff/PLAN-2026-10-24-multi-view-ablation.md`.
+  YAML unchanged. Record: `docs/handoff/plan-2026-10-24-multi-view-ablation.md`.
   **Step 0, 2026-10-25 (A scored with `model.data.max_aux_views=0`, inference
   only): fusion is used and HURTS argmax.** On the 1,247 two-view test studies
   A - A_noaux: F1-5 -0.0116 [-0.0176, -0.0051], weighted F1 -0.0056 (both
@@ -1398,7 +1398,7 @@ study (not image) → anchor + ≤1 auxiliary view
   weights reached 25-65% of random-init RMS. Per finding the aux view helps
   Pleural Effusion on every metric (wF1 +0.022, AUROC Pos +0.015, Unc +0.092)
   and costs Atelectasis / Consolidation wF1 ~-0.04 with their AUROC flat, i.e.
-  an operating-point shift. Record: `docs/handoff/PLAN-2026-10-25-multi-view-step0.md` (removed 2026-12-01).
+  an operating-point shift. Record: `docs/handoff/plan-2026-10-25-multi-view-step0.md` (removed 2026-12-01).
   **Step 0b (same file): under per-arm val cutpoints the aux view HELPS** on
   two-view studies (A - A_noaux weighted F1 +0.0053 [+0.0014, +0.0090], macro
   recall +0.0193, F1-5 +0.0067 crossing 0); ON - OFF there F1-5 +0.0146
@@ -1411,34 +1411,34 @@ study (not image) → anchor + ≤1 auxiliary view
   its pre-declared val pilot (2026-10-25; 1b only, 60,000 studies, 2 epochs):** more
   drop makes single-view val studies worse (P50 - P15 wF1 -0.0056*), P30 trades
   two-view gain for single-view loss; no full run. Record:
-  `docs/handoff/PLAN-2026-10-25-aux-view-drop.md` (removed 2026-12-01).
+  `docs/handoff/plan-2026-10-25-aux-view-drop.md` (removed 2026-12-01).
   **Per-stream fusion ablation (2026-10-25, inference only on A's checkpoint, val
   two-view n=820, `Blip2Qformer._fuse` patched in memory, no repo change): the SWIN
   stream carries the fusion gain** (F - noSW wF1 +0.0045*, F1-5 +0.0070*, AUROC
   +0.0162*; Swin off alone = no-fusion level). BioViL fusion: wF1/F1-5 flat, AUROC
   +0.0097*; PubMedCLIP fusion: nothing but wP. Record:
-  `docs/handoff/PLAN-2026-10-25-fusion-per-stream.md` (removed 2026-12-01).
+  `docs/handoff/plan-2026-10-25-fusion-per-stream.md` (removed 2026-12-01).
   **Training with Swin-only fusion FAILED its val pilot** (same pilot recipe; SW - P15
   all-val F1-5 -0.0071*, AUROC -0.0149*, single-view studies included). No full run.
-  Record: `docs/handoff/PLAN-2026-10-25-swin-only-fusion.md` (removed 2026-12-01).
+  Record: `docs/handoff/plan-2026-10-25-swin-only-fusion.md` (removed 2026-12-01).
   ⚠ **Pilot seed noise MEASURED 2026-10-26 (P15 and OFF rerun at `run.seed=17`):** val AUROC
   moves -0.0159* / -0.0112* between seeds of the same recipe, so the val bootstrap does
   NOT cover seed noise; noise bar (all val) wF1 0.0027, F1-5 0.0031, macro recall 0.0110,
   AUROC 0.0276. ON - OFF at pilot budget, two-seed mean F1-5 -0.0015 (no gain). Record:
-  `docs/handoff/PLAN-2026-10-26-pilot-seed-noise.md`. **Noise-bar rule ADOPTED by the user
+  `docs/handoff/plan-2026-10-26-pilot-seed-noise.md`. **Noise-bar rule ADOPTED by the user
   2026-10-26:** a pilot advances, or an ON-vs-OFF claim is made, only if its pre-declared CI
   rule passes AND the deciding difference exceeds NB at that budget; a single-seed "*" on
   AUROC or macro recall is not evidence (multi-view-novelty skill, Rule 2).
   **Stage 2 on ON vs OFF Stage-1, val pilot 2026-10-26 -- OFF BETTER by the pre-declared rule**
   (both retrained, 2026-10-16 refit-pilot recipe, own cutpoint cues, beam 4, 1,360 val): ON' - OFF
   CheXbert micro F1-14 -0.0171 [-0.0329, -0.0012], BERTScore -0.0006 [-0.0073, +0.0061], all else
-  crosses 0. Full Stage 2 not run. Record: `docs/handoff/PLAN-2026-10-26-stage2-fusion-on-off.md` (removed 2026-12-01).
+  crosses 0. Full Stage 2 not run. Record: `docs/handoff/plan-2026-10-26-stage2-fusion-on-off.md` (removed 2026-12-01).
   ⚠ **Seed replicate (both arms again at `--seed 17`, 2026-10-26): "OFF better" is WITHIN Stage-2
   seed noise.** Seed 17 ON - OFF CheXbert micro F1-14 -0.0058 [-0.0205, +0.0098], BERTScore -0.0035;
   two-seed means -0.0115 / -0.0020 against Stage-2 noise bars NB/sqrt2 0.0136 / 0.0038 (NB 0.0192 /
   0.0054). The ON recipe alone moved CheXbert micro F1-14 by +0.0134 between seeds. Direction still
   leans OFF (seed-17 delta negative on all 9 metrics), and ON does not beat OFF. Record:
-  `docs/handoff/PLAN-2026-10-26-stage2-seed-noise.md`.
+  `docs/handoff/plan-2026-10-26-stage2-seed-noise.md`.
   🧪 **[CODE REMOVED 2026-11-27, D-029 — history only]** **Late fusion, opt-in since 2026-10-26 (user-approved): `model.view_fusion.mode: late`**
   (absent = `early` = every recorded run). Builds no `view_fusion` / `stream_adapters` /
   `mpc_heads`: the anchor takes the OFF path, MHCAC (same weights) also classifies each real
@@ -1459,7 +1459,7 @@ study (not image) → anchor + ≤1 auxiliary view
   wF1 +0.0011, F1-5 +0.0011, both crossing 0. The pool barely trained: mean aux weight per finding
   0.48-0.50 at both seeds, i.e. a plain average of the two views. Bit-identity of single-view studies
   with/without the aux view re-confirmed on both pilot models. No full run. Record:
-  `docs/handoff/PLAN-2026-10-26-late-view-fusion.md` (removed 2026-12-01).
+  `docs/handoff/plan-2026-10-26-late-view-fusion.md` (removed 2026-12-01).
   🧪 **[CODE REMOVED 2026-11-27, D-029 — history only]** **`model.view_fusion.late_detach_aux: true` (opt-in 2026-10-26, user-approved; absent = false =
   the LF path):** the aux-view pass (ln_vision / projector / MHCAC) runs under `torch.no_grad()`, so
   MHCAC, the projector and the text tower learn from the anchor only; `late_view_pool` still trains.
@@ -1472,7 +1472,7 @@ study (not image) → anchor + ≤1 auxiliary view
   F1-5 +0.0037*; LD - OFF there flat) and removed LF's two-view gain (views_2 LD - LF wF1 -0.0029*, macro
   recall -0.0073*): with one shared MHCAC the aux view helps two-view studies only when MHCAC trains on
   laterals, and that costs the anchor path about as much. Pool again ~0.5 per finding. No full run.
-  Record: `docs/handoff/PLAN-2026-10-26-late-fusion-detach-aux.md` (removed 2026-12-01).
+  Record: `docs/handoff/plan-2026-10-26-late-fusion-detach-aux.md` (removed 2026-12-01).
   🧪 **[CODE REMOVED 2026-11-27, D-029 — history only]** **`model.view_fusion.late_aux_head: true` (opt-in 2026-10-27, user-approved; absent = false = the LF
   path, bit-identical):** a second MHCAC, `mhcac_aux` (a deep copy of `mhcac`, re-copied by
   `prepare_phase_model` when the init checkpoint holds no `mhcac_aux.*`), classifies the aux views; loss
@@ -1483,7 +1483,7 @@ study (not image) → anchor + ≤1 auxiliary view
   Refused outside `late` and together with `late_detach_aux`. Not in the YAML: set
   `run.phases.phase1b.model.view_fusion.late_aux_head=true` AND add `mhcac_aux` to
   `run.phases.phase1b.trainable` and `transition.fade_in` on the command line (`mhcac` does not match it as
-  a prefix). Plan, gates, pilot rule: `docs/handoff/PLAN-2026-10-27-late-aux-head.md` (removed 2026-12-01).
+  a prefix). Plan, gates, pilot rule: `docs/handoff/plan-2026-10-27-late-aux-head.md` (removed 2026-12-01).
   ❌ **Val pilot (2 seeds, same rule as LF/LD) 2026-10-27: STOP -- AH does not beat OFF.** Step G passed
   (LF/LD still bit-identical, `mhcac_aux` trains, single-view studies unchanged by the aux view). AH - OFF
   two-seed mean, all val: wF1 -0.0017 [-0.0036, +0.0002], F1-5 +0.0004 [-0.0027, +0.0034], so rule 1
@@ -1504,7 +1504,7 @@ study (not image) → anchor + ≤1 auxiliary view
   `evaluate_explanation.py` / `diagnose_stream_scale.py` refuse it. Not in the YAML: set
   `run.phases.phase1b.model.view_fusion.mode=tokens`. Pinned by `tests/test_aux_token_fusion.py`. Plan, gates,
   reading rule (same as LF/LD/AH; fourth variant against the same OFF arms):
-  `docs/handoff/PLAN-2026-10-27-aux-tokens-mhcac.md` (removed 2026-12-01).
+  `docs/handoff/plan-2026-10-27-aux-tokens-mhcac.md` (removed 2026-12-01).
   ⚠ **Val pilot (2 seeds, same rule) 2026-10-27: ADVANCE by the pre-declared rule -- but NOT evidence that the
   second view helps.** Step G passed (early/late bit-identical; single-view studies unchanged by the aux view to
   2.4e-7). TK - OFF two-seed mean, all val: F1-5 +0.0036 [+0.0006, +0.0067] (> NB/sqrt2 0.0022; s42 +0.0066*,
@@ -1532,13 +1532,13 @@ study (not image) → anchor + ≤1 auxiliary view
   pass works through `--options model.data.max_aux_views=0
   model.data.anchor_priority=[lateral,PA,AP]`. ⚠ Prediction `sample_keys` digest the ANCHOR
   image's annotation row (`batch["image_id"]`), not the study, so re-key a lateral-anchor
-  pass before pairing. Record: `docs/handoff/PLAN-2026-10-27-multi-view-evidence-val.md` (removed 2026-12-01).
+  pass before pairing. Record: `docs/handoff/plan-2026-10-27-multi-view-evidence-val.md` (removed 2026-12-01).
   ❌ **Its follow-up on test (pre-declared, CPU only, step-0 npz): "the lateral view raises
   `auroc_mean` on frontal+lateral studies" NOT CONFIRMED** -- 1,196 test studies, A `both −
   frontal` −0.0001 [−0.0080, +0.0105] (val +0.0229*). Not a clean held-out test: step 0 had
   already shown ~0 on views_2. Test PE AUROC Pos +0.0159* is descriptive only (the PE claim
   was pre-declared on val and failed). The two effects swap between splits; neither
-  replicates. Record: `docs/handoff/PLAN-2026-10-27-multi-view-test-auroc.md` (removed 2026-12-01).
+  replicates. Record: `docs/handoff/plan-2026-10-27-multi-view-test-auroc.md` (removed 2026-12-01).
   🧪 **Residual-lateral tooling, 2026-11-04 (user-approved; step 0 RAN on GPU 2026-11-04, val only):** OFF
   (`run_20261024_nomv`) stays frozen; a separate lateral expert's log-probs are added to OFF's at the
   OUTPUT, for PL studies only (`scripts/residual_stack.py`, R1 cross-fitted on val; every non-PL study keeps
@@ -1547,7 +1547,7 @@ study (not image) → anchor + ≤1 auxiliary view
   --views lateral` (opt-in; `keys.npy` = frontal-anchor key, `image_keys.npy` = lateral key). Re-key:
   `training/evaluation/view_keys.py`. Reading rule fixed before any number: T = the F1-5 findings, metric =
   mean AP of the Positive class on val PL, NB from 3 expert seeds. Trap: `fit_severity_cutpoints` treats
-  `-1` as missing, probe features write `-100`. Plan: `docs/handoff/PLAN-2026-11-04-residual-lateral.md`.
+  `-1` as missing, probe features write `-100`. Plan: `docs/handoff/plan-2026-11-04-residual-lateral.md`.
   ⚠ **Step 0 result (frozen encoders, val PL n=797, OFF AP_pos(T) 0.4573): Swin PARTIAL, RAD-DINO / MedSigLIP fail.**
   Swin D1 = (OFF+L) - OFF +0.0168 [+0.0022, +0.0340] passes; D2 = (OFF+C+L) - (OFF+C) +0.0129 [-0.0002, +0.0279]
   does not, so by the pre-declared rule the gain is "mostly from adding a second model", lateral-specific
@@ -1956,7 +1956,7 @@ study (not image) → anchor + ≤1 auxiliary view
   similarity matrix, so it has been solving an easier problem than the config
   intends. Full record, including the two concurrent Codex launches that made the
   first report look like a total abort, in
-  `docs/handoff/PLAN-2026-08-19-itc-temp-probe.md` (removed 2026-12-01).
+  `docs/handoff/plan-2026-08-19-itc-temp-probe.md` (removed 2026-12-01).
 - **`model.loss.itc_temp` / `model.loss.itc_temp_learnable` pin the ITC
   temperature (added 2026-08-19).** Default `0.07` / `true`, which reproduces the
   historical behaviour: BLIP-2 learns it, and `blip2_pretrained.pth` supplies a
@@ -2251,7 +2251,7 @@ GPU.** Pinned by `tests/test_prompt_style.py` (15 tests). README has the command
   (negative at both seeds), BERTScore +0.0010; all 7 descriptive metrics negative on the mean. Following a
   wrong cue fell only 0.713 -> 0.691, all of it on false-positive cues; missed findings (cue says absent,
   label present) are still copied 0.85 of the time. No full run; the reported recipe keeps 0.2. Record:
-  `docs/handoff/PLAN-2026-10-28-stage2-cue-share.md` (removed 2026-12-01).
+  `docs/handoff/plan-2026-10-28-stage2-cue-share.md` (removed 2026-12-01).
   ❌ **Eq. 22 cues (`--cue-rule paper_thresholds`, recall-leaning) instead of cutpoints, retrained -- val
   pilot 2026-10-29/30 (2 seeds, NB rule): E WORSE.** Same pilot recipe as ON16/ON17, only the cue rule and
   `--threshold-path ~/eval_20261005_paper/thresholds_eq22_val.json` change. E - ON two-seed mean: BERTScore
@@ -2260,7 +2260,7 @@ GPU.** Pinned by `tests/test_prompt_style.py` (15 tests). README has the command
   +0.007 / +0.014 while precision falls -0.022 / -0.016. Eq. 22 raises cue P/U recall 0.556 -> 0.801 in Stage
   1, but cue precision is 0.357, and almost none of the extra recall reaches the report. So trading false-
   negative cues for false-positive cues gives no net gain at the pilot budget. No full run; the reported recipe
-  keeps cutpoint cues. Record: `docs/handoff/PLAN-2026-10-29-stage2-eq22-cues.md` (removed 2026-12-01).
+  keeps cutpoint cues. Record: `docs/handoff/plan-2026-10-29-stage2-eq22-cues.md` (removed 2026-12-01).
 - Beam: `VariantLLM.generate(num_beams=, length_penalty=)` and
   `generate_stage2_reports.py --num-beams 4 --length-penalty 2.0`; soft/finding
   tokens are repeated per beam. Defaults stay greedy.
@@ -2276,7 +2276,7 @@ GPU.** Pinned by `tests/test_prompt_style.py` (15 tests). README has the command
   BLEU-1 0.434 -> 0.382 -- BELOW the paper's 0.390 -- BLEU-4 0.190 -> 0.172, METEOR
   0.190 -> 0.181, CIDEr 0.416 -> 0.388. Cost ~3.2x beam. **User decision 2026-10-15: beam
   stays the reported headline**; MBR is only the supplementary table in
-  `docs/SO_SANH_VOI_BAI_BAO.md` section 2.2. Every number: the plan's execution report.
+  `docs/results/paper_comparison.md` section 2.2. Every number: the plan's execution report.
   `generate_stage2_reports.py --num-samples 8 [--temperature 0.7 --top-p 0.95 --top-k 0]`
   writes `candidates_<split>.jsonl` (no `generated` key, so no scorer can read a
   random sample as the decode) via `VariantLLM.generate_candidates`; then
@@ -2289,7 +2289,7 @@ GPU.** Pinned by `tests/test_prompt_style.py` (15 tests). README has the command
   oracle choice between the two reaches 0.503. ⚠ The utility IS the metric's model:
   label every MBR number "MBR (utility = BERTScore)" and report BLEU/ROUGE/CIDEr and
   CheXbert beside it. Pre-declared val rule and commands:
-  `docs/handoff/PLAN-2026-10-14-stage2-mbr-bertscore.md` (removed 2026-12-01). `generate()` itself is
+  `docs/handoff/plan-2026-10-14-stage2-mbr-bertscore.md` (removed 2026-12-01). `generate()` itself is
   unchanged (body moved to `_generate_texts`); the pipeline first regenerates 20
   recorded test beams and aborts unless all 20 match word for word.
 - **BLEU on the full run is capped by length, measured 2026-10-14:** beam output is
@@ -2305,7 +2305,7 @@ GPU.** Pinned by `tests/test_prompt_style.py` (15 tests). README has the command
   `HF_HUB_OFFLINE=1`; weights in `~/.cache/chexbert/chexbert.pth`, sha256 6550703c...,
   copied in because the HF CDN gives this host ~9 KB/s).
 - Pilot P0/P1/P2 to choose the Stage-2 recipe before one full run:
-  `docs/handoff/PLAN-2026-10-11-stage2-context-pilot.md`. Pilot ran 2026-10-11/12.
+  `docs/handoff/plan-2026-10-11-stage2-context-pilot.md`. Pilot ran 2026-10-11/12.
 - ✅ **FULL RUN DONE 2026-10-14: P2 (`paper_context` + `oracle_mix`) + `--lora-lr 3e-4`,
   2 epochs, batch 2 x 8.** 47h45m, 0 OOM; adapter `~/stage2_p2_20261011/full/adapters/...`
   on the host (checkout `~/Meta-CXR-v3` at `1e0e181`). Val loss 0.99053 -> **0.95619**
@@ -2349,7 +2349,7 @@ encodes the train records from clean images; it enters the train cohort
 fingerprint only when set (`tests/test_clean_train_records.py`), so existing
 caches still hit. Default unchanged. Piloted 2026-10-12 against P2: no gain (nor
 from LoRA r16); only LR 3e-4 passed
-(`docs/handoff/PLAN-2026-10-11-stage2-context-pilot.md`).
+(`docs/handoff/plan-2026-10-11-stage2-context-pilot.md`).
 
 🧪 **[CODE REMOVED 2026-11-27, D-029 — history only]** **`generate_stage2_reports.py --eval-cues oracle` (2026-10-28, user-approved; default `predicted` =
 bit-identical).** Inference-only probe: every record's P/N/U cues become the TRUE CheXpert classes via
@@ -2360,7 +2360,7 @@ Stage-1 cache. Refused for modes without MHCAC cues, with `--cue-rule none`, and
 true class comes from the reference report: a label-leaking upper bound that asks whether the adapter reads
 its cues, never a reportable number. Pinned in `tests/test_generate_stage2_reports.py`. Plan (cue probe +
 soft-token permutation on the reported adapter, val 1,360, beam 4):
-`docs/handoff/PLAN-2026-10-28-stage2-final-channel-probes.md` (removed 2026-12-01).
+`docs/handoff/plan-2026-10-28-stage2-final-channel-probes.md` (removed 2026-12-01).
 ✅ **RAN 2026-10-28 -- the reported P2 adapter reads BOTH channels** (val n=1,360, beam 4 / lp 2, paired
 bootstrap vs predicted cues C; same model, so NB does not apply). Oracle cues (11.1% of cue cells change):
 CheXbert micro F1-14 **+0.0908 [+0.0752, +0.1063]**, BERTScore +0.0122 [+0.0064, +0.0180], every metric up --
@@ -2395,7 +2395,7 @@ To reproduce a run from another checkout, `touch -r` the YAML from the original 
 different draws. Not fixed on this branch (a fix changes every default result); the fix
 (`oracle_cues.draw_key`, draw keyed on the anchor image stem) is kept on branch
 `fix/oracle-mix-stable-key`, not merged, by user decision 2026-10-26. Record:
-`docs/handoff/PLAN-2026-10-26-stage2-seed-noise.md`.
+`docs/handoff/plan-2026-10-26-stage2-seed-noise.md`.
 
 ⚠⚠ **ARM A (`medgemma_direct`, `~/ft_only_full`) STOPPED AT 0.86 OF ITS ONE
 EPOCH. Every arm A number must be reported that way.** The planned
@@ -2532,7 +2532,7 @@ included. The generated reports and scores survive (`~/thesis_eval_20260913/`,
 them can be regenerated, explained or extended. No Stage-2 adapter exists on
 the host now; the next one should be trained from `run_20260930_3class`.
 
-`medgemma_direct` + `configs/experiment_native_anchor_only.yaml`, findings-only,
+`medgemma_direct` + `configs/experiments/native_anchor_only.yaml`, findings-only,
 batch 2 x accum 8. **It is 0.86 of one epoch, not one epoch, and every number
 below must be reported that way.** The provenance — why it stopped, why the
 checkpoint was promoted by hand rather than resumed, and the empty-loop trap
@@ -2928,7 +2928,7 @@ SILENTLY.** `build_records` (`training/dataio/manifest.py:229`) emits only
 absent key into an empty tuple, and nothing in `builder.py`/`validation.py`
 raises when a guided mode receives zero cues. The only producer of `pred_groups`
 is `build_stage1_records`, whose own docstring forbids native mode from calling
-it. So running `--prompt-config configs/experiment_native_anchor_guided.yaml`
+it. So running `--prompt-config configs/experiments/native_anchor_guided.yaml`
 today trains on prompts **identical to arm A**, differing only by RNG — a 70-hour
 no-op. `tests/test_stage2_prompts.py::test_the_two_experiment_arms_differ_in_one_line`
 does not catch this: it compares the two YAML files, not the two prompts.
@@ -2947,8 +2947,8 @@ text. The distinction that matters: the two `meta_cxr_qformer*` modes
 at `train_eval_figure9_llm_variants_200.py:608`, and the native branch takes
 pixels only), so they ask "can soft tokens replace MedGemma's vision"; this mode
 **supplements** it, and against `medgemma_direct` it asks "what do the soft tokens
-and cues ADD". Config: `configs/experiment_native_qformer_guided.yaml`, which
-differs from `experiment_native_anchor_only.yaml` in `visual_mode` alone.
+and cues ADD". Config: `configs/experiments/native_qformer_guided.yaml`, which
+differs from `configs/experiments/native_anchor_only.yaml` in `visual_mode` alone.
 
 Implementation notes, each of which was a place the old code was half-right:
 - `image_mode` gained a **third** value, `native_qformer`, rather than a flag on
@@ -3060,7 +3060,7 @@ old empty-group generation results cannot be relabelled as corrected `none`.
 Use a fresh output directory for experiments with a different cue rule.
 
 Verification and aggregate-only cache audit:
-`docs/handoff/PLAN-2026-09-08-cue-contract.md` (removed 2026-12-01). GPU generation was not launched
+`docs/handoff/plan-2026-09-08-cue-contract.md` (removed 2026-12-01). GPU generation was not launched
 because the card was occupied; CPU checks cannot establish better reports.
 
 🧪 **[CODE REMOVED 2026-11-27, D-029 — history only]** **LEARNABLE FINDING TOKENS — EXPERIMENTAL BRANCH, DEFAULT OFF, RESULT
@@ -3170,7 +3170,7 @@ at the zero boundary — not established either way.** The one finding-token
 result well clear of zero is **`D - A` BERTScore -0.0075 [-0.0133, -0.0021]**.
 The verdict does not change: it never rested on significance in the wrong
 direction, only on `D - B` failing to clear zero upward, which it plainly does.
-`Eval/eval_bundle_20260913/stage2_paired_bootstrap.csv` (removed 2026-12-05, in git history) carries an
+`eval/eval_bundle_20260913/stage2_paired_bootstrap.csv` (removed 2026-12-05, in git history) carries an
 `at_zero_boundary` column for exactly this.
 
 ⚠⚠ **AND THE ABLATION SAYS WHY: THE TRAINED MODEL DOES NOT READ THE CHANNEL.**
@@ -3199,7 +3199,7 @@ finding-level accuracy is **unavailable**, not zero.
 **Recommendation: keep the branch experimental with the flag off. Do not adopt,
 do not merge it into any default, and do not retry the same design at this
 budget.** Full record, including the ablation table and every limitation:
-`docs/handoff/PLAN-2026-09-10-mention-finding-tokens.md` (removed 2026-12-01).
+`docs/handoff/plan-2026-09-10-mention-finding-tokens.md` (removed 2026-12-01).
 
 ✅ **The GPU smoke passed, 2026-09-10** -- arm D, 200 train studies, one epoch,
 `status: complete`, `val_loss` 1.68064, 0 generation failures,
@@ -3229,7 +3229,7 @@ dev box's 16 "baseline" failures hide real ones. Host: **1,066 passed /
 tests, no regression.
 
 Plan, arms, budget, adoption criteria, abort conditions and the full execution
-report: `docs/handoff/PLAN-2026-09-10-mention-finding-tokens.md` (removed 2026-12-01). CPU coverage:
+report: `docs/handoff/plan-2026-09-10-mention-finding-tokens.md` (removed 2026-12-01). CPU coverage:
 `tests/test_finding_tokens.py` (38 tests). The pilot and its result are
 recorded in the ❌❌ block above.
 
@@ -3261,7 +3261,7 @@ unchanged baseline of 974 passed, 2 skipped. Ruff remains at the same 438
 pre-existing diagnostics. The real calibration CLI exactly reproduces the
 exploratory thresholds after accepting both exported -1 and dataset -100 blanks.
 Full provenance, tests and generation results:
-`docs/handoff/PLAN-2026-09-08-stage2-root-cause.md` (removed 2026-12-01).
+`docs/handoff/plan-2026-09-08-stage2-root-cause.md` (removed 2026-12-01).
 
 **Preserve chat stop tokens (2026-09-09).** Cached MedGemma GenerationConfig
 specifies `[1, 106]`; its tokenizer EOS is only 1, while assistant training
@@ -3391,7 +3391,7 @@ four metrics despite dominating `conditional` on precision and recall alike.
 than the one every recorded run used. Stop looking for a better cue threshold --
 the operating point is not what is wrong.** What has NOT been tested is a
 different *channel* for the same information. That was tried next, in
-`docs/handoff/PLAN-2026-09-10-mention-finding-tokens.md` (removed 2026-12-01), and it did not help
+`docs/handoff/plan-2026-09-10-mention-finding-tokens.md` (removed 2026-12-01), and it did not help
 either — see the ❌❌ finding-token block.
 
 ⚠ n=25, one previously-examined val cohort, thresholds fitted on it. ROUGE-L
@@ -3903,9 +3903,9 @@ gains are exactly where "was it mentioned" carries the signal — `No Finding`
 +0.2603, `Pleural Other` +0.2501, `Fracture` +0.1798, `Support Devices` +0.0948
 — and those first three are precisely the labels that are degenerate under
 `masked_polarity`. `micro_auroc` goes 0.6384 -> 0.8183, `macro_specificity`
-0.6359 -> 0.8214. The per-label table `Eval/stage1_test/mention_gate_contribution.csv`
-is available in Git history alongside the legacy tables under `Eval/stage1_test_02/`
-and `Eval/stage1_test_03/`.
+0.6359 -> 0.8214. The per-label table `eval/stage1_test/mention_gate_contribution.csv`
+is available in Git history alongside the legacy tables under `eval/stage1_test_02/`
+and `eval/stage1_test_03/`.
 
 ⚠ `m` is **not** a calibrated mention probability — the gate trains with
 inverse-frequency weights (`n_not_mentioned / n_mentioned x kappa_gate`, kappa 2,
@@ -4119,7 +4119,7 @@ are not comparable across the runs because kappa changed the loss scale — the
 comparable thing is the shape. `run_20260821_ext` below settles what that
 falling curve was worth: nothing.
 
-Full record: `Eval/stage1_test_02/README.md` (removed 2026-12-01) (tracked since 2026-10-16; its `.npz`/`.png` stay ignored).
+Full record: `eval/stage1_test_02/README.md` (removed 2026-12-01) (tracked since 2026-10-16; its `.npz`/`.png` stay ignored).
 
 **MORE EPOCHS DO NOT HELP — measured 2026-08-21, `run_20260821_ext`.** The
 sentence that used to stand here ("this model has not converged; more epochs is
@@ -4154,7 +4154,7 @@ Three transferable lessons, all cheap to reuse:
    was luck in the product `m x q`, which is not a mechanism.
 
 **Run 02 / epoch 9 stands as the final Stage-1 model.** Full record:
-`Eval/stage1_test_03/README.md` (removed 2026-12-01) (tracked since 2026-10-16; its `.npz`/`.png` stay ignored).
+`eval/stage1_test_03/README.md` (removed 2026-12-01) (tracked since 2026-10-16; its `.npz`/`.png` stay ignored).
 
 **THE MATCHED TRAINING-SIDE LEVER HAS NOW RUN — `run_20260911_mentioncond`,
 2026-09-12. It does NOT produce a better model; it produces better-calibrated
@@ -4283,7 +4283,7 @@ and its copy in the YAML both claimed `classification_logits` becomes the log
 marginal in this mode. **It does not and must not** — that aliases blank onto
 Negative, makes Positive unwinnable under the validation argmax, and once pinned
 val F1 at exactly 0.000000. Both corrected in `caaa393`. Full record:
-`docs/handoff/PLAN-2026-09-11-mention-conditioned-stage1.md` (removed 2026-12-01).
+`docs/handoff/plan-2026-09-11-mention-conditioned-stage1.md` (removed 2026-12-01).
 
 ⚠⚠ **REVERSED 2026-09-24: `mimic_cxr_full.yaml` now trains a blank as NEGATIVE
 (`model.mhcac.blank_label_policy: negative`), at the user's request** — matching
@@ -4316,7 +4316,7 @@ weighted F1 0.77 -> 0.32, macro_recall 0.456 -> 0.434); tau 0.5 gives weighted F
 Side effect kept: CE class weights are no longer saved in checkpoints and
 `cls_loss_fn.*` keys are dropped on load (`drop_loss_config_state`), because an
 old `checkpoint_phase1a` carrying them blocked the smoke. Record:
-`docs/handoff/PLAN-2026-10-01-logit-adjusted-loss.md` (removed 2026-12-01).
+`docs/handoff/plan-2026-10-01-logit-adjusted-loss.md` (removed 2026-12-01).
 
 `class_weights` were recomputed for `negative` on the host 2026-09-24 with
 `scripts/count_chexpert_blank_policy.py` (train, study level, same formula,
@@ -4331,7 +4331,7 @@ file was measured under `ignore`. `default_class_weights` in
 config without `class_weights` gets. ⚠ Under `negative` the `.npz` labels carry `0` where they carried
 `-1`: `study_presence` is unaffected, but `masked_polarity` silently becomes
 "blank = negative" — never quote it from a `negative` run. Plan and status:
-`docs/handoff/PLAN-2026-09-24-blank-as-negative.md` (removed 2026-12-01).
+`docs/handoff/plan-2026-09-24-blank-as-negative.md` (removed 2026-12-01).
 
 ⚠⚠ **MENTION GATE OFF, same day (D-019): `lambda_gate: 0.0`** (was 0.5). The
 gate existed to consume the blanks the masked policy threw away; under
@@ -4457,7 +4457,7 @@ Over all 227,835 reports: 20,711 targets change, 6,177 become empty
 (-> `IMPRESSION_ONLY`). **`full_allviews_v2` on disk still has the old targets**;
 the rebuilt manifest is `full_allviews_v3` on `/home`, used through a separate
 checkout so `~/Meta-CXR` and every Stage-1 run keep v2. Plan:
-`docs/handoff/PLAN-2026-10-07-stage2-header-fix.md` (removed 2026-12-01).
+`docs/handoff/plan-2026-10-07-stage2-header-fix.md` (removed 2026-12-01).
 
 ✅ **v3 result, 2026-10-09 (test n = 2,800, paper protocol):** greedy
 0.285 / 0.073 / 0.120 / 0.250 / 0.084 / 0.361 (BLEU-1 / BLEU-4 / METEOR /
@@ -4572,9 +4572,9 @@ This remote is public.
   `study_id` and report text. `scripts/check_notebook_privacy.py` runs as a
   pre-commit hook; do not bypass it. `notebooks/` no longer exists, but the hook
   still guards any notebook added later.
-- `Eval/` is TRACKED since 2026-10-16 (user request), after a scan of every
+- `eval/` is TRACKED since 2026-10-16 (user request), after a scan of every
   text/docx/pdf file in it for ids and report text. `*.png` (XAI overlays are
-  radiographs), `*.npz`, `*.jsonl`, `Eval/heatmap/` and `Eval/**/predictions/`
+  radiographs), `*.npz`, `*.jsonl`, `eval/heatmap/` and `eval/**/predictions/`
   stay ignored. Scan any new file before adding it there.
 - `configs/env_config.yaml` is git-ignored here (unlike the old checkout). Edit
   `configs/env_config.yaml.example` for anything shared.
@@ -4584,6 +4584,14 @@ This remote is public.
 
 ## Conventions
 
+- **Naming (user decision 2026-12-05): see `CONTRIBUTING.md`, "Naming Conventions".** English lowercase `snake_case`;
+  handoffs `docs/handoff/plan-<YYYY-MM-DD>-<topic>.md`; reports `docs/results/<topic>_<YYYY-MM-DD>.md`; aggregate results
+  `eval/<topic>_<YYYYMMDD>/`; new host runs `s1_` / `s2_` / `r1_<variant>_<YYYYMMDD>`. ⚠ Renamed that day: `Eval/` -> `eval/`,
+  `PLAN-*` -> `plan-*`, upper-case docs -> lower case (`docs/STAGE2_PIPELINE_MODES.md` -> `docs/guides/stage2_pipeline_modes.md`,
+  `docs/SO_SANH_VOI_BAI_BAO.md` -> `docs/results/paper_comparison.md`, ...), `configs/experiment_native_*.yaml` ->
+  `configs/experiments/native_*.yaml`. References in this file were rewritten to the new spelling, including those to files
+  removed earlier: to read one of those from git history, use the OLD spelling (`git show <commit>:Eval/...`,
+  `docs/handoff/PLAN-...`). Two comments in `pretraining/configs/mimic_cxr_full.yaml` still say `PLAN-` ON PURPOSE (mtime trap).
 - `tests/conftest.py` registers `model` and `model.lavis` as **path-only**
   packages so submodules resolve without executing `model/lavis/__init__.py`,
   which would drag in the whole GPU stack. Without it the suite cannot be
@@ -4607,7 +4615,7 @@ This remote is public.
 - `inference.py` (the legacy Vicuna-7B Gradio demo) and the `vision_encoders/biovil_t/` copy were
   removed 2026-11-27 (D-029). BioViL-T lives only in the repo-root `biovil_t/`.
 - Most `docs/*audit*.md` / `*_baseline.md` point-in-time records were deleted 2026-11-27 (D-029);
-  what is left of them is history, not a living spec. `docs/STAGE2_PIPELINE_MODES.md` is the
+  what is left of them is history, not a living spec. `docs/guides/stage2_pipeline_modes.md` is the
   one to actually follow.
 
 ## Keep CLAUDE.md and README.md current — this is part of the work

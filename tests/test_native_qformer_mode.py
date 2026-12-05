@@ -23,8 +23,8 @@ from stage2.prompts.schemas import PartKind, VisualMode  # noqa: E402
 from training.pipeline_modes import resolve_pipeline_modes  # noqa: E402
 from training.stage2_utils import SCHEMA_VERSION, adapter_is_complete  # noqa: E402
 
-CONFIG = REPO_ROOT / "configs" / "experiment_native_qformer_guided.yaml"
-CONTROL = REPO_ROOT / "configs" / "experiment_native_anchor_only.yaml"
+CONFIG = REPO_ROOT / "configs" / "experiments" / "native_qformer_guided.yaml"
+CONTROL = REPO_ROOT / "configs" / "experiments" / "native_anchor_only.yaml"
 
 STAGE1_RECORD = {
     "study_id": "s",

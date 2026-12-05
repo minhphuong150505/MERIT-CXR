@@ -1,6 +1,6 @@
 """Minimal LoRA for ``nn.Linear`` (Hu et al. 2021), torch only -- the Stage-1 venv has no ``peft``.
 
-Plan: ``docs/handoff/PLAN-2026-11-04-residual-lateral.md`` (Step 1). ``LoRALinear`` keeps the
+Plan: ``docs/handoff/plan-2026-11-04-residual-lateral.md`` (Step 1). ``LoRALinear`` keeps the
 wrapped layer frozen and adds ``(dropout(x) @ A^T @ B^T) * alpha / r``. ``A`` is Kaiming-uniform,
 ``B`` is zero, so at step 0 the output equals the frozen layer's (pinned bit for bit by
 ``tests/test_lateral_lora.py``). Nothing in the training pipeline imports this module.

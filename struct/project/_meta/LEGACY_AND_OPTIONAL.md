@@ -1,6 +1,6 @@
 > Source: kết quả trace import/caller trên toàn repository
 
-> ⚠ **0.2.0 (2026-12-05):** đường dẫn trong trang này là đường dẫn CŨ; code thật đã dời vào `src/merit_cxr/` và `third_party/lavis/`, đường dẫn cũ là shim. Ánh xạ: [D-032](DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05), `docs/migrations/PATH_MAPPING.md`, và cột "Thay cho" trong [`src/merit_cxr/_index.md`](../src/merit_cxr/_index.md).
+> ⚠ **0.2.0 (2026-12-05):** đường dẫn trong trang này là đường dẫn CŨ; code thật đã dời vào `src/merit_cxr/` và `third_party/lavis/`, đường dẫn cũ là shim. Ánh xạ: [D-032](DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05), `docs/migrations/path_mapping.md`, và cột "Thay cho" trong [`src/merit_cxr/_index.md`](../src/merit_cxr/_index.md).
 
 > Status: ✅ ACTIVE (bản thân trang này)
 > Last verified against source: 2026-08-12
@@ -268,8 +268,8 @@ Task documentation không sửa code. Ghi lại để quyết định sau.
 Khoảng 15 file trong `docs/` là **bản ghi tại một thời điểm**, không phải tài liệu
 sống. Chúng mâu thuẫn nhau và mâu thuẫn với code hiện tại.
 
-**Nên theo:** `docs/STAGE2_PIPELINE_MODES.md`, `docs/FEATURE_CACHE.md`,
-`docs/notebook_privacy.md`.
+**Nên theo:** `docs/guides/stage2_pipeline_modes.md`, `docs/guides/feature_cache.md`,
+`docs/guides/notebook_privacy.md`.
 
 🗑 Đã xóa 2026-08-13: `docs/cloud/*` (7 file), `docs/VM_TRAINING_FINAL.md`,
 `docs/SETUP_GUIDE.md`, `docs/CHECKPOINT_WORKFLOW.md`, `docs/gpu_pilot_checklist.md`.
