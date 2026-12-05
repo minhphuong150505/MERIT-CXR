@@ -2,7 +2,8 @@
 
 Copied verbatim from the project's reported results (CLAUDE.md, D-030 / D-031). Do not edit a
 number here without changing the source record first. ``demo/web/lib/metrics.json`` carries the
-same data for the static pages; ``tests/test_metrics_sync.py`` fails if the two drift apart.
+same data for the static pages; ``decimals`` is how many places
+the source reports, so 0.390 is shown as 0.390, not 0.39; ``tests/test_metrics_sync.py`` fails if the two drift apart.
 """
 
 from __future__ import annotations
@@ -13,10 +14,10 @@ METRICS: dict = {
         "split": "MIMIC-CXR test, n = 3,269",
         "protocol": "argmax over Negative / Positive / Uncertain (the META-CXR paper's protocol)",
         "columns": [
-            {"key": "wP", "label": "Weighted precision"},
-            {"key": "wR", "label": "Weighted recall"},
-            {"key": "wF1", "label": "Weighted F1"},
-            {"key": "F1-5", "label": "Mean F1, 5 findings"},
+            {"key": "wP", "label": "Weighted precision", "decimals": 3},
+            {"key": "wR", "label": "Weighted recall", "decimals": 3},
+            {"key": "wF1", "label": "Weighted F1", "decimals": 3},
+            {"key": "F1-5", "label": "Mean F1, 5 findings", "decimals": 3},
         ],
         "rows": [
             {"model": "OFF (baseline)", "values": {"wP": 0.846, "wR": 0.781, "wF1": 0.774, "F1-5": 0.656}},
@@ -35,13 +36,13 @@ METRICS: dict = {
         "split": "MIMIC-CXR test, n = 2,800",
         "protocol": "beam 4 / length penalty 2",
         "columns": [
-            {"key": "BLEU-1", "label": "BLEU-1"},
-            {"key": "BLEU-4", "label": "BLEU-4"},
-            {"key": "METEOR", "label": "METEOR"},
-            {"key": "ROUGE-L", "label": "ROUGE-L"},
-            {"key": "CIDEr", "label": "CIDEr"},
-            {"key": "BERTScore", "label": "BERTScore"},
-            {"key": "CheXbert micro F1-14", "label": "CheXbert micro F1-14"},
+            {"key": "BLEU-1", "label": "BLEU-1", "decimals": 3},
+            {"key": "BLEU-4", "label": "BLEU-4", "decimals": 3},
+            {"key": "METEOR", "label": "METEOR", "decimals": 3},
+            {"key": "ROUGE-L", "label": "ROUGE-L", "decimals": 3},
+            {"key": "CIDEr", "label": "CIDEr", "decimals": 3},
+            {"key": "BERTScore", "label": "BERTScore", "decimals": 3},
+            {"key": "CheXbert micro F1-14", "label": "CheXbert micro F1-14", "decimals": 4},
         ],
         "rows": [
             {
