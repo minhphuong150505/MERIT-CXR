@@ -408,6 +408,7 @@ Thư mục `results/` (Table 5 encoder ablation) không còn trong repo; số c�
 - [`local_config.py`](project/local_config.py.doc.md) — wrapper lazy, xem `merit_cxr.runtime.config`
 - [`pyproject.toml`](project/pyproject.toml.doc.md)
 - `environments/{stage1,stage2,chexbert}.lock.txt` (thay cho `requirements*.txt`, đã xoá 2026-12-05) ·
+- [`LICENSE`](../LICENSE) (MIT, chỉ phần code của MERIT-CXR) · [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) (license của code, mô hình, dữ liệu bên ngoài) · [`ETHICS.md`](../ETHICS.md) (mục đích sử dụng, quản lý dữ liệu theo DUA PhysioNet) ·
   [`.pre-commit-config.yaml`](project/.pre-commit-config.yaml.doc.md)
 
 ### Không có documentation riêng

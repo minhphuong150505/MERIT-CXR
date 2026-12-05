@@ -41,6 +41,11 @@ inside this directory.**
 - Install from `environments/{stage1,stage2,chexbert}.lock.txt` (no torch pin; torch from cu129 first). The root
   `requirements*.txt` were REMOVED 2026-12-05 (same packages, but they pinned torch 2.5.1 = sm_90).
 - `README.md` is in ENGLISH since 0.2.0 -- user decision 2026-12-05. Keep it in English.
+- **License (user decision 2026-12-05): MIT** for MERIT-CXR's own code, (c) Nguyen Minh Phuong, Duong Phi Long and UIT
+  (VNU-HCM). It does NOT cover third-party parts: `THIRD_PARTY_NOTICES.md` lists every one, verified against upstream that day.
+  ⚠ Upstream META-CXR has NO license file, so the files carrying its code (MHCAC, Stage-1 losses, `ReportDataset.py`,
+  PubMedCLIP/MedCLIP wrappers) keep all rights with its authors. `ETHICS.md` = intended use + data governance.
+  Update `THIRD_PARTY_NOTICES.md` whenever a new external model, dataset or vendored code is added.
 - **Cleanup 2026-12-05 (user request):** kept every Stage-1 OFF vs main-pipeline comparison and the Stage-2 reports of the
   recent runs (MAIN, PAPER, OFFCTX, PAPERR1). Removed from git: `Eval/paper_metrics_20261005`, `Eval/eval_bundle_20260913`,
   `Eval/paper_compare_20260915`, `Eval/tong_hop_20261011`, `Eval/stage1_paper_20261006`, `scripts/pipeline_stage2_rest.sh`,

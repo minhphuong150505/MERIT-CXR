@@ -13,12 +13,12 @@
 [![Dataset](https://img.shields.io/badge/Dataset-MIMIC--CXR--JPG-2E7D32)](docs/guides/INSTALLATION.md)
 [![CI](https://img.shields.io/badge/CI-CPU%20Quality%20Gates-2E7D32)](.github/workflows/ci.yml)
 
-[Overview](#1-overview) · [Contributions](#2-research-contributions) · [Architecture](#3-architecture) · [Results](#5-main-research-results) · [Installation](#7-installation) · [Quick Start](#8-quick-start) · [Structure](#12-repository-structure) · [Limitations](#14-known-limitations)
+[Overview](#1-overview) · [Contributions](#2-research-contributions) · [Architecture](#3-architecture) · [Results](#5-main-research-results) · [Installation](#7-installation) · [Quick Start](#8-quick-start) · [Structure](#12-repository-structure) · [Limitations](#14-known-limitations) · [License](#17-license) · [Ethics](#18-ethics--responsible-use)
 
 </div>
 
 > [!IMPORTANT]
-> **Research code only — not a medical device.** Outputs of MERIT-CXR must not be used for clinical diagnosis, triage, or treatment decisions.
+> **Research code only — not a medical device.** Outputs of MERIT-CXR must not be used for clinical diagnosis, triage, or treatment decisions. See [`ETHICS.md`](ETHICS.md).
 
 ---
 
@@ -379,3 +379,35 @@ If you use MERIT-CXR in your research, please cite both this repository and the 
 ## 16. Acknowledgements
 
 MERIT-CXR builds on open-source contributions from [META-CXR](https://github.com/DasithEdirisinghe/META-CXR), [Salesforce LAVIS](https://github.com/salesforce/LAVIS) (BSD-3-Clause), [Microsoft BioViL-T (`hi-ml`)](https://github.com/microsoft/hi-ml) (MIT), [PubMedCLIP](https://huggingface.co/flaviagiammarino/pubmed-clip-vit-base-patch32), [MedCLIP](https://github.com/RyanWangZf/MedCLIP), [Google MedGemma 1.5 4B](https://huggingface.co/google/medgemma-1.5-4b-it), and PhysioNet [MIMIC-CXR-JPG](https://physionet.org/content/mimic-cxr-jpg/). Upstream licenses and copyright attributions are preserved verbatim.
+
+## 17. License
+
+The original MERIT-CXR code is released under the [MIT License](LICENSE).
+© 2026 Nguyen Minh Phuong, Duong Phi Long, and University of Information Technology, Vietnam National University Ho Chi Minh City (UIT, VNU-HCM).
+
+The MIT License does **not** extend to third-party components. Each keeps its own terms; the full list is in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). The main ones:
+
+| Component | Terms |
+|---|---|
+| Salesforce LAVIS (`third_party/lavis/`) | BSD-3-Clause |
+| BioViL-T / `hi-ml` (`src/merit_cxr/models/encoders/biovil_t/`) | MIT (Microsoft) |
+| Code derived from [META-CXR](https://github.com/DasithEdirisinghe/META-CXR) | No upstream license; all rights remain with the META-CXR authors |
+| MedGemma 1.5 4B (downloaded at run time) | [Health AI Developer Foundations Terms of Use](https://developers.google.com/health-ai-developer-foundations/terms) and [Prohibited Use Policy](https://developers.google.com/health-ai-developer-foundations/prohibited-use-policy) |
+| CheXbert labeler weights | Stanford research license; commercial use needs a license from Stanford |
+| MIMIC-CXR / MIMIC-CXR-JPG / MS-CXR | PhysioNet Credentialed Health Data License 1.5.0 and Data Use Agreement; never redistributed |
+| CheXmask | CC BY 4.0 |
+
+## 18. Ethics & Responsible Use
+
+[`ETHICS.md`](ETHICS.md) covers:
+
+- **Intended use:** research only; any clinical use is excluded, also by MedGemma's HAI-DEF terms.
+- **Safety limitations:** the known limitations that matter for safety, including that no subgroup or fairness analysis has been done.
+- **Data governance:** credentialed access only, no redistribution of data or derivatives (including trained checkpoints), no re-identification, and local processing only, following PhysioNet's [guidance on MIMIC data with LLMs and online services](https://physionet.org/news/post/llm-responsible-use).
+- **Reporting:** the practice used for all reported results.
+
+## 19. Author & Supervision
+
+- **Author:** Nguyen Minh Phuong
+- **Supervisor:** MSc. Duong Phi Long
+- **Institution:** University of Information Technology (UIT), Vietnam National University Ho Chi Minh City (VNU-HCM)
