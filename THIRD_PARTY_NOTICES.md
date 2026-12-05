@@ -75,3 +75,27 @@ Python packages installed from `environments/*.lock.txt` (PyTorch, Transformers,
 pycocoevalcap, bert-score, nltk, ...) are used under their own licenses and are not vendored here.
 `pycocoevalcap` comes from the COCO caption evaluation code (BSD-style, © 2015 Xinlei Chen, Hao Fang, Tsung-Yi Lin,
 Ramakrishna Vedantam).
+
+## 5. Demo website (`demo/`)
+
+The demo website (added 2026-12-05) installs these at build or run time; none is vendored. The lock file is
+`demo/web/pnpm-lock.yaml`; transitive dependencies keep their own licenses.
+
+| Component | License | Used by |
+|---|---|---|
+| [Next.js](https://github.com/vercel/next.js) | MIT | `demo/web` framework |
+| [React / React DOM](https://github.com/facebook/react) | MIT | `demo/web` |
+| [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) (and `@tailwindcss/turbopack`) | MIT | `demo/web` styling |
+| [TypeScript](https://github.com/microsoft/TypeScript) | Apache-2.0 | `demo/web` build only |
+| [ESLint](https://github.com/eslint/eslint), `eslint-config-next` | MIT | `demo/web` lint only |
+| [Fraunces](https://github.com/undercasetype/Fraunces) font | SIL Open Font License 1.1 | headings; served through `next/font/google` |
+| [Geist and Geist Mono](https://github.com/vercel/geist-font) fonts | SIL Open Font License 1.1 | body text and numbers; served through `next/font/google` |
+| [FastAPI](https://github.com/fastapi/fastapi) | MIT | `demo/api` |
+| [Starlette](https://github.com/encode/starlette) | BSD-3-Clause | `demo/api` (via FastAPI) |
+| [Pydantic](https://github.com/pydantic/pydantic) | MIT | `demo/api` schemas |
+| [Uvicorn](https://github.com/encode/uvicorn) | BSD-3-Clause | `demo/api` server |
+| [HTTPX](https://github.com/encode/httpx) | BSD-3-Clause | `demo/api` remote-mode proxy and tests |
+| [python-multipart](https://github.com/Kludex/python-multipart) | Apache-2.0 | `demo/api` upload parsing |
+
+The icons and the drawn chest placeholder are original SVG written for this project. The demo contains no MIMIC-CXR
+image, report text or identifier, and no model weights.

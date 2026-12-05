@@ -324,10 +324,20 @@ MERIT-CXR/
 ├── third_party/lavis/         # Vendored Salesforce LAVIS fork (BSD-3-Clause, untouched style)
 ├── scripts/                   # Shell launchers & backward-compatible CLI wrappers
 ├── tests/                     # unit/, integration/, regression/, smoke/, fixtures/ + legacy suite
-└── docs/                      # architecture/, guides/, experiments/, results/, migrations/, handoff/
+├── docs/                      # architecture/, guides/, experiments/, results/, migrations/, handoff/
+└── demo/                      # Demo website: Next.js (web/, Vercel) + FastAPI (api/, Railway)
 ```
 
 Full map: [`docs/architecture/code_map.md`](docs/architecture/code_map.md).
+
+---
+
+### Demo website
+
+[`demo/`](demo/README.md) holds a public demo site: a Next.js frontend for Vercel and a FastAPI backend for Railway.
+It runs in **illustrative mode**: three hand-written example cases (drawn images, not model output, no MIMIC-CXR data),
+the reported benchmark tables with their caveats, and an upload endpoint that answers 503 because live inference needs
+a GPU that is not deployed. Run it locally and deploy it with the steps in [`demo/README.md`](demo/README.md).
 
 ---
 
