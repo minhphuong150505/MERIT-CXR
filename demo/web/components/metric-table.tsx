@@ -4,22 +4,30 @@ export function MetricTable({ table, highlight }: { table: Table; highlight: str
   const wide = table.columns.length > 5;
   const tableBreak = wide ? "hidden lg:block" : "hidden sm:block";
   const cardsBreak = wide ? "grid gap-3 sm:grid-cols-2 lg:hidden" : "grid gap-3 sm:hidden";
-  const cellPad = wide ? "px-2 py-2.5" : "px-4 py-3";
-  const modelPad = wide ? "py-2.5 pl-3.5 pr-2" : "px-4 py-3";
+  const cellPad = wide ? "px-1.5 py-2.5" : "px-4 py-3";
+  const modelPad = wide ? "py-2.5 pl-3 pr-2" : "px-4 py-3";
+  const modelColPct = wide ? 22 : 36;
+  const metricColPct = (100 - modelColPct) / table.columns.length;
 
   return (
-    <div className="min-w-0">
-      {/* Desktop / wide viewport: balanced table that fits container width without horizontal scrolling */}
+    <div className="min-w-0 max-w-full">
+      {/* Desktop / wide viewport: fixed-layout table guaranteed never to exceed 100% width */}
       <div className={`${tableBreak} overflow-hidden rounded-xl border border-line bg-surface`}>
-        <table className={`w-full ${wide ? "text-xs" : "text-sm"}`}>
+        <table className={`w-full table-fixed ${wide ? "text-xs" : "text-sm"}`}>
           <caption className="sr-only">
             {table.title}. {table.split}, {table.protocol}.
           </caption>
+          <colgroup>
+            <col style={{ width: `${modelColPct}%` }} />
+            {table.columns.map((c) => (
+              <col key={c.key} style={{ width: `${metricColPct}%` }} />
+            ))}
+          </colgroup>
           <thead className="bg-paper-2/60">
             <tr>
               <th
                 scope="col"
-                className={`${modelPad} text-left text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-muted`}
+                className={`${modelPad} text-left text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-muted`}
               >
                 Model
               </th>
@@ -28,7 +36,7 @@ export function MetricTable({ table, highlight }: { table: Table; highlight: str
                   key={c.key}
                   scope="col"
                   title={c.label}
-                  className={`${cellPad} align-bottom text-right text-[0.7rem] font-semibold leading-tight tracking-[0.02em] text-muted`}
+                  className={`${cellPad} break-words align-bottom text-right text-[0.68rem] font-semibold leading-tight text-muted`}
                 >
                   {c.key}
                 </th>
@@ -42,7 +50,7 @@ export function MetricTable({ table, highlight }: { table: Table; highlight: str
                 <tr key={row.model} className={ours ? "bg-accent-soft/50" : ""}>
                   <th
                     scope="row"
-                    className={`${modelPad} text-left leading-snug ${ours ? "font-semibold text-ink" : "font-normal text-ink-2"}`}
+                    className={`${modelPad} break-words text-left leading-snug ${ours ? "font-semibold text-ink" : "font-normal text-ink-2"}`}
                   >
                     {row.model}
                   </th>

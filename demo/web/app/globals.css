@@ -49,12 +49,16 @@
   html {
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
+    max-width: 100%;
   }
   body {
     background: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-feature-settings: "ss01", "cv11";
+    overflow-x: clip;
+    max-width: 100%;
   }
   ::selection {
     background: var(--color-accent-soft);

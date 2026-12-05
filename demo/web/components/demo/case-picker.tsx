@@ -20,7 +20,7 @@ export function CasePicker({
               type="button"
               onClick={() => onSelect(c.id)}
               aria-pressed={selected}
-              className={`group flex w-full items-center gap-4 rounded-xl border p-3 text-left transition-all ${
+              className={`group flex w-full min-w-0 items-center gap-3 rounded-xl border p-2.5 text-left transition-all ${
                 selected
                   ? "border-accent bg-accent-soft/60 shadow-card ring-1 ring-accent"
                   : "border-line bg-surface hover:-translate-y-px hover:border-line-strong hover:shadow-card"
@@ -31,10 +31,10 @@ export function CasePicker({
                 <img
                   src={c.image_url}
                   alt={`Chest radiograph thumbnail for ${c.title}`}
-                  className="size-16 shrink-0 rounded-lg bg-[#14191a] object-cover"
+                  className="size-14 shrink-0 rounded-lg bg-[#14191a] object-cover"
                 />
               ) : (
-                <XrayPlaceholder variant={c.id} className="size-16 shrink-0 rounded-lg" showCaption={false} />
+                <XrayPlaceholder variant={c.id} className="size-14 shrink-0 rounded-lg" showCaption={false} />
               )}
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium text-ink">{c.title}</span>

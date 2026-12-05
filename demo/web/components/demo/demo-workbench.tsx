@@ -11,6 +11,7 @@ import {
   type CaseSummary,
   type DemoStatus,
 } from "@/lib/api";
+import { resolveCaseDetail, resolveCaseSummaries, staticCaseDetail } from "@/lib/cases";
 import { FindingsTable, FindingsTableSkeleton } from "../findings-table";
 import { Alert, Refresh } from "../icons";
 import { ReportCard } from "../report-card";
@@ -47,10 +48,14 @@ export function DemoWorkbench() {
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([
-      api.cases(controller.signal),
+      api.cases(controller.signal).catch(() => null),
       api.status(controller.signal).catch(() => null), // the cases are what matter; status is optional
     ])
-      .then(([cases, status]) => setBoot({ kind: "ready", cases, status }))
+      .then(([cases, status]) => {
+        if (!controller.signal.aborted) {
+          setBoot({ kind: "ready", cases: resolveCaseSummaries(cases), status });
+        }
+      })
       .catch((err) => {
         if (!controller.signal.aborted) setBoot({ kind: "error", message: messageOf(err) });
       });
@@ -63,11 +68,20 @@ export function DemoWorkbench() {
     api
       .case(initialCase)
       .then((detail) => {
-        if (ticket === requestRef.current) setSelection({ kind: "case", id: initialCase, detail });
+        if (ticket === requestRef.current) {
+          const resolved = resolveCaseDetail(initialCase, detail);
+          if (resolved) setSelection({ kind: "case", id: initialCase, detail: resolved });
+        }
       })
       .catch((err) => {
-        if (ticket === requestRef.current)
-          setSelection({ kind: "case", id: initialCase, error: messageOf(err) });
+        if (ticket === requestRef.current) {
+          const fallback = staticCaseDetail(initialCase);
+          if (fallback) {
+            setSelection({ kind: "case", id: initialCase, detail: fallback });
+          } else {
+            setSelection({ kind: "case", id: initialCase, error: messageOf(err) });
+          }
+        }
       });
     // Only on first render: later selections go through selectCase.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -96,17 +110,22 @@ export function DemoWorkbench() {
   function selectCase(id: string) {
     const ticket = ++requestRef.current;
     swapUploadUrl(null);
-    setSelection({ kind: "case", id });
+    const local = staticCaseDetail(id);
+    setSelection(local ? { kind: "case", id, detail: local } : { kind: "case", id });
     window.history.replaceState(null, "", `?case=${encodeURIComponent(id)}`);
+    if (local) revealResult();
     api
       .case(id)
       .then((detail) => {
         if (ticket !== requestRef.current) return;
-        setSelection({ kind: "case", id, detail });
-        revealResult();
+        const resolved = resolveCaseDetail(id, detail);
+        if (resolved) setSelection({ kind: "case", id, detail: resolved });
+        if (!local) revealResult();
       })
       .catch((err) => {
-        if (ticket === requestRef.current) setSelection({ kind: "case", id, error: messageOf(err) });
+        if (ticket === requestRef.current && !local) {
+          setSelection({ kind: "case", id, error: messageOf(err) });
+        }
       });
   }
 
@@ -147,7 +166,7 @@ export function DemoWorkbench() {
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-10">
       {/* Left: inputs */}
-      <section aria-labelledby="inputs" className="min-w-0 space-y-8 lg:sticky lg:top-24 lg:self-start">
+      <section aria-labelledby="inputs" className="min-w-0 space-y-8">
         <div>
           <h2 id="inputs" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
             1 · Pick an illustrative case

@@ -28,10 +28,16 @@ function AblationTable({ ablation }: { ablation: Stage2Ablation }) {
         <p className="mt-1 font-mono text-xs text-muted">{ablation.subtitle}</p>
       </div>
       <div className="hidden overflow-hidden rounded-xl border border-line bg-surface md:block">
-        <table className="w-full text-sm">
+        <table className="w-full table-fixed text-sm">
           <caption className="sr-only">
             {ablation.title}. {ablation.subtitle}.
           </caption>
+          <colgroup>
+            <col style={{ width: "24%" }} />
+            <col style={{ width: "20%" }} />
+            <col style={{ width: "22%" }} />
+            <col style={{ width: "34%" }} />
+          </colgroup>
           <thead className="bg-paper-2/60">
             <tr>
               <th scope="col" className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.1em] text-muted">
