@@ -50,7 +50,7 @@ CAP = 10.0
 def _load_labels_module():
     # By file path: importing through model.lavis would run model/lavis/__init__.py
     # and load the whole training stack for a counting script.
-    path = _REPO / "model/lavis/data/chexpert_labels.py"
+    path = _REPO / "third_party/lavis/data/chexpert_labels.py"
     spec = importlib.util.spec_from_file_location("_chexpert_labels", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

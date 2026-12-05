@@ -1,0 +1,34 @@
+# Copy this file to `configs/paths.yaml` (git-ignored) and fill in your local machine paths.
+# Legacy `configs/env_config.yaml` is still supported automatically as a fallback.
+
+paths:
+  # Local mirror of PhysioNet MIMIC-CXR-JPG containing `files/p1X/...` directly.
+  data_root: "/path/to/mimic-cxr-jpg"
+  mimic_cxr_jpg_root: "${paths.data_root}"
+
+  split_csv: "${paths.data_root}/mimic-cxr-2.0.0-split.csv.gz"
+  chexpert_csv: "${paths.data_root}/mimic-cxr-2.0.0-chexpert.csv.gz"
+  metadata_csv: "${paths.data_root}/mimic-cxr-2.0.0-metadata.csv.gz"
+  reports_csv: "${paths.data_root}/mimic_cxr_cleaned.csv"
+
+  # Output directory from `python -m merit_cxr preprocess`
+  processed_dir: "${paths.data_root}/processed/full_allviews_v2"
+  processed_train_csv: "${paths.processed_dir}/train.csv"
+  processed_val_csv: "${paths.processed_dir}/val.csv"
+  processed_test_csv: "${paths.processed_dir}/test.csv"
+
+  # External runtime workspace (MUST live outside the Git repository on writable storage).
+  runtime_dir: "/path/to/merit-cxr-runtime"
+  output_dir: "${paths.runtime_dir}/runs"
+  checkpoint_dir: "${paths.runtime_dir}/checkpoints"
+
+  # Pretrained MedCLIP Swin-Tiny weights for Stage-1 and R1 lateral expert.
+  medclip_swin_weights: "/path/to/medclip-vit/pytorch_model.bin"
+
+wandb:
+  entity: ""
+  project: "merit-cxr"
+
+java:
+  home: "/usr/lib/jvm/java-8-openjdk-amd64/jre"
+  path: "/usr/lib/jvm/java-8-openjdk-amd64/jre/bin:"

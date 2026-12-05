@@ -109,7 +109,7 @@ def main(argv=None) -> int:
         dataset = L.MIMIC_CXR_Dataset(vis_processor=None, text_processor=None,
                                       vis_root=L.VIS_ROOT, split=args.split, cfg=cfg)
         anchors = [str(entry["anchor"]) for entry in dataset.studies]
-        for key, entry in zip(build_sample_keys(anchors).tolist(), dataset.studies):
+        for key, entry in zip(build_sample_keys(anchors).tolist(), dataset.studies, strict=False):
             study_of_key[key] = int(entry["study_key"][1])
     keys = build_sample_keys([str(s) for s in common])
     rng = np.random.default_rng(args.seed)
@@ -127,10 +127,10 @@ def main(argv=None) -> int:
         rows = np.array([pos[keys[i]] for i in hit])
         probs = p.probabilities[rows]
 
-        def score(labels, idx):
-            sub = ClassificationPredictions(labels=labels[idx], probabilities=probs[idx],
-                                            pathology_names=p.pathology_names,
-                                            sample_keys=p.sample_keys[rows][idx])
+        def score(labels, idx, _probs=probs, _p=p, _rows=rows):
+            sub = ClassificationPredictions(labels=labels[idx], probabilities=_probs[idx],
+                                            pathology_names=_p.pathology_names,
+                                            sample_keys=_p.sample_keys[_rows][idx])
             return evaluate_classification(sub).aggregates
 
         all_idx = np.arange(len(hit))

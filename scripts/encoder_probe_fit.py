@@ -118,8 +118,8 @@ def build_attention_probe(token_shapes, global_dims, d=256, n_findings=14, dropo
             self.head_b = nn.Parameter(torch.zeros(n_findings, 3))
 
         def forward(self, tokens, globals_):
-            parts = [p(t.float()) for p, t in zip(self.tok, tokens)]
-            parts += [p(g.float()).unsqueeze(1) for p, g in zip(self.glob, globals_)]
+            parts = [p(t.float()) for p, t in zip(self.tok, tokens, strict=False)]
+            parts += [p(g.float()).unsqueeze(1) for p, g in zip(self.glob, globals_, strict=False)]
             x = self.norm(torch.cat(parts, 1) + self.pos)
             att = torch.softmax(self.query @ self.k(x).transpose(1, 2) / d ** 0.5, -1)  # [B, F, S]
             z = self.drop(att @ self.v(x))  # [B, F, d]

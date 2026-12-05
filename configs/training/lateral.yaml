@@ -1,0 +1,22 @@
+# R1 Lateral Expert training and residual stacking configuration.
+
+inherits:
+  - ../data/mimic_cxr.yaml
+  - ../models/lateral_swin_lora.yaml
+
+lateral:
+  view: lateral
+  seeds: [42, 17, 73]
+  folds: [0, 1]
+  epochs: 8
+  batch_size: 64
+  amp_dtype: bfloat16
+  lora_rank: 8
+  lora_alpha: 16.0
+  lora_dropout: 0.05
+  residual_stack:
+    gate: none
+    l2_lambda: 0.01
+    a_max: 3.0
+    fit_split: train_oof_pl
+    calibrate_split: val_pl

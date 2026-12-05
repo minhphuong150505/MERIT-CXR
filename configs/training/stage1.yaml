@@ -1,0 +1,25 @@
+# Stage-1 three-phase training configuration (OFF baseline by default).
+# Wraps the exact LAVIS config `pretraining/configs/mimic_cxr_full.yaml` without altering
+# its file mtime/size (preserving existing Stage-1 record cache cohort IDs).
+
+inherits:
+  - ../data/mimic_cxr.yaml
+  - ../models/stage1_encoders.yaml
+  - ../models/stage1_mhcac.yaml
+
+stage1:
+  base_cfg_path: pretraining/configs/mimic_cxr_full.yaml
+  seed: 42
+  phases: [phase1a, phase1b, phase1c]
+  gradcache:
+    phase1a_batch_size: 128
+    phase1a_chunk_size: 32
+  multi_view: false
+  options:
+    - run.phases.phase1b.epochs=5
+    - run.phases.phase1b.model.multi_view=false
+    - run.phases.phase1b.model.loss.lambda_mpc=0.0
+    - run.phases.phase1b.model.loss.lambda_view_consistency=0.0
+    - run.phases.phase1c.model.multi_view=false
+    - run.phases.phase1c.model.loss.lambda_mpc=0.0
+    - run.phases.phase1c.model.loss.lambda_view_consistency=0.0

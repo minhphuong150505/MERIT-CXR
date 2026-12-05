@@ -1,0 +1,24 @@
+# Stage-2 MedGemma 1.5 4B QLoRA training configuration (MERIT-CXR default P2 recipe).
+
+inherits:
+  - ../data/mimic_cxr.yaml
+  - ../models/medgemma_qlora.yaml
+
+stage2:
+  pipeline_mode: meta_cxr_qformer_with_mhcac_prompt
+  section_mode: findings_only
+  prompt_style: paper_context
+  cue_rule: cutpoints
+  threshold_path: configs/stage1_cutpoints/run_20261024_nomv.json
+  train_cues: oracle_mix
+  train_cue_model_share: 0.2
+  lora_rank: 8
+  lora_alpha: 16
+  train_epochs: 2
+  batch_size: 2
+  grad_accum: 8
+  lr: 3.0e-4
+  img_proj_lr: 1.0e-3
+  seed: 16
+  quantize_4bit: true
+  selection_metric: val_loss

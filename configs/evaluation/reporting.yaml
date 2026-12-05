@@ -1,0 +1,16 @@
+# Stage-2 report generation evaluation protocol (NLG + CheXbert clinical efficacy).
+
+evaluation:
+  task: reporting
+  metrics: [bleu, rouge, meteor, cider, bertscore]
+  bertscore_model: distilroberta-base
+  bertscore_rescale_with_baseline: true
+  clinical_metrics: [chexbert]
+  bootstrap:
+    enabled: true
+    samples: 1000
+    confidence: 0.95
+    seed: 42
+  seed_noise_band:
+    bertscore: 0.0054
+    chexbert_micro_f1_14: 0.0192

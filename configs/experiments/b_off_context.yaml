@@ -1,0 +1,35 @@
+# Experiment (B): OFF + Stage-2 Context bundle (OFFCTX, without R1).
+# Reproduces the exact 2026-12-01 OFFCTX run (docs/handoff/PLAN-2026-12-01-stage2-off-context.md):
+#   - Stage 1: OFF (`multi_view: false`)
+#   - Stage 2: P2 recipe (paper_context with indication + prior FINDINGS, oracle_mix 80/20,
+#              validation cutpoint cues, LoRA r=8/a=16, lr=3e-4, 2 epochs), NO R1 override.
+
+inherits:
+  - ../training/stage1.yaml
+  - ../training/stage2.yaml
+  - ../evaluation/reporting.yaml
+
+experiment:
+  name: b_off_context
+  description: "OFF Stage-1 + Stage-2 context bundle (indication, prior FINDINGS, oracle_mix, cutpoints), no R1"
+  uses_r1: false
+  uses_view_fusion: false
+  uses_clinical_context: true
+
+stage2:
+  pipeline_mode: meta_cxr_qformer_with_mhcac_prompt
+  section_mode: findings_only
+  prompt_style: paper_context
+  cue_rule: cutpoints
+  threshold_path: configs/stage1_cutpoints/run_20261024_nomv.json
+  train_cues: oracle_mix
+  train_cue_model_share: 0.2
+  lora_rank: 8
+  lora_alpha: 16
+  train_epochs: 2
+  batch_size: 2
+  grad_accum: 8
+  lr: 3.0e-4
+  img_proj_lr: 1.0e-3
+  seed: 16
+  r1_cue_override: false

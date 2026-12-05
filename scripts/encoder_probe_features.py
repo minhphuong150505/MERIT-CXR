@@ -116,6 +116,7 @@ def lateral_selection(dataset, order, out_dir: Path):
     index lists the same studies, in the same order, as the default one.
     """
     from model.lavis.data.mimic_cxr_utils import build_study_index
+
     from training.evaluation.view_keys import (
         DEFAULT_PRIORITY,
         build_view_map,
