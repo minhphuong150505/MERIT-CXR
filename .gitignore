@@ -153,3 +153,14 @@ eval/**/data/
 *.png
 *.jpg
 *.jpeg
+
+# Demo website (demo/): build output and local environments
+demo/api/.venv/
+demo/**/.pytest_cache/
+demo/**/.ruff_cache/
+demo/web/node_modules/
+demo/web/.next/
+demo/web/out/
+demo/web/.vercel/
+demo/web/next-env.d.ts
+demo/web/*.tsbuildinfo

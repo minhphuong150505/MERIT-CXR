@@ -1,0 +1,179 @@
+from __future__ import annotations
+
+import httpx
+import pytest
+
+from app.config import Settings
+from app.schemas import CHEXPERT_FINDINGS
+
+from .conftest import JPEG_BYTES, PNG_BYTES
+
+LABELS = {"positive", "negative", "uncertain"}
+
+
+def _valid_result() -> dict:
+    return {
+        "findings": [{"name": n, "label": "negative", "score": 0.1} for n in CHEXPERT_FINDINGS],
+        "report_findings": "Generic text.",
+        "model_version": "test",
+    }
+
+
+def test_healthz(client):
+    response = client.get("/healthz")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "mode": "illustrative"}
+
+
+def test_status_illustrative(client):
+    body = client.get("/api/status").json()
+    assert body["mode"] == "illustrative"
+    assert body["live_inference"] is False
+    assert body["max_upload_mb"] == 10
+    assert body["accepted_types"] == ["image/png", "image/jpeg"]
+
+
+def test_list_cases(client):
+    cases = client.get("/api/cases").json()
+    assert len(cases) == 3
+    assert all(case["illustrative"] is True for case in cases)
+    assert "findings" not in cases[0]
+
+
+def test_case_detail_is_three_class_and_complete(client):
+    for summary in client.get("/api/cases").json():
+        detail = client.get(f"/api/cases/{summary['id']}").json()
+        assert detail["illustrative"] is True
+        assert "not model output" in detail["note"]
+        names = [f["name"] for f in detail["findings"]]
+        assert sorted(names) == sorted(CHEXPERT_FINDINGS)
+        assert {f["label"] for f in detail["findings"]} <= LABELS
+        assert detail["report_findings"]
+
+
+def test_case_not_found(client):
+    response = client.get("/api/cases/does-not-exist")
+    assert response.status_code == 404
+
+
+def test_metrics_shape(client):
+    body = client.get("/api/metrics").json()
+    assert body["stage1"]["rows"][1]["values"]["wF1"] == 0.793
+    assert body["stage2"]["rows"][0]["values"]["CheXbert micro F1-14"] is None
+    assert "Not the paper's conditions" in body["stage2"]["caveat"]
+
+
+def test_analyze_is_503_in_illustrative_mode(client):
+    response = client.post("/api/analyze", files={"file": ("x.png", PNG_BYTES, "image/png")})
+    assert response.status_code == 503
+    body = response.json()
+    assert body["error"] == "live_inference_unavailable"
+    assert "not deployed" in body["detail"]
+
+
+def test_cors_allows_configured_origin():
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    client = TestClient(create_app(Settings(allowed_origins=("https://demo.example",))))
+    ok = client.get("/healthz", headers={"Origin": "https://demo.example"})
+    assert ok.headers.get("access-control-allow-origin") == "https://demo.example"
+    other = client.get("/healthz", headers={"Origin": "https://evil.example"})
+    assert "access-control-allow-origin" not in other.headers
+
+
+def test_remote_mode_needs_url():
+    with pytest.raises(ValueError):
+        Settings(mode="remote")
+
+
+def test_from_env(monkeypatch):
+    monkeypatch.setenv("MERIT_DEMO_MODE", "remote")
+    monkeypatch.setenv("MERIT_INFERENCE_URL", "http://gpu.test/analyze")
+    monkeypatch.setenv("ALLOWED_ORIGINS", "https://a.example/, https://b.example")
+    settings = Settings.from_env()
+    assert settings.mode == "remote"
+    assert settings.allowed_origins == ("https://a.example", "https://b.example")
+
+
+# --- remote mode -------------------------------------------------------------------------
+
+
+def test_remote_rejects_large_file(remote_client):
+    client = remote_client(httpx.MockTransport(lambda r: httpx.Response(500)))
+    big = PNG_BYTES + b"\x00" * (10 * 1024 * 1024)
+    response = client.post("/api/analyze", files={"file": ("big.png", big, "image/png")})
+    assert response.status_code == 413
+
+
+@pytest.mark.parametrize(
+    ("payload", "content_type"),
+    [
+        (b"GIF89a" + b"\x00" * 32, "image/gif"),
+        (b"%PDF-1.4" + b"\x00" * 32, "image/png"),  # declared PNG, is not
+        (PNG_BYTES, "image/jpeg"),  # declared JPEG, is PNG
+    ],
+)
+def test_remote_rejects_wrong_type(remote_client, payload, content_type):
+    client = remote_client(httpx.MockTransport(lambda r: httpx.Response(500)))
+    response = client.post("/api/analyze", files={"file": ("f", payload, content_type)})
+    assert response.status_code == 415
+
+
+def test_remote_forwards_and_validates(remote_client):
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["url"] = str(request.url)
+        seen["body"] = request.content
+        return httpx.Response(200, json=_valid_result())
+
+    client = remote_client(httpx.MockTransport(handler))
+    response = client.post("/api/analyze", files={"file": ("x.jpg", JPEG_BYTES, "image/jpeg")})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["illustrative"] is False
+    assert len(body["findings"]) == 14
+    assert seen["url"] == "http://inference.test/analyze"
+    assert JPEG_BYTES in seen["body"]
+
+
+def test_remote_invalid_payload_is_502(remote_client):
+    bad = _valid_result()
+    bad["findings"][0]["label"] = "present"  # binary framing is not accepted
+    client = remote_client(httpx.MockTransport(lambda r: httpx.Response(200, json=bad)))
+    response = client.post("/api/analyze", files={"file": ("x.png", PNG_BYTES, "image/png")})
+    assert response.status_code == 502
+    assert response.json()["error"] == "invalid_inference_response"
+
+
+def test_remote_missing_findings_is_502(remote_client):
+    bad = _valid_result()
+    bad["findings"] = bad["findings"][:13]
+    client = remote_client(httpx.MockTransport(lambda r: httpx.Response(200, json=bad)))
+    response = client.post("/api/analyze", files={"file": ("x.png", PNG_BYTES, "image/png")})
+    assert response.status_code == 502
+
+
+def test_remote_upstream_error_is_502(remote_client):
+    client = remote_client(httpx.MockTransport(lambda r: httpx.Response(500, text="boom")))
+    response = client.post("/api/analyze", files={"file": ("x.png", PNG_BYTES, "image/png")})
+    assert response.status_code == 502
+    assert response.json()["error"] == "inference_error"
+
+
+def test_remote_timeout_is_504(remote_client):
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("slow", request=request)
+
+    client = remote_client(httpx.MockTransport(handler))
+    response = client.post("/api/analyze", files={"file": ("x.png", PNG_BYTES, "image/png")})
+    assert response.status_code == 504
+
+
+def test_remote_status(remote_client):
+    client = remote_client()
+    body = client.get("/api/status").json()
+    assert body["mode"] == "remote"
+    assert body["live_inference"] is True

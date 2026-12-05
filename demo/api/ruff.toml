@@ -1,0 +1,5 @@
+# Inherit the repository's lint rules; only tell isort that `app` is this service's package.
+extend = "../../pyproject.toml"
+
+[lint.isort]
+known-first-party = ["app"]
