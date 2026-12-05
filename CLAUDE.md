@@ -41,7 +41,7 @@ inside this directory.**
 - Install from `environments/{stage1,stage2,chexbert}.lock.txt` (no torch pin; torch from cu129 first). The root
   `requirements*.txt` were REMOVED 2026-12-05 (same packages, but they pinned torch 2.5.1 = sm_90).
 - `README.md` is in ENGLISH since 0.2.0 -- user decision 2026-12-05. Keep it in English.
-- **License (user decision 2026-12-05): MIT** for MERIT-CXR's own code, (c) Nguyen Minh Phuong, Duong Phi Long and UIT
+- **License (user decision 2026-12-05): MIT** for MERIT-CXR's own code, (c) Nguyen Minh Phuong, Le Nguyen Gia Han (team member, added 2026-12-05), Duong Phi Long and UIT
   (VNU-HCM). It does NOT cover third-party parts: `THIRD_PARTY_NOTICES.md` lists every one, verified against upstream that day.
   ⚠ Upstream META-CXR has NO license file, so the files carrying its code (MHCAC, Stage-1 losses, `ReportDataset.py`,
   PubMedCLIP/MedCLIP wrappers) keep all rights with its authors. `ETHICS.md` = intended use + data governance.

@@ -9,7 +9,7 @@ description = "MERIT-CXR: Multi-view Expert-token Reporting with Indication and 
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
-authors = [{ name = "Nguyen Minh Phuong" }]
+authors = [{ name = "Nguyen Minh Phuong" }, { name = "Le Nguyen Gia Han" }]
 classifiers = [
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",

@@ -370,7 +370,7 @@ If you use MERIT-CXR in your research, please cite both this repository and the 
 
 @software{meritcxr2026,
   title   = {MERIT-CXR: Multi-view Expert-token Reporting with Indication and Temporal Context},
-  author  = {Nguyen, Minh Phuong},
+  author  = {Nguyen, Minh Phuong and Le, Nguyen Gia Han},
   year    = {2026},
   url     = {https://github.com/minhphuong150505/MERIT-CXR}
 }
@@ -383,7 +383,7 @@ MERIT-CXR builds on open-source contributions from [META-CXR](https://github.com
 ## 17. License
 
 The original MERIT-CXR code is released under the [MIT License](LICENSE).
-© 2026 Nguyen Minh Phuong, Duong Phi Long, and University of Information Technology, Vietnam National University Ho Chi Minh City (UIT, VNU-HCM).
+© 2026 Nguyen Minh Phuong, Le Nguyen Gia Han, Duong Phi Long, and University of Information Technology, Vietnam National University Ho Chi Minh City (UIT, VNU-HCM).
 
 The MIT License does **not** extend to third-party components. Each keeps its own terms; the full list is in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). The main ones:
 
@@ -406,8 +406,8 @@ The MIT License does **not** extend to third-party components. Each keeps its ow
 - **Data governance:** credentialed access only, no redistribution of data or derivatives (including trained checkpoints), no re-identification, and local processing only, following PhysioNet's [guidance on MIMIC data with LLMs and online services](https://physionet.org/news/post/llm-responsible-use).
 - **Reporting:** the practice used for all reported results.
 
-## 19. Author & Supervision
+## 19. Authors & Supervision
 
-- **Author:** Nguyen Minh Phuong
+- **Authors:** Nguyen Minh Phuong (Nguyễn Minh Phương), Le Nguyen Gia Han (Lê Nguyễn Gia Hân)
 - **Supervisor:** MSc. Duong Phi Long
 - **Institution:** University of Information Technology (UIT), Vietnam National University Ho Chi Minh City (VNU-HCM)
