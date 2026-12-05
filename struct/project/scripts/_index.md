@@ -1,4 +1,20 @@
 > Source: `scripts/` (22 file + `__pycache__`)
+
+> ⚠ **Từ 0.2.0 (2026-12-05), 8 file trong thư mục này chỉ còn là shim** (`sys.modules` trỏ sang module mới; lệnh cũ vẫn chạy). Tài liệu chi tiết đã dời về đường dẫn mới, xem [D-032](../_meta/DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05). Phần mô tả bên dưới viết trước refactor; link tới trang file đã được trỏ sang vị trí mới.
+
+File còn chứa code thật trong thư mục này: `_stage2_fixtures.py`, `analyze_radiologist_labels.py`, `analyze_stage2_generations.py`, `audit_temporal_targets.py`, `check_notebook_privacy.py`, `compare_stage1_predictions.py`, `count_chexpert_blank_policy.py`, `diagnose_parse_coverage.py`, `encoder_probe_features.py`, `encoder_probe_fit.py`, `evaluate_chexpert_crossdomain.py`, `evaluate_clinical_efficacy.py`, `evaluate_explanation.py`, `explain_stage2.py`, `export_stage2_prompt_samples.py`, `lateral_expert_fit.py`, `lateral_lora_cache.py`, `make_medclip_preprocess_reference.py`, `make_pubmedclip_preprocess_reference.py`, `phase_report.py`, `preflight.sh`, `prompt_length_statistics.py`, `r1_eq22_cues.py`, `r1_stage2_cues.py`, `render_explanation_examples.py`, `residual_pooled_calibration.py`, `run_main_pipeline.sh`, `run_stage1_phases.sh`, `score_stage2_paper_protocol.py`, `supervise_stage1.sh`, `swin_finetune_cache.py`, `swin_finetune_fit.py`, `train_healthcheck.sh`, `vm_preflight.py`.
+>
+> | Shim | Module thật |
+> |---|---|
+> | `calibrate_thresholds.py` | [`src/merit_cxr/cues/calibrate_runner.py`](../src/merit_cxr/cues/calibrate_runner.py.doc.md) |
+> | `evaluate_stage1.py` | [`src/merit_cxr/evaluation/stage1_runner.py`](../src/merit_cxr/evaluation/stage1_runner.py.doc.md) |
+> | `evaluate_stage2.py` | [`src/merit_cxr/evaluation/stage2_runner.py`](../src/merit_cxr/evaluation/stage2_runner.py.doc.md) |
+> | `generate_stage2_reports.py` | [`src/merit_cxr/inference/generate.py`](../src/merit_cxr/inference/generate.py.doc.md) |
+> | `lateral_lora_fit.py` | [`src/merit_cxr/training/r1/train_expert.py`](../src/merit_cxr/training/r1/train_expert.py.doc.md) |
+> | `r1_stage1_table.py` | [`src/merit_cxr/evaluation/r1_tables.py`](../src/merit_cxr/evaluation/r1_tables.py.doc.md) |
+> | `residual_stack.py` | [`src/merit_cxr/training/r1/fit_fusion.py`](../src/merit_cxr/training/r1/fit_fusion.py.doc.md) |
+> | `score_ce_chexbert.py` | [`src/merit_cxr/evaluation/chexbert_runner.py`](../src/merit_cxr/evaluation/chexbert_runner.py.doc.md) |
+
 > Status: ✅ ACTIVE
 > Last verified against source: 2026-09-07
 
@@ -33,14 +49,14 @@ tích prompt, chẩn đoán kiến trúc, và guard quyền riêng tư.
 
 | File | Doc | Status |
 |---|---|---|
-| `calibrate_thresholds.py` | [📄](calibrate_thresholds.py.doc.md) | ✅ Ngưỡng theo (bệnh, lớp), Eq. 22 — **chỉ validation** |
+| `calibrate_thresholds.py` | [📄](../src/merit_cxr/cues/calibrate_runner.py.doc.md) | ✅ Ngưỡng theo (bệnh, lớp), Eq. 22 — **chỉ validation** |
 | `evaluate_chexpert_crossdomain.py` | [📄](evaluate_chexpert_crossdomain.py.doc.md) | ✅ Bảng 4 của bài báo (chỉ chấm điểm) |
 | `evaluate_clinical_efficacy.py` | [📄](evaluate_clinical_efficacy.py.doc.md) | ✅ Bảng 3 CE của bài báo (chấm nhãn labeler có sẵn) |
 | `count_chexpert_blank_policy.py` | [📄](count_chexpert_blank_policy.py.doc.md) | ✅ CPU, đếm nhãn study-level dưới hai `blank_label_policy`, in class weight cho `negative`, kiểm nguồn gốc ô -100 |
-| `evaluate_stage1.py` (236) | [📄](evaluate_stage1.py.doc.md) | ✅ Chấm classification từ `.npz`, giao thức ba lớp của bài báo |
+| `evaluate_stage1.py` (236) | [📄](../src/merit_cxr/evaluation/stage1_runner.py.doc.md) | ✅ Chấm classification từ `.npz`, giao thức ba lớp của bài báo |
 | `compare_stage1_predictions.py` | [📄](compare_stage1_predictions.py.doc.md) | Bootstrap ghép cặp hai file `.npz` Stage-1 trên cùng study, toàn split và theo `num_views`; dùng cho ablation đa góc nhìn (2026-10-06) |
-| `evaluate_stage2.py` (294) | [📄](evaluate_stage2.py.doc.md) | ✅ Chấm generation từ `.jsonl` |
-| `generate_stage2_reports.py` (381) | [📄](generate_stage2_reports.py.doc.md) | ✅ Sinh `.jsonl` cho dòng trên. `--pipeline-mode` chọn nguồn record: CSV (native) hay Stage-1 (soft token). ⚠ Hai cohort khác nhau — dùng `--restrict-to` mới so sánh được. `--cue-override` (R1, 2026-11-07/08). `--num-samples`, `--eval-cues`, `--soft-token-ablation`, `--finding-tokens` đã gỡ 2026-11-27 |
+| `evaluate_stage2.py` (294) | [📄](../src/merit_cxr/evaluation/stage2_runner.py.doc.md) | ✅ Chấm generation từ `.jsonl` |
+| `generate_stage2_reports.py` (381) | [📄](../src/merit_cxr/inference/generate.py.doc.md) | ✅ Sinh `.jsonl` cho dòng trên. `--pipeline-mode` chọn nguồn record: CSV (native) hay Stage-1 (soft token). ⚠ Hai cohort khác nhau — dùng `--restrict-to` mới so sánh được. `--cue-override` (R1, 2026-11-07/08). `--num-samples`, `--eval-cues`, `--soft-token-ablation`, `--finding-tokens` đã gỡ 2026-11-27 |
 | `evaluate_explanation.py` | [📄](evaluate_explanation.py.doc.md) | ✅ XAI — load checkpoint, cần autograd sống, không train |
 | `explain_stage2.py` | [📄](explain_stage2.py.doc.md) | ✅ XAI Stage 2 — JSONL + npz lưới gốc; cổng triệt tiêu huỷ được cả lần chạy |
 
@@ -58,18 +74,18 @@ tích prompt, chẩn đoán kiến trúc, và guard quyền riêng tư.
 |---|---|---|---|
 | `analyze_stage2_generations.py` | [📄](analyze_stage2_generations.py.doc.md) | 🔬 | Lỗi báo cáo sinh: độ dài, khuôn mẫu, ngôn ngữ so sánh thời gian, CE xấp xỉ bằng lexicon |
 | `score_stage2_paper_protocol.py` | [📄](score_stage2_paper_protocol.py.doc.md) | ✅ | Chấm Stage 2 theo giao thức bài báo + CE lexicon + so sánh ghép cặp (2026-10-11) |
-| `score_ce_chexbert.py` | [📄](score_ce_chexbert.py.doc.md) | ✅ | CE bằng CheXbert (`f1chexbert`, venv riêng) + so sánh ghép cặp (2026-10-11) |
+| `score_ce_chexbert.py` | [📄](../src/merit_cxr/evaluation/chexbert_runner.py.doc.md) | ✅ | CE bằng CheXbert (`f1chexbert`, venv riêng) + so sánh ghép cặp (2026-10-11) |
 | `analyze_radiologist_labels.py` | [📄](analyze_radiologist_labels.py.doc.md) | 🔬 | Nhiễu nhãn CheXpert so với nhãn bác sĩ (687 study test) và chấm Stage 1 theo nhãn bác sĩ |
 | `encoder_probe_features.py` | [📄](encoder_probe_features.py.doc.md) | 🔬 | Đặc trưng toàn cục + lưới token của 5 encoder (Swin, PubMedCLIP, BioViL-T 512, RAD-DINO, MedSigLIP) cho phép đo encoder (2026-10-31); `--views lateral` (2026-11-04) cho ảnh lateral của study PL |
 | `encoder_probe_fit.py` | [📄](encoder_probe_fit.py.doc.md) | 🔬 | Probe tuyến tính + attention, macro AP "có bệnh", quy tắc ứng viên encoder (2026-10-31) |
 | `lateral_expert_fit.py` | [📄](lateral_expert_fit.py.doc.md) | 🔬 | Chuyên gia lateral L / đối chứng frontal C trên study PL, xác suất val từng seed (2026-11-04) |
-| `residual_stack.py` | [📄](residual_stack.py.doc.md) | 🔬 | Residual R1 ở lớp đầu ra trên OFF đóng băng, cross-fit val, D1/D2/D3, NB, verdict (2026-11-04) |
+| `residual_stack.py` | [📄](../src/merit_cxr/training/r1/fit_fusion.py.doc.md) | 🔬 | Residual R1 ở lớp đầu ra trên OFF đóng băng, cross-fit val, D1/D2/D3, NB, verdict (2026-11-04) |
 | `residual_pooled_calibration.py` | [📄](residual_pooled_calibration.py.doc.md) | 🔬 | Vì sao R1 làm giảm AUROC gộp: chẩn đoán lệch thang + Platt theo nhóm fit trên train (2026-11-07) |
 | `r1_stage2_cues.py` | [📄](r1_stage2_cues.py.doc.md) | 🔬 | Cue P/N/U từ OFF + R1 cho study PL, cho `generate_stage2_reports.py --cue-override` (2026-11-07); `--test-only --recipe` cho test (2026-11-27) |
 | `r1_eq22_cues.py` | [📄](r1_eq22_cues.py.doc.md) | 🔬 | Đổi npz cue R1 sang ngưỡng Eq. 22 cho `--cue-rule paper_thresholds` (2026-12-04) |
-| `r1_stage1_table.py` | [📄](r1_stage1_table.py.doc.md) | 🔬 | Bảng Stage 1 giao thức bài báo, OFF + R1 vs OFF, bootstrap cặp, từ `residual_stack --save-arms` (2026-11-27) |
+| `r1_stage1_table.py` | [📄](../src/merit_cxr/evaluation/r1_tables.py.doc.md) | 🔬 | Bảng Stage 1 giao thức bài báo, OFF + R1 vs OFF, bootstrap cặp, từ `residual_stack --save-arms` (2026-11-27) |
 | `lateral_lora_cache.py` | [📄](lateral_lora_cache.py.doc.md) | 🔬 | Cache uint8 224 của Swin cho cả frontal và lateral của mọi study PL (Bước 1, 2026-11-04) |
-| `lateral_lora_fit.py` | [📄](lateral_lora_fit.py.doc.md) | 🔬 | LoRA trên Swin: arm L_frozen / L_lora / C_lora, cổng G0/G2, `compare` cho G1(a) (2026-11-04) |
+| `lateral_lora_fit.py` | [📄](../src/merit_cxr/training/r1/train_expert.py.doc.md) | 🔬 | LoRA trên Swin: arm L_frozen / L_lora / C_lora, cổng G0/G2, `compare` cho G1(a) (2026-11-04) |
 | `swin_finetune_cache.py` | [📄](swin_finetune_cache.py.doc.md) | 🔬 | Cache uint8 đầu vào 224 của MedCLIP-Swin cho phép đo tinh chỉnh Swin (2026-10-31) |
 | `swin_finetune_fit.py` | [📄](swin_finetune_fit.py.doc.md) | 🔬 | Swin đóng băng vs mở khóa toàn bộ (LR giảm theo tầng), cổng G0–G2, quy tắc đọc (2026-10-31) |
 | `_stage2_fixtures.py` | [📄](_stage2_fixtures.py.doc.md) | 🧪 | ⚠ Dữ liệu **tổng hợp, KHÔNG phải MIMIC** |

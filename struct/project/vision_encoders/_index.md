@@ -1,4 +1,17 @@
 > Source: `vision_encoders/`
+
+> ⚠ **Từ 0.2.0 (2026-12-05), 5 file trong thư mục này chỉ còn là shim** (`sys.modules` trỏ sang module mới; lệnh cũ vẫn chạy). Tài liệu chi tiết đã dời về đường dẫn mới, xem [D-032](../_meta/DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05). Phần mô tả bên dưới viết trước refactor; link tới trang file đã được trỏ sang vị trí mới.
+
+Thư mục này không còn file nào chứa code thật.
+>
+> | Shim | Module thật |
+> |---|---|
+> | `biovil_tokens.py` | [`src/merit_cxr/models/encoders/biovil_tokens.py`](../src/merit_cxr/models/encoders/biovil_tokens.py.doc.md) |
+> | `feature_mask.py` | [`src/merit_cxr/models/encoders/feature_mask.py`](../src/merit_cxr/models/encoders/feature_mask.py.doc.md) |
+> | `lora.py` | [`src/merit_cxr/models/encoders/lora.py`](../src/merit_cxr/models/encoders/lora.py.doc.md) |
+> | `shared_visual_tokens.py` | [`src/merit_cxr/models/encoders/shared_tokens.py`](../src/merit_cxr/models/encoders/shared_tokens.py.doc.md) |
+> | `stream_adapter.py` | [`src/merit_cxr/models/encoders/stream_adapter.py`](../src/merit_cxr/models/encoders/stream_adapter.py.doc.md) |
+
 > Status: ✅ ACTIVE (một phần)
 > Last verified against source: 2026-08-16
 
@@ -44,16 +57,16 @@ và có thể trôi dạt sang hai biểu diễn khác nhau.
 
 | Đường dẫn | Doc | Status | Chiều ra | Ghi chú |
 |---|---|---|---|---|
-| `shared_visual_tokens.py` | [📄](shared_visual_tokens.py.doc.md) | ✅ ★ | → 1408 | `SharedVisualTokens`, `SharedVisualTokenProjector` |
-| `stream_adapter.py` | [📄](stream_adapter.py.doc.md) | 🟡 | giữ `D` | `StreamAdapter` (đường chính, identity ở init), `ContrastiveProjectionHead`, `pool_stream`. Lý do tồn tại: MPC từng có **gradient bằng 0** |
-| `pubmedclip/pubmed_clip.py` | [📄](pubmedclip.py.doc.md) | ✅ | 768 | Dựng với `project=False` — projector sở hữu phép chiếu |
-| `pubmedclip/preprocess.py` | [📄](pubmedclip.py.doc.md) | ✅ | — | Tiền xử lý CLIP riêng trên ảnh gốc (`preprocess: native`, D-022) |
-| `biovil_tokens.py` | [📄](biovil_tokens.py.doc.md) | ✅ | — | Lưới BioViL `[B,D,H,W]` → token; `model.biovil.token_layout` (`legacy_reshape` mặc định, `patch`) |
-| `swin/swin_encoder.py` | [📄](swin_encoder.py.doc.md) | ✅ | 768 (medclip) | Backend `medclip` (production, D-020) — MedCLIP Swin-Tiny, 50 token; backend `hf` + `ChayanM/SwinV2-GPT2_Mimic` chỉ còn cho ablation |
-| `swin/medclip_swin.py` | [📄](medclip_swin.py.doc.md) | ✅ | 768 | Tiền xử lý MedCLIP, nạp weights strict, ghép pooled + 49 patch |
-| `feature_mask.py` | [📄](feature_mask.py.doc.md) | ✅ | giữ `D` | Mask 10% token mỗi encoder lúc train (bài báo) |
-| `lora.py` | [📄](lora.py.doc.md) | 🧪 opt-in | giữ `D` | 2026-11-04, LoRA tối giản cho `nn.Linear` (không `peft`), chỉ script chẩn đoán Bước 1 residual-lateral dùng; B=0 nên bit-identical ở init |
-| `rad_dino/rad_dino_encoder.py` | [📄](rad_dino_encoder.py.doc.md) | 🟡 | `embed_dim` ⚠ runtime | `microsoft/rad-dino`; `raddino: false` ở **mọi** config |
+| `shared_visual_tokens.py` | [📄](../src/merit_cxr/models/encoders/shared_tokens.py.doc.md) | ✅ ★ | → 1408 | `SharedVisualTokens`, `SharedVisualTokenProjector` |
+| `stream_adapter.py` | [📄](../src/merit_cxr/models/encoders/stream_adapter.py.doc.md) | 🟡 | giữ `D` | `StreamAdapter` (đường chính, identity ở init), `ContrastiveProjectionHead`, `pool_stream`. Lý do tồn tại: MPC từng có **gradient bằng 0** |
+| `pubmedclip/pubmed_clip.py` | [📄](../src/merit_cxr/models/encoders/pubmedclip.py.doc.md) | ✅ | 768 | Dựng với `project=False` — projector sở hữu phép chiếu |
+| `pubmedclip/preprocess.py` | [📄](../src/merit_cxr/models/encoders/pubmedclip.py.doc.md) | ✅ | — | Tiền xử lý CLIP riêng trên ảnh gốc (`preprocess: native`, D-022) |
+| `biovil_tokens.py` | [📄](../src/merit_cxr/models/encoders/biovil_tokens.py.doc.md) | ✅ | — | Lưới BioViL `[B,D,H,W]` → token; `model.biovil.token_layout` (`legacy_reshape` mặc định, `patch`) |
+| `swin/swin_encoder.py` | [📄](../src/merit_cxr/models/encoders/swin.py.doc.md) | ✅ | 768 (medclip) | Backend `medclip` (production, D-020) — MedCLIP Swin-Tiny, 50 token; backend `hf` + `ChayanM/SwinV2-GPT2_Mimic` chỉ còn cho ablation |
+| `swin/medclip_swin.py` | [📄](../src/merit_cxr/models/encoders/medclip_swin.py.doc.md) | ✅ | 768 | Tiền xử lý MedCLIP, nạp weights strict, ghép pooled + 49 patch |
+| `feature_mask.py` | [📄](../src/merit_cxr/models/encoders/feature_mask.py.doc.md) | ✅ | giữ `D` | Mask 10% token mỗi encoder lúc train (bài báo) |
+| `lora.py` | [📄](../src/merit_cxr/models/encoders/lora.py.doc.md) | 🧪 opt-in | giữ `D` | 2026-11-04, LoRA tối giản cho `nn.Linear` (không `peft`), chỉ script chẩn đoán Bước 1 residual-lateral dùng; B=0 nên bit-identical ở init |
+| `rad_dino/rad_dino_encoder.py` | [📄](../src/merit_cxr/models/encoders/rad_dino.py.doc.md) | 🟡 | `embed_dim` ⚠ runtime | `microsoft/rad-dino`; `raddino: false` ở **mọi** config |
 | `biovil_t/` (8 file) | — | 🕰 | — | **Bản sao.** Xem cảnh báo trên |
 | `medclip/medclip.py` | — | 🕰 ⚠ lỗi | — | Kế thừa từ repo gốc, KHÔNG dùng: unpack một tensor [B,512] thành (pool, patches). Ghim bởi `tests/test_medclip_swin.py` (D-020) |
 | `__init__.py` | — | ✅ | — | |

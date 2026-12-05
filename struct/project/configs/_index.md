@@ -22,7 +22,7 @@ Siêu tham số Stage 1 nằm ở [`pretraining/configs/`](../pretraining/config
 | `env_config.yaml.example` | [📄](env_config.yaml.example.doc.md) | ✅ ★ | Mẫu; copy thành `env_config.yaml` |
 | `env_config.yaml` | — | ✅ | **git-ignored** ở checkout này |
 | `stage2_prompt_v2.yaml` | [📄](stage2_prompt_v2.yaml.doc.md) | ✅ | Prompt v2 — **opt-in** |
-| `stage1_cutpoints/run_20261005_paper.json` | [threshold_calibration](../training/evaluation/threshold_calibration.py.doc.md) | ✅ ★ | Hai ngưỡng/bệnh fit trên val (1.808) cho model Stage 1 báo cáo — luật của **số chính** từ 2026-10-10. Chỉ 28 số thực + metadata, không có dữ liệu bệnh nhân. Ghi bởi `calibrate_thresholds.py --rule cutpoints`, đọc bởi `evaluate_stage1.py --cutpoints` |
+| `stage1_cutpoints/run_20261005_paper.json` | [threshold_calibration](../src/merit_cxr/cues/calibrate.py.doc.md) | ✅ ★ | Hai ngưỡng/bệnh fit trên val (1.808) cho model Stage 1 báo cáo — luật của **số chính** từ 2026-10-10. Chỉ 28 số thực + metadata, không có dữ liệu bệnh nhân. Ghi bởi `calibrate_thresholds.py --rule cutpoints`, đọc bởi `evaluate_stage1.py --cutpoints` |
 
 ## `env_config.yaml` — bắt buộc trước mọi thứ
 

@@ -7,4 +7,4 @@ Giữ `active_encoders: [swin]`, zero BioViL-T và PubMedCLIP. Không retrain. N
 pathology đều F1 0 tại threshold validation; probability khác rõ all-three nên
 ablation đã active, không phải config bị bỏ qua.
 
-← [`ablation/`](_index.md) · [`results`](../../../results/table5_encoder_ablation.md.doc.md)
+← [`ablation/`](_index.md) · `results/table5_*` (đã xoá khỏi repo, số còn trong git history)

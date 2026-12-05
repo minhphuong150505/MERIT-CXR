@@ -53,4 +53,4 @@ là supervisor có quyền can thiệp; file này chỉ quan sát.
 `tests/test_train_healthcheck.py` kiểm trạng thái expected-run bị mất và artifact
 cứu hộ Stage 2 với timestamp thập phân.
 
-← [scripts/](./_index.md) · [HOME](../../HOME.md)
+← [scripts/](_index.md) · [HOME](../../HOME.md)

@@ -11,6 +11,43 @@ branch `main`). It is a sibling of the older `../META-CXR/` checkout. The parent
 `medgemma_inference/`; Stage-2 test counts), **this file wins for work done
 inside this directory.**
 
+## ⚠⚠⚠ PACKAGE LAYOUT SINCE 0.2.0 (2026-12-05, D-032): code lives in `src/merit_cxr/`, old paths are shims
+
+- **Real code:** `src/merit_cxr/` (cli, models, training/{stage1,stage2,r1,losses}, data, cues, prompts, evaluation,
+  explainability, inference, runtime, safety, schemas.py). LAVIS fork: `third_party/lavis/` (moved byte for byte from
+  `model/lavis/`; `model/__init__.py` registers `model.lavis` as a path-only package pointing there).
+- **80 files at the old paths are shims** (`pretraining/`, `training/`, `mhcac/`, `vision_encoders/`, `biovil_t/`,
+  `stage2/prompts/`, `safety/`, `runtime/`, `preporcessing/`, 8 files in `scripts/`): `sys.modules[__name__]` is the new
+  module and `__main__` calls its `main()`. **Every command in this file still works by its old path.** Edit the module in
+  `src/merit_cxr/`, never the shim. Map: `docs/migrations/PATH_MAPPING.md`; per directory: `struct/project/src/merit_cxr/**/_index.md`.
+- ⚠ **Every venv must have the package installed:** `pip install --no-deps --no-build-isolation -e .` (in
+  `~/.venvs/meta-cxr-stage1-311` AND `~/.venvs/chexbert`). Without it every shim dies with
+  `ModuleNotFoundError: No module named 'merit_cxr'`. `--no-deps` is not optional: it keeps pip away from torch. On the CPU
+  dev box use `PYTHONPATH=src` (or `-e .`); `tests/conftest.py` adds `src` itself, but tests that spawn a subprocess
+  (`tests/smoke/test_cli_and_imports.py`, `test_explain_runner`) need it installed.
+- ⚠⚠ **An editable install points at ONE checkout.** The host has several (`~/Meta-CXR`, `~/Meta-CXR-v3`,
+  `~/Meta-CXR-d029`, ...). After `pip install -e ~/Meta-CXR` into the shared venv, running from any other new-layout
+  checkout silently uses `~/Meta-CXR`'s code -- and `merit_cxr.runtime.config.find_repo_root` looks at the package's own
+  location first, so its `configs/` too. For a throwaway or comparison checkout use `PYTHONPATH=<checkout>/src` and check
+  `python -c "import merit_cxr; print(merit_cxr.__file__)"` before trusting a run.
+- ⚠ **Do not `git pull` on the host while a run is going.** A live process still does lazy imports (e.g. at the final
+  scoring step) and would land on the new shims. Pull after it ends, then install `-e .`, then follow
+  `docs/handoff/PLAN-2026-12-05-package-refactor-host-check.md`.
+- Verified on CPU 2026-12-05 (AST comparison of every function, `b24904d` vs `2472605`): only import paths, type hints and
+  ruff rewrites changed; `mimic_cxr_full.yaml` and the cutpoint/Eq. 22 files are untouched, so a pull does not move their
+  mtime (Stage-2 `cohort_id` / `oracle_mix` draws unchanged). `local_config.py` is now a LAZY wrapper over
+  `merit_cxr.runtime.config` (reads `$MERIT_CXR_PATHS_CONFIG`, then `configs/paths.yaml`, then `configs/env_config.yaml`;
+  PyYAML, no OmegaConf); a missing file fails on attribute access, not on import. **Nothing of 0.2.0 has run on a GPU yet.**
+- Install from `environments/{stage1,stage2,chexbert}.lock.txt` (no torch pin; torch from cu129 first). The root
+  `requirements*.txt` were REMOVED 2026-12-05 (same packages, but they pinned torch 2.5.1 = sm_90).
+- `README.md` is in ENGLISH since 0.2.0 -- user decision 2026-12-05. Keep it in English.
+- **Cleanup 2026-12-05 (user request):** kept every Stage-1 OFF vs main-pipeline comparison and the Stage-2 reports of the
+  recent runs (MAIN, PAPER, OFFCTX, PAPERR1). Removed from git: `Eval/paper_metrics_20261005`, `Eval/eval_bundle_20260913`,
+  `Eval/paper_compare_20260915`, `Eval/tong_hop_20261011`, `Eval/stage1_paper_20261006`, `scripts/pipeline_stage2_rest.sh`,
+  the tracked `biovil_t/__pycache__/*.pyc`. Local-only leftovers (`Eval/stage1_test*`, `Eval/heatmap`,
+  `Eval/thesis_eval_20260913/data`) were MOVED to `../_archive_eval_old_20261205/`, not deleted. Every number quoted from
+  those files below stays as history (git history has the files).
+
 ## ⚠⚠⚠ MAIN PIPELINE SINCE 2026-11-27 (user decision, D-029): OFF + residual lateral R1
 
 The repo was cleaned down to one pipeline on branch `cleanup/r1-main-pipeline` (user confirmed every
@@ -719,12 +756,12 @@ uv venv --seed ~/.venvs/meta-cxr-stage1-311 --python 3.11   # --seed or there is
 PY=~/.venvs/meta-cxr-stage1-311/bin/python
 $PY -m pip install torch==2.9.1 torchvision==0.24.1 \
     --index-url https://download.pytorch.org/whl/cu129
-grep -vE '^(torch|torchvision)==' requirements-stage1.txt > /tmp/req.txt
-$PY -m pip install -r /tmp/req.txt
+$PY -m pip install -r environments/stage2.lock.txt   # includes stage1.lock.txt; no torch pin
+$PY -m pip install --no-deps --no-build-isolation -e .   # see the 0.2.0 section on multiple checkouts
 ```
 
-⚠ **Do NOT `pip install -r requirements-stage1.txt` unfiltered.** Its header says
-"CUDA 12.4 wheel channel" and it pins `torch==2.5.1` / `torchvision==0.20.1` —
+⚠ **History: the root `requirements*.txt` (removed 2026-12-05) pinned `torch==2.5.1` / `torchvision==0.20.1`.**
+The `environments/*.lock.txt` that replace them carry the same packages and versions minus that pin. Never pin it back:
 kernels stop at **sm_90**, and this GPU is **sm_120**. That combination fails
 late, after the whole model has loaded, with `CUDA error: no kernel image is
 available for execution on the device`; and before that it fails more
@@ -977,7 +1014,7 @@ deleted on 2026-08-13 to cut cost — the user trains locally. Do not reintroduc
 `cloud/`, `docs/cloud/`, GCS upload flows, or hardware-named configs. Anything
 in git history describing them is dead.
 
-`README.md` (Vietnamese) was rewritten on 2026-12-04 as the public MERIT-CXR project page: method,
+`README.md` (Vietnamese at the time; English since 0.2.0, user decision 2026-12-05) was rewritten on 2026-12-04 as the public MERIT-CXR project page: method,
 main-pipeline results, how to run. The old experiment log is `git show cb2844a:README.md`; keep new
 experiment logs out of the README. GPU evidence is limited: the tracked Table 5
 Stage-1 **inference-only encoder ablation** completed 4/4 configurations on the
@@ -1132,11 +1169,10 @@ python -m training.dataio.validate_manifest --section-mode findings_and_impressi
 
 Environments: the cloud setup recommends **two separate venvs** to isolate the
 Stage-1 workflow from the heavier Stage-2 QLoRA extras. The current lock files are
-additive, not conflicting: `requirements-stage2.txt` includes
-`requirements-stage1.txt` and adds accelerate/bitsandbytes/PEFT. `pyproject.toml`
-deliberately declares zero runtime dependencies; it exists for tooling config
-only, and the repo is not a src-layout package (modules import by path from the
-repo root).
+additive, not conflicting: `environments/stage2.lock.txt` includes
+`environments/stage1.lock.txt` and adds accelerate/bitsandbytes/PEFT (the root
+`requirements*.txt` were removed 2026-12-05). Since 0.2.0 the repo IS a src-layout package
+(`pyproject.toml`, only dependency PyYAML), installed with `pip install --no-deps -e .`.
 
 First run of anything: `cp configs/env_config.yaml.example configs/env_config.yaml`
 and fill in paths — `local_config.py` raises `FileNotFoundError` otherwise.
@@ -2536,7 +2572,7 @@ including the flat first point (0.986 after re-initialising only the last
 layer) — that property survives fine-tuning and is still a thing to disclose.
 
 ⚠ **Two orchestration bugs found here, both silent, both fixed 2026-09-03.**
-(1) `scripts/pipeline_stage2_rest.sh` checked `$OUT/summary.json` while
+(1) `scripts/pipeline_stage2_rest.sh` (removed 2026-12-05) checked `$OUT/summary.json` while
 `generate_stage2_reports.py` writes **`generation_summary.json`**; with
 `2>/dev/null` swallowing the `FileNotFoundError` the abort read
 `generation ran as '', not finetuned` and named nothing. It killed a chain whose
@@ -3129,7 +3165,7 @@ at the zero boundary — not established either way.** The one finding-token
 result well clear of zero is **`D - A` BERTScore -0.0075 [-0.0133, -0.0021]**.
 The verdict does not change: it never rested on significance in the wrong
 direction, only on `D - B` failing to clear zero upward, which it plainly does.
-`Eval/eval_bundle_20260913/stage2_paired_bootstrap.csv` carries an
+`Eval/eval_bundle_20260913/stage2_paired_bootstrap.csv` (removed 2026-12-05, in git history) carries an
 `at_zero_boundary` column for exactly this.
 
 ⚠⚠ **AND THE ABLATION SAYS WHY: THE TRAINED MODEL DOES NOT READ THE CHANNEL.**
@@ -4580,7 +4616,7 @@ either of these two files claims, and update them **in the same commit** if so:
   used to reach it, change a default, or discover that a documented fact is
   false, fix it here. A stale line here misleads every future session.
 - **`README.md`** — what a human needs: pipeline status, install, how to run
-  each stage, what is and is not validated. Written in Vietnamese; keep it that
+  each stage, what is and is not validated. Written in English since 0.2.0 (user decision 2026-12-05); keep it that
   way.
 
 Rule of thumb: if a reader following these files would now do the wrong thing,

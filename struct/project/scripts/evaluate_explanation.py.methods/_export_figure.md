@@ -9,4 +9,4 @@ title và filename không chứa patient/image identifier.
 Matplotlib import trễ và chỉ bắt buộc khi `--export-figures > 0`; thiếu package
 thì dừng với hướng dẫn extra `eval-plots` thay vì bỏ ảnh âm thầm.
 
-← [`methods`](./_index.md)
+← [`methods`](_index.md)

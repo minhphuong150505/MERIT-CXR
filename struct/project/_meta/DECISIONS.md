@@ -1477,3 +1477,46 @@ thay đổi Stage 2 (OFFCTX − cấu hình bài báo): BERTScore +0,0978 [+0,09
 [+0,0522; +0,0744]; chưa tách từng phần. R1 (pipeline chính − OFFCTX): BERTScore +0,0019 [−0,0014; +0,0050], CheXbert micro F1-14
 +0,0083 [+0,0010; +0,0156], dưới NB 0,0192, nên không phân biệt được. Lượt mô tả; không đổi D-031. Số:
 `docs/handoff/PLAN-2026-12-01-stage2-off-context.md`.
+
+## D-032 — Tái cấu trúc thành gói `src/merit_cxr` (2026-12-05)
+
+**Việc đã làm (merge `977229f`, 0.2.0):** code chuyển vào gói `src/merit_cxr/`, fork LAVIS từ `model/lavis/` sang
+`third_party/lavis/` (nội dung giữ nguyên từng byte). 80 file ở đường dẫn cũ (`pretraining/`, `training/`, `mhcac/`,
+`vision_encoders/`, `biovil_t/`, `stage2/prompts/`, `safety/`, `runtime/`, `preporcessing/`, 8 file trong `scripts/`) thành
+**shim**: `sys.modules[__name__]` trỏ sang module mới và `__main__` gọi `main()` của module mới, nên mọi lệnh cũ vẫn chạy.
+`model/__init__.py` đăng ký `model.lavis` là package chỉ có path, trỏ vào `third_party/lavis/`. `local_config.py` thành
+wrapper lazy của `merit_cxr.runtime.config` (đọc `configs/paths.yaml`, nếu không có thì `configs/env_config.yaml`). Bảng
+ánh xạ đầy đủ: `docs/migrations/PATH_MAPPING.md`.
+
+**Đã kiểm (CPU, 2026-12-05, so `b24904d` với `2472605`):**
+- So AST từng hàm giữa bản cũ và bản mới. Khác biệt chỉ là đường dẫn import, chú thích kiểu, `super()` không đối số,
+  `zip(strict=False)`, chia lại dòng. `decide_with_cutpoints` viết lại bằng mặt nạ nhưng cho cùng kết quả (kể cả NaN → 0).
+  `_split_csv_for` / `_vis_root` giờ trả về mặc định (`train.csv`, `mimic-cxr`) khi thiếu file cấu hình đường dẫn,
+  thay vì `FileNotFoundError` lúc import; khi có file thì giá trị như cũ.
+- Bị xoá: `mhcac/aggregator.py`, `mhcac/utils.py` (không còn nơi gọi).
+- `pretraining/configs/mimic_cxr_full.yaml`, `configs/stage1_cutpoints/`, `configs/stage1_thresholds_eq22/` không đổi
+  nên `git pull` không đổi mtime → `cohort_id` Stage 2 và lượt rút `oracle_mix` không đổi.
+- Bộ test CPU với `PYTHONPATH=src`: chỉ còn các lỗi nền có từ trước (thiếu transformers/torchvision); 4 test
+  `test_native_independence` trước lỗi nay đạt.
+- **Chưa chạy trên GPU.** Bước kiểm trên máy train: `docs/handoff/PLAN-2026-12-05-package-refactor-host-check.md`.
+
+**Hệ quả bắt buộc:** mọi venv chạy project phải `pip install --no-deps --no-build-isolation -e .` (cả `~/.venvs/chexbert`).
+Thiếu bước này mọi shim báo `ModuleNotFoundError: No module named 'merit_cxr'`. ⚠ Bản cài editable chỉ trỏ về MỘT checkout. Máy train có nhiều checkout, nên chạy từ checkout khác sẽ âm thầm dùng code (và `configs/`) của checkout đã cài. Checkout tạm hay checkout để so sánh thì dùng `PYTHONPATH=<checkout>/src`, rồi kiểm `merit_cxr.__file__`. Không `git pull` trên máy train khi một
+lượt đang chạy: process còn import lười, có thể rơi vào shim mới.
+
+**`struct/` sau refactor (2026-12-05):** 180 trang (`.doc.md` và `.methods/`) dời sang đường dẫn mới dưới
+`project/src/merit_cxr/` và `project/third_party/lavis/`; trang của nhiều file cũ gộp thành một file mới được nối vào nhau
+(`runtime/checkpoints.py`, `schemas.py`). Mỗi trang dời có dòng đầu ghi vị trí cũ. Thư mục cũ giữ `_index.md` kèm bảng
+shim → module thật. Mỗi thư mục của gói có `_index.md` sinh từ docstring. Nội dung các trang dời viết trước refactor; tên
+hàm và hành vi đúng, đường dẫn import trong văn bản có thể còn là đường dẫn cũ.
+
+**Dọn dẹp cùng đợt (user yêu cầu 2026-12-05):** giữ mọi so sánh Stage 1 OFF với pipeline chính và báo cáo Stage 2 của các
+lượt gần đây (MAIN, PAPER, OFFCTX, PAPERR1). Xoá khỏi git: `Eval/paper_metrics_20261005` (arm A / C / zero-shot),
+`Eval/eval_bundle_20260913` (pilot finding tokens), `Eval/paper_compare_20260915`, `Eval/tong_hop_20261011`,
+`Eval/stage1_paper_20261006` (`run_20260930_3class` / View Fusion ON), `scripts/pipeline_stage2_rest.sh` (chuỗi arm A/C),
+16 file `.pyc` trong `biovil_t/__pycache__/`, trang `results/table5_*`. File chỉ có ở máy phát triển (`Eval/stage1_test*`,
+`Eval/heatmap`, `Eval/thesis_eval_20260913/data`, phần không track của `stage1_paper_20261006`) được CHUYỂN ra
+`../_archive_eval_old_20261205/` ngoài repo, không xoá. Commit thêm `Eval/vai_tro_lateral_20261107/` (đã quét định danh)
+và `docs/handoff/PLAN-2026-11-11-stage1-eval-operating-point.md`.
+
+**Bổ sung 2026-12-05 (quyết định của user):** (1) `README.md` giữ tiếng Anh từ 0.2.0, thay quy tắc "README tiếng Việt". (2) Xoá `requirements.txt`, `requirements-stage1.txt`, `requirements-stage2.txt` ở root: cùng danh sách gói và phiên bản với `environments/stage1.lock.txt` + `stage2.lock.txt` (đã so), chỉ khác là còn ghim torch 2.5.1 / torchvision 0.20.1 (sm_90). `scripts/vm_preflight.py` trỏ sang `environments/`.

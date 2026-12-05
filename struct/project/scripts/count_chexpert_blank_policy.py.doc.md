@@ -10,7 +10,7 @@
 
 Đếm nhãn Stage 1 ở **mức study** trên train/val/test dưới cả hai
 `blank_label_policy`, bằng chính các hàm của
-[`chexpert_labels.py`](../model/lavis/data/chexpert_labels.py.doc.md), và in
+[`chexpert_labels.py`](../third_party/lavis/data/chexpert_labels.py.doc.md), và in
 class weight cho `negative` theo công thức đang dùng trong `mimic_cxr_full.yaml`:
 `[1.0, n_neg/n_pos, n_neg/n_unc]`, kappa 1, cap 10.
 

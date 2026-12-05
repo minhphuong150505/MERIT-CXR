@@ -1,4 +1,16 @@
 > Source: `safety/` (5 file, ~1.163 LOC)
+
+> ⚠ **Từ 0.2.0 (2026-12-05), 4 file trong thư mục này chỉ còn là shim** (`sys.modules` trỏ sang module mới; lệnh cũ vẫn chạy). Tài liệu chi tiết đã dời về đường dẫn mới, xem [D-032](../_meta/DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05). Phần mô tả bên dưới viết trước refactor; link tới trang file đã được trỏ sang vị trí mới.
+
+Thư mục này không còn file nào chứa code thật.
+>
+> | Shim | Module thật |
+> |---|---|
+> | `claims.py` | [`src/merit_cxr/safety/claims.py`](../src/merit_cxr/safety/claims.py.doc.md) |
+> | `pipeline.py` | [`src/merit_cxr/safety/pipeline.py`](../src/merit_cxr/safety/pipeline.py.doc.md) |
+> | `reconciler.py` | [`src/merit_cxr/safety/reconciler.py`](../src/merit_cxr/safety/reconciler.py.doc.md) |
+> | `verifiers.py` | [`src/merit_cxr/safety/verifiers.py`](../src/merit_cxr/safety/verifiers.py.doc.md) |
+
 > Status: hỗn hợp — 1 file ✅ ACTIVE, 3 file ❓ UNKNOWN
 > Last verified against source: 2026-08-12
 
@@ -44,10 +56,10 @@ các con số của nó trông sạch đến đâu. Giấu tỉ lệ này đi l�
 
 | File | Doc | Nội dung |
 |---|---|---|
-| `claims.py` | [📄](claims.py.doc.md) | Tách/biểu diễn claim — ✅ **dùng thật** |
-| `pipeline.py` | [📄](pipeline.py.doc.md) | `SafetyPipeline`, `ABSTENTION_TEXT` |
-| `verifiers.py` | [📄](verifiers.py.doc.md) | Protocol verify |
-| `reconciler.py` | [📄](reconciler.py.doc.md) | `RuleBasedClaimReconciler`, `ReconciliationOutcome` |
+| `claims.py` | [📄](../src/merit_cxr/safety/claims.py.doc.md) | Tách/biểu diễn claim — ✅ **dùng thật** |
+| `pipeline.py` | [📄](../src/merit_cxr/safety/pipeline.py.doc.md) | `SafetyPipeline`, `ABSTENTION_TEXT` |
+| `verifiers.py` | [📄](../src/merit_cxr/safety/verifiers.py.doc.md) | Protocol verify |
+| `reconciler.py` | [📄](../src/merit_cxr/safety/reconciler.py.doc.md) | `RuleBasedClaimReconciler`, `ReconciliationOutcome` |
 | `__init__.py` | — | |
 
 ## Execution flow (khi được dùng)

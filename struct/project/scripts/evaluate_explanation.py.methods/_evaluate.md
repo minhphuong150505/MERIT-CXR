@@ -14,4 +14,4 @@ N figure đầu. Counter ghi rõ số study skip và số box bị crop hết.
 Risk: không được thay `boxes_by_sample` bằng union cache mask khi tính annotation
 coverage; làm vậy biến Eq. (9) thành metric khác.
 
-← [`methods`](./_index.md)
+← [`methods`](_index.md)

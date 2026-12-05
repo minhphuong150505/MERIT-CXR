@@ -1,5 +1,7 @@
 # MERIT-CXR — Source Code Guide
 
+> ⚠⚠ **0.2.0 (2026-12-05) — code đã dời vào gói `src/merit_cxr/`, LAVIS vào `third_party/lavis/`** ([D-032](project/_meta/DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05)). Các đường dẫn cũ (`pretraining/`, `training/`, `mhcac/`, `vision_encoders/`, `biovil_t/`, `stage2/`, `safety/`, `runtime/`, `preporcessing/`, một phần `scripts/`, `model/lavis`) nay là **shim**: lệnh cũ vẫn chạy, nhưng code thật và trang tài liệu chi tiết nằm ở [`src/merit_cxr/`](project/src/merit_cxr/_index.md) và [`third_party/lavis/`](project/third_party/lavis/_index.md). Mọi môi trường chạy phải `pip install --no-deps --no-build-isolation -e .` (nếu không, shim báo `No module named 'merit_cxr'`). Trang nào còn nhắc đường dẫn cũ là viết trước refactor; tên hàm và hành vi không đổi.
+
 > ⚠⚠ **D-023 (2026-09-29) — ba lớp, không bao giờ nhị phân.** mention gate, `uncertain_policy`, `study_presence`/`marginal_presence`, F1 dương tính và ngưỡng nhị phân đã bị XÓA khỏi code. Mọi đoạn bên dưới nhắc tới chúng là lịch sử. Đánh giá theo giao thức ba lớp của bài báo: `training/evaluation/classification_metrics.py`, `paper_protocol.py`. Xem [D-023](project/_meta/DECISIONS.md#d-023--ba-lớp-không-bao-giờ-nhị-phân-gỡ-toàn-bộ-khung-nhị-phân).
 
 
@@ -24,7 +26,7 @@ tồn tại, *ai* gọi nó, *cái gì* vỡ nếu bạn sửa nó, và *cái g�
 
 ### Máy train hiện tại
 
-Project dùng **một máy train duy nhất**: `phuong@phuong-b760m-pro-rs-d4-wifi`, máy cá nhân của
+Project dùng **một máy train duy nhất**: `phuong@minhphuong` (Tailscale 100.116.167.90; tên `phuong-b760m-pro-rs-d4-wifi` cũ không còn phân giải), máy cá nhân của
 tác giả ([D-011](project/_meta/DECISIONS.md#d-011--máy-train-hiện-tại)).
 
 ⚠ **Máy đã được cài lại HĐH ngày 2026-08-17** (Ubuntu 26.04 LTS; xác minh qua
@@ -163,6 +165,14 @@ Nhãn: `✅` active · `🟡` conditional · `🧪` ablation/experimental · `�
 ```text
 Meta-CXR-source/
 │
+├── src/merit_cxr/                  ✅ ★ GÓI CHÍNH từ 0.2.0 — code thật nằm ở đây (xem mục Navigation)
+│   ├── cli/ (python -m merit_cxr)  ✅   models/ (encoders, mhcac, fusion, reporting, stage1)
+│   ├── training/ (stage1, stage2, r1, losses)   data/ (manifest, preprocessing, context)
+│   └── cues/  prompts/  evaluation/  explainability/  inference/  runtime/  safety/  schemas.py
+├── third_party/lavis/              ✅ fork LAVIS (trước là model/lavis/, nội dung giữ nguyên)
+│
+│   ⚠ Các thư mục bên dưới (trừ scripts/ có code thật, configs/, tests/, docs/) chỉ còn SHIM từ 0.2.0.
+│
 ├── pretraining/                    ✅ Stage 1
 │   ├── train.py                    ✅ ★ ENTRYPOINT Stage 1
 │   ├── retired_keys.py             ✅ chặn khóa config nhị phân đã gỡ (D-023)
@@ -281,8 +291,7 @@ Meta-CXR-source/
 │   ├── env_config.yaml.example     ✅ (env_config.yaml git-ignored)
 │   └── stage2_prompt_v2.yaml       ✅ opt-in Prompt v2
 │
-├── results/                        ✅ Table 5 encoder ablation (4/4 complete)
-│   └── table5_encoder_ablation.{md,json,csv}
+├── (results/ đã xoá trước 0.2.0; số Table 5 còn trong git history)
 │
 ├── tests/                          ✅ 48 file Python — enforce invariant kiến trúc
 │   ├── explainability/             ✅ 91 test CPU (namespace pkg, KHÔNG có __init__.py)
@@ -301,13 +310,12 @@ Meta-CXR-source/
 │
 ├── checkpoints/                    (generated — chỉ .gitkeep; LoRA Vicuna ở đây)
 │
-├── local_config.py                 ✅ ★ nạp configs/env_config.yaml
-├── pyproject.toml                  🧰 CỐ Ý zero runtime dependency
-├── requirements-stage1.txt         ✅   requirements-stage2.txt ✅ (additive, bao gồm stage1)
-├── requirements.txt                ✅ alias mặc định → requirements-stage1.txt
+├── local_config.py                 🕰 wrapper lazy → merit_cxr.runtime.config (đọc configs/paths.yaml hoặc env_config.yaml)
+├── pyproject.toml                  🧰 gói merit-cxr 0.2.0 (src layout), dependency duy nhất PyYAML; cài -e --no-deps
+├── environments/*.lock.txt         ✅ stage1 / stage2 / chexbert (không ghim torch — cài torch cu129 trước)
 ├── .pre-commit-config.yaml         ✅ notebook privacy guard
 ├── .gitignore                      ✅ chặn dữ liệu/artifact nhạy cảm; không chặn struct/
-├── README.md                       ✅ tiếng Việt, giới thiệu dự án, kết quả, cách chạy
+├── README.md                       ✅ trang dự án (tiếng Anh từ 0.2.0), kết quả, cách chạy
 └── AGENTS.md                       ✅ card cho phiên THỰC THI (agent-agnostic) → trỏ về CLAUDE.md
 ```
 
@@ -315,12 +323,25 @@ Meta-CXR-source/
 
 ## Navigation — click xuống code
 
+### `src/merit_cxr/` — gói chính (0.2.0) ★ bắt đầu từ đây
+[📁 Directory documentation](project/src/merit_cxr/_index.md) · mỗi thư mục con có `_index.md` liệt kê file, mô tả và shim tương ứng.
+
+- Stage 1: [`training/stage1/trainer.py`](project/src/merit_cxr/training/stage1/trainer.py.doc.md) ★ · [`models/mhcac/classifier.py`](project/src/merit_cxr/models/mhcac/classifier.py.doc.md) ★ · [`training/losses/stage1_losses.py`](project/src/merit_cxr/training/losses/stage1_losses.py.doc.md)
+- R1: [`training/r1/`](project/src/merit_cxr/training/r1/_index.md) (`fit_fusion.py` = `scripts/residual_stack.py`, `train_expert.py` = `scripts/lateral_lora_fit.py`)
+- Stage 2: [`training/stage2/trainer.py`](project/src/merit_cxr/training/stage2/trainer.py.doc.md) ★ · [`training/stage2/engine.py`](project/src/merit_cxr/training/stage2/engine.py.doc.md) ★ · [`cues/`](project/src/merit_cxr/cues/_index.md) · [`prompts/`](project/src/merit_cxr/prompts/_index.md) · [`inference/generate.py`](project/src/merit_cxr/inference/_index.md)
+- Đánh giá: [`evaluation/`](project/src/merit_cxr/evaluation/_index.md)
+
+### `third_party/lavis/` — fork LAVIS
+[📁 Directory documentation](project/third_party/lavis/_index.md)
+
+Các mục dưới đây giữ theo đường dẫn CŨ (nay là shim); link file đã trỏ sang trang ở vị trí mới.
+
 ### `pretraining/` — Stage 1
 [📁 Directory documentation](project/pretraining/_index.md)
 
-- [`train.py`](project/pretraining/train.py.doc.md) ★ entrypoint
-- [`retired_keys.py`](project/pretraining/retired_keys.py.doc.md) — khóa nhị phân đã gỡ (D-023)
-- [`precompute_features.py`](project/pretraining/precompute_features.py.doc.md)
+- [`train.py`](project/src/merit_cxr/training/stage1/trainer.py.doc.md) ★ entrypoint
+- [`retired_keys.py`](project/src/merit_cxr/training/stage1/retired_keys.py.doc.md) — khóa nhị phân đã gỡ (D-023)
+- [`precompute_features.py`](project/src/merit_cxr/inference/precompute_features.py.doc.md)
 
 #### `pretraining/configs/`
 [📁 Directory documentation](project/pretraining/configs/_index.md)
@@ -331,20 +352,20 @@ Meta-CXR-source/
 #### `model/lavis/`
 [📁 Directory documentation](project/model/lavis/_index.md)
 
-- [`models/blip2_models/blip2_qformer.py`](project/model/lavis/models/blip2_models/blip2_qformer.py.doc.md) ★
-- [`data/ReportDataset.py`](project/model/lavis/data/ReportDataset.py.doc.md) ★
-- [`runners/runner_base.py`](project/model/lavis/runners/runner_base.py.doc.md) ★
-- [`tasks/image_text_pretrain.py`](project/model/lavis/tasks/image_text_pretrain.py.doc.md)
-- [`models/blip2_models/Qformer.py`](project/model/lavis/models/blip2_models/Qformer.py.doc.md)
-- [`models/blip2_models/modeling_llama_imgemb.py`](project/model/lavis/models/blip2_models/modeling_llama_imgemb.py.doc.md)
+- [`models/blip2_models/blip2_qformer.py`](project/third_party/lavis/models/blip2_models/blip2_qformer.py.doc.md) ★
+- [`data/ReportDataset.py`](project/third_party/lavis/data/ReportDataset.py.doc.md) ★
+- [`runners/runner_base.py`](project/third_party/lavis/runners/runner_base.py.doc.md) ★
+- [`tasks/image_text_pretrain.py`](project/third_party/lavis/tasks/image_text_pretrain.py.doc.md)
+- [`models/blip2_models/Qformer.py`](project/third_party/lavis/models/blip2_models/Qformer.py.doc.md)
+- [`models/blip2_models/modeling_llama_imgemb.py`](project/third_party/lavis/models/blip2_models/modeling_llama_imgemb.py.doc.md)
 
 ### `mhcac/` — phân loại bất thường
 [📁 Directory documentation](project/mhcac/_index.md)
 
-- [`mhcac_12.py`](project/mhcac/mhcac_12.py.doc.md) ★
-- [`explanation.py`](project/mhcac/explanation.py.doc.md) 🟡
-- [`loss.py`](project/mhcac/loss.py.doc.md) ★
-- [`view_fusion.py`](project/mhcac/view_fusion.py.doc.md)
+- [`mhcac_12.py`](project/src/merit_cxr/models/mhcac/classifier.py.doc.md) ★
+- [`explanation.py`](project/src/merit_cxr/models/mhcac/explanation.py.doc.md) 🟡
+- [`loss.py`](project/src/merit_cxr/training/losses/stage1_losses.py.doc.md) ★
+- [`view_fusion.py`](project/src/merit_cxr/models/fusion/view_fusion.py.doc.md)
 
 ### `vision_encoders/`
 [📁 Directory documentation](project/vision_encoders/_index.md)
@@ -355,10 +376,10 @@ Meta-CXR-source/
 ### `training/` — Stage 2 + evaluation
 [📁 Directory documentation](project/training/_index.md)
 
-- [`run_medgemma_qlora.py`](project/training/run_medgemma_qlora.py.doc.md) ★
-- [`train_eval_figure9_llm_variants_200.py`](project/training/train_eval_figure9_llm_variants_200.py.doc.md) ★
-- [`pipeline_modes.py`](project/training/pipeline_modes.py.doc.md)
-- [`stage2_utils.py`](project/training/stage2_utils.py.doc.md)
+- [`run_medgemma_qlora.py`](project/src/merit_cxr/training/stage2/trainer.py.doc.md) ★
+- [`train_eval_figure9_llm_variants_200.py`](project/src/merit_cxr/training/stage2/engine.py.doc.md) ★
+- [`pipeline_modes.py`](project/src/merit_cxr/training/stage2/pipeline_modes.py.doc.md)
+- [`stage2_utils.py`](project/src/merit_cxr/training/stage2/utils.py.doc.md)
 
 #### `training/dataio/` · `training/stage1/` · `training/medgemma/` · `training/trainer/` · `training/evaluation/` · `training/explainability/`
 [📁 dataio](project/training/dataio/_index.md) ·
@@ -380,15 +401,13 @@ Meta-CXR-source/
 [📁 configs](project/configs/_index.md) ·
 [📁 tests](project/tests/_index.md)
 
-### `results/` — artifact nghiên cứu đã track
-[📁 Directory documentation](project/results/_index.md)
+### `results/` — đã xoá
+Thư mục `results/` (Table 5 encoder ablation) không còn trong repo; số còn trong git history.
 
 ### File ở root
-- [`local_config.py`](project/local_config.py.doc.md) — nạp env config
+- [`local_config.py`](project/local_config.py.doc.md) — wrapper lazy, xem `merit_cxr.runtime.config`
 - [`pyproject.toml`](project/pyproject.toml.doc.md)
-- [`requirements-stage1.txt`](project/requirements-stage1.txt.doc.md) ·
-  [`requirements-stage2.txt`](project/requirements-stage2.txt.doc.md) ·
-  [`requirements.txt`](project/requirements.txt.doc.md) ·
+- `environments/{stage1,stage2,chexbert}.lock.txt` (thay cho `requirements*.txt`, đã xoá 2026-12-05) ·
   [`.pre-commit-config.yaml`](project/.pre-commit-config.yaml.doc.md)
 
 ### Không có documentation riêng
@@ -413,17 +432,16 @@ như pre-commit hook — **đừng bypass**.
 Điều này áp dụng cho cả `struct/`: không viết `subject_id`, `study_id`, `dicom_id`,
 đường dẫn ảnh thật hay report text vào bất kỳ trang documentation nào.
 
-### 3. Hai virtual environment, không phải một
-Stage 2 dùng lock file additive bao gồm Stage 1 rồi thêm QLoRA packages. Cloud
-setup vẫn khuyến nghị tách hai venv để cách ly workflow/dependency nặng.
+### 3. Môi trường: torch cu129 trước, rồi lock file, rồi cài gói (0.2.0)
+Trên máy train (RTX 5060 Ti, sm_120) torch phải lấy từ kênh cu129; `environments/*.lock.txt` cố ý không ghim torch.
 
 ```bash
-python3 -m venv .venv-stage1 && pip install -r requirements-stage1.txt
-python3 -m venv .venv-stage2 && pip install -r requirements-stage2.txt
+pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cu129
+pip install -r environments/stage2.lock.txt          # stage1.lock.txt nếu chỉ chạy Stage 1
+pip install --no-deps --no-build-isolation -e .     # BẮT BUỘC: mọi shim import merit_cxr
 ```
 
-`requirements.txt` chỉ include `requirements-stage1.txt`; dùng nó tương đương cài
-environment Stage 1, không phải Stage 2.
+CheXbert chạy trong venv riêng (`environments/chexbert.lock.txt`), venv đó cũng cần `pip install --no-deps -e .` vì `scripts/score_ce_chexbert.py` giờ là shim. Các file `requirements*.txt` cũ (ghim torch 2.5.1, sm_90) đã xoá 2026-12-05.
 
 ---
 

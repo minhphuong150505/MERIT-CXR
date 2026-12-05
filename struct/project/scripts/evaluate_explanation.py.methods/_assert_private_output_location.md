@@ -10,4 +10,4 @@ thì fail-closed. Trường hợp được phép vẫn phát privacy warning.
 Risk: bỏ `resolve()` cho phép symlink né boundary; bỏ `--no-index` có thể làm
 artifact đã lỡ track không còn được nhận diện đúng theo policy ignore.
 
-← [`methods`](./_index.md)
+← [`methods`](_index.md)

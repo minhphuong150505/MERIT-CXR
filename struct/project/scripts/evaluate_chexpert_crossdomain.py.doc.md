@@ -15,6 +15,6 @@ python scripts/evaluate_chexpert_crossdomain.py --predictions <chexpert_val.npz>
 ```
 
 - Đây là **một trong hai** tính toán nhị phân được phép, vì bài báo làm vậy.
-  Lõi: [`paper_protocol.chexpert_crossdomain`](../training/evaluation/paper_protocol.py.doc.md).
+  Lõi: [`paper_protocol.chexpert_crossdomain`](../src/merit_cxr/evaluation/paper_protocol.py.doc.md).
 - Nhãn phải là 0/1 (-1 = thiếu); gặp nhãn 2 → exit 2.
 - ⚠ **Repo chưa có loader CheXpert val** để sinh `.npz` này. Script chỉ chấm điểm.

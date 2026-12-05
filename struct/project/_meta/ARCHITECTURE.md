@@ -1,4 +1,7 @@
 > Source: `model/lavis/models/blip2_models/blip2_qformer.py`, `mhcac/`, `vision_encoders/`, `training/`
+
+> ⚠ **0.2.0 (2026-12-05):** đường dẫn trong trang này là đường dẫn CŨ; code thật đã dời vào `src/merit_cxr/` và `third_party/lavis/`, đường dẫn cũ là shim. Ánh xạ: [D-032](DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05), `docs/migrations/PATH_MAPPING.md`, và cột "Thay cho" trong [`src/merit_cxr/_index.md`](../src/merit_cxr/_index.md).
+
 > Status: ✅ ACTIVE
 > Last verified against source: 2026-08-12
 
@@ -92,7 +95,7 @@ này ghi rõ là `dynamic` hoặc `⚠ cần runtime verification` — không đ
 ## 2. Stage 1 — chi tiết từng khối
 
 Toàn bộ Stage 1 sống trong một class: `Blip2Qformer`
-([`model/lavis/models/blip2_models/blip2_qformer.py`](../model/lavis/models/blip2_models/blip2_qformer.py.doc.md), 1.497 dòng).
+([`model/lavis/models/blip2_models/blip2_qformer.py`](../third_party/lavis/models/blip2_models/blip2_qformer.py.doc.md), 1.497 dòng).
 
 ### 2.1 Vision encoders — đóng băng
 
@@ -276,8 +279,8 @@ bị loại khỏi loss phân loại — thay vì bị vứt khỏi dataset.
 
 ## 3. Stage 2 — chi tiết
 
-Entrypoint: [`training/run_medgemma_qlora.py`](../training/run_medgemma_qlora.py.doc.md)
-Động cơ: [`training/train_eval_figure9_llm_variants_200.py`](../training/train_eval_figure9_llm_variants_200.py.doc.md)
+Entrypoint: [`training/run_medgemma_qlora.py`](../src/merit_cxr/training/stage2/trainer.py.doc.md)
+Động cơ: [`training/train_eval_figure9_llm_variants_200.py`](../src/merit_cxr/training/stage2/engine.py.doc.md)
 (tên file gây hiểu nhầm — xem [D-006](DECISIONS.md#d-006--độ-sâu-documentation-cho-động-cơ-stage-2))
 
 | | |

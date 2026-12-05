@@ -1,4 +1,18 @@
 > Source: `training/` (38 file Python)
+
+> ⚠ **Từ 0.2.0 (2026-12-05), 6 file trong thư mục này chỉ còn là shim** (`sys.modules` trỏ sang module mới; lệnh cũ vẫn chạy). Tài liệu chi tiết đã dời về đường dẫn mới, xem [D-032](../_meta/DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05). Phần mô tả bên dưới viết trước refactor; link tới trang file đã được trỏ sang vị trí mới.
+
+Thư mục này không còn file nào chứa code thật.
+>
+> | Shim | Module thật |
+> |---|---|
+> | `pipeline_modes.py` | [`src/merit_cxr/training/stage2/pipeline_modes.py`](../src/merit_cxr/training/stage2/pipeline_modes.py.doc.md) |
+> | `run_context.py` | [`src/merit_cxr/schemas.py`](../src/merit_cxr/schemas.py.doc.md) |
+> | `run_medgemma_qlora.py` | [`src/merit_cxr/training/stage2/trainer.py`](../src/merit_cxr/training/stage2/trainer.py.doc.md) |
+> | `stage2_utils.py` | [`src/merit_cxr/training/stage2/utils.py`](../src/merit_cxr/training/stage2/utils.py.doc.md) |
+> | `torch_io.py` | [`src/merit_cxr/runtime/checkpoints.py`](../src/merit_cxr/runtime/checkpoints.py.doc.md) |
+> | `train_eval_figure9_llm_variants_200.py` | [`src/merit_cxr/training/stage2/engine.py`](../src/merit_cxr/training/stage2/engine.py.doc.md) |
+
 > Status: ✅ ACTIVE
 > Last verified against source: 2026-08-30
 
@@ -46,12 +60,12 @@ split CSV ───────────────────────�
 
 | File | LOC | Doc | Status | Vai trò |
 |---|---|---|---|---|
-| `run_medgemma_qlora.py` | 527 | [📄](run_medgemma_qlora.py.doc.md) | ✅ ★ | **Entrypoint Stage 2** |
-| `train_eval_figure9_llm_variants_200.py` | 1746 | [📄](train_eval_figure9_llm_variants_200.py.doc.md) | ✅ ★ | **Động cơ Stage 2** — ⚠ tên file gây hiểu nhầm |
-| `pipeline_modes.py` | 196 | [📄](pipeline_modes.py.doc.md) | ✅ | Resolve kiến trúc; stdlib-only |
-| `stage2_utils.py` | 298 | [📄](stage2_utils.py.doc.md) | ✅ | Helper dùng chung |
-| `run_context.py` | — | [📄](run_context.py.doc.md) | ✅ | `Stage1Context` |
-| `torch_io.py` | — | [📄](torch_io.py.doc.md) | ✅ | `load_torch_checkpoint` — tách ra để không kéo LAVIS |
+| `run_medgemma_qlora.py` | 527 | [📄](../src/merit_cxr/training/stage2/trainer.py.doc.md) | ✅ ★ | **Entrypoint Stage 2** |
+| `train_eval_figure9_llm_variants_200.py` | 1746 | [📄](../src/merit_cxr/training/stage2/engine.py.doc.md) | ✅ ★ | **Động cơ Stage 2** — ⚠ tên file gây hiểu nhầm |
+| `pipeline_modes.py` | 196 | [📄](../src/merit_cxr/training/stage2/pipeline_modes.py.doc.md) | ✅ | Resolve kiến trúc; stdlib-only |
+| `stage2_utils.py` | 298 | [📄](../src/merit_cxr/training/stage2/utils.py.doc.md) | ✅ | Helper dùng chung |
+| `run_context.py` | — | [📄](../src/merit_cxr/schemas.py.doc.md) | ✅ | `Stage1Context` |
+| `torch_io.py` | — | [📄](../src/merit_cxr/runtime/checkpoints.py.doc.md) | ✅ | `load_torch_checkpoint` — tách ra để không kéo LAVIS |
 
 ### Subdirectories
 

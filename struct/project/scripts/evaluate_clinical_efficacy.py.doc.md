@@ -18,4 +18,4 @@ python scripts/evaluate_clinical_efficacy.py --generated-labels gen.csv \
 - Chỉ giá trị labeler `1` là dương (Uncertain không tính là dương). Bệnh không
   xuất hiện ở đâu cả là `nan` và bị loại khỏi macro, không phải 0.
 - ⚠ **Repo không có labeler** (CheXbert/CheXpert-labeler); phải chạy bên ngoài.
-  Lõi: [`paper_protocol.clinical_efficacy`](../training/evaluation/paper_protocol.py.doc.md).
+  Lõi: [`paper_protocol.clinical_efficacy`](../src/merit_cxr/evaluation/paper_protocol.py.doc.md).

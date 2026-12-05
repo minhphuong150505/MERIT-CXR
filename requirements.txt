@@ -1,3 +1,0 @@
-# Default development/runtime environment: Stage-1. Stage-2 has a separate
-# additive lock file because QLoRA/MedGemma moves faster than the LAVIS stack.
--r requirements-stage1.txt

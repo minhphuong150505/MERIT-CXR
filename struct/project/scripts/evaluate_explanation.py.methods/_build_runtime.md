@@ -11,4 +11,4 @@ Model được đặt `eval()` nhưng parameter không bị `requires_grad_(Fals
 từ projection/head phải còn sống để Grad-CAM đạo hàm theo activation. Không có
 optimizer nên không có cập nhật tham số.
 
-← [`methods`](./_index.md)
+← [`methods`](_index.md)
