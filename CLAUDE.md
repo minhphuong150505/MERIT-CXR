@@ -11,6 +11,13 @@ branch `main`). It is a sibling of the older `../META-CXR/` checkout. The parent
 `medgemma_inference/`; Stage-2 test counts), **this file wins for work done
 inside this directory.**
 
+- **`demo/` (added 2026-12-05, branch `feat/demo-website`, not deployed):** demo website, Next.js in `demo/web` (Vercel)
+  and FastAPI in `demo/api` (Railway). **Illustrative mode only**: three hand-written cases, `POST /api/analyze` -> 503;
+  `MERIT_DEMO_MODE=remote` proxies to `MERIT_INFERENCE_URL`, a GPU service that does not exist yet. `demo/api` imports no
+  `merit_cxr`, torch or LAVIS. **No MIMIC-CXR data of any kind may go into `demo/`** (no radiograph, report text, ids).
+  Metric numbers live twice (`demo/api/app/metrics.py`, `demo/web/lib/metrics.json`), pinned equal by
+  `demo/api/tests/test_metrics_sync.py`. Findings are always Positive / Negative / Uncertain. Run/deploy: `demo/README.md`.
+
 ## ⚠⚠⚠ PACKAGE LAYOUT SINCE 0.2.0 (2026-12-05, D-032): code lives in `src/merit_cxr/`, old paths are shims
 
 - **Real code:** `src/merit_cxr/` (cli, models, training/{stage1,stage2,r1,losses}, data, cues, prompts, evaluation,

@@ -308,6 +308,9 @@ Meta-CXR-source/
 │   ├── so_sanh_voi_repo_goc.md (removed 2026-12-01)     ✅ đối chiếu source với DasithEdirisinghe/META-CXR
 │   └── (23 biên bản audit/baseline/merge cũ đã xóa 2026-11-27, xem git history)
 │
+├── demo/                           ✅ website demo (2026-12-05): web/ Next.js + api/ FastAPI, chế độ illustrative,
+│                                      KHÔNG chạy mô hình, KHÔNG dữ liệu MIMIC → [demo/](project/demo/_index.md)
+│
 ├── checkpoints/                    (generated — chỉ .gitkeep; LoRA Vicuna ở đây)
 │
 ├── local_config.py                 🕰 wrapper lazy → merit_cxr.runtime.config (đọc configs/paths.yaml hoặc env_config.yaml)
