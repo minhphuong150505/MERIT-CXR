@@ -149,6 +149,7 @@ hf_cache/
 Test/
 Eval/heatmap/
 Eval/**/predictions/
+Eval/**/data/
 *.png
 *.jpg
 *.jpeg
