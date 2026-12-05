@@ -20,19 +20,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
--------------------------------------------------------------------------------
-Scope of this license
-
-This license covers the original code written for MERIT-CXR only. It does not
-relicense third-party components included in or used by this repository:
-Salesforce LAVIS (BSD-3-Clause, third_party/lavis/LICENSE.txt), Microsoft
-BioViL-T / hi-ml (MIT, src/merit_cxr/models/encoders/biovil_t/LICENSE), code
-derived from META-CXR (no upstream license; all rights remain with its
-authors), pretrained models (e.g. MedGemma under the Health AI Developer
-Foundations Terms of Use) and datasets (e.g. MIMIC-CXR under the PhysioNet
-Credentialed Health Data License and Data Use Agreement). See
-THIRD_PARTY_NOTICES.md for the full list, and ETHICS.md for intended use.
-
-The software is for research only. It is not a medical device and must not be
-used for clinical diagnosis, triage or treatment decisions.
