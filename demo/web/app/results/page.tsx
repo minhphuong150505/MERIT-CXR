@@ -22,28 +22,28 @@ function Caveat({ children }: { children: ReactNode }) {
 
 function AblationTable({ ablation }: { ablation: Stage2Ablation }) {
   return (
-    <div className="mt-4">
+    <div className="mt-4 min-w-0">
       <div className="mb-3">
         <h3 className="font-display text-xl font-medium text-ink">{ablation.title}</h3>
         <p className="mt-1 font-mono text-xs text-muted">{ablation.subtitle}</p>
       </div>
-      <div className="overflow-x-auto rounded-xl border border-line bg-surface">
-        <table className="w-full min-w-[42rem] text-sm">
+      <div className="hidden overflow-hidden rounded-xl border border-line bg-surface md:block">
+        <table className="w-full text-sm">
           <caption className="sr-only">
             {ablation.title}. {ablation.subtitle}.
           </caption>
           <thead className="bg-paper-2/60">
             <tr>
-              <th scope="col" className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+              <th scope="col" className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.1em] text-muted">
                 Comparison
               </th>
-              <th scope="col" className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold tracking-[0.04em] text-muted">
+              <th scope="col" className="px-3 py-3 text-right text-xs font-semibold tracking-[0.04em] text-muted">
                 BERTScore Delta
               </th>
-              <th scope="col" className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold tracking-[0.04em] text-muted">
+              <th scope="col" className="px-3 py-3 text-right text-xs font-semibold tracking-[0.04em] text-muted">
                 CheXbert Micro F1-14 Delta
               </th>
-              <th scope="col" className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+              <th scope="col" className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.1em] text-muted">
                 Conclusion
               </th>
             </tr>
@@ -51,13 +51,13 @@ function AblationTable({ ablation }: { ablation: Stage2Ablation }) {
           <tbody className="divide-y divide-line">
             {ablation.rows.map((row) => (
               <tr key={row.comparison}>
-                <th scope="row" className="whitespace-nowrap px-4 py-3 text-left font-medium text-ink">
+                <th scope="row" className="px-4 py-3 text-left font-medium text-ink">
                   {row.comparison}
                 </th>
-                <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular text-ink">
+                <td className="px-3 py-3 text-right font-mono text-xs tabular text-ink sm:text-sm">
                   {row.bertscore_delta}
                 </td>
-                <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular text-ink">
+                <td className="px-3 py-3 text-right font-mono text-xs tabular text-ink sm:text-sm">
                   {row.chexbert_micro_f1_14_delta}
                 </td>
                 <td className="px-4 py-3 text-ink-2">{row.conclusion}</td>
@@ -65,6 +65,24 @@ function AblationTable({ ablation }: { ablation: Stage2Ablation }) {
             ))}
           </tbody>
         </table>
+      </div>
+      <div className="grid gap-3 md:hidden">
+        {ablation.rows.map((row) => (
+          <article key={row.comparison} className="rounded-xl border border-line bg-surface p-4">
+            <h4 className="text-sm font-semibold text-ink">{row.comparison}</h4>
+            <dl className="mt-3 space-y-1.5 border-t border-line pt-3 text-xs">
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-muted">BERTScore Delta</dt>
+                <dd className="font-mono tabular text-ink">{row.bertscore_delta}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-muted">CheXbert Micro F1-14 Delta</dt>
+                <dd className="font-mono tabular text-ink">{row.chexbert_micro_f1_14_delta}</dd>
+              </div>
+            </dl>
+            <p className="mt-3 text-xs leading-5 text-ink-2">{row.conclusion}</p>
+          </article>
+        ))}
       </div>
     </div>
   );
@@ -92,7 +110,7 @@ function Block({
           {table.split} · {table.protocol}
         </p>
       </div>
-      <div className="mt-6 grid gap-4">
+      <div className="mt-6 flex flex-col gap-4">
         <MetricChart table={table} highlight={highlight} />
         <Caveat>
           <strong className="font-semibold">Caveat.</strong> {table.caveat}

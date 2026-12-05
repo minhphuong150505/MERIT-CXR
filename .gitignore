@@ -154,6 +154,15 @@ eval/**/data/
 *.jpg
 *.jpeg
 
+# Vetted open-licensed educational radiographs from Wikimedia Commons for the demo site
+# (CC0 1.0 / CC BY-SA 3.0 / 4.0 — strictly non-MIMIC; see THIRD_PARTY_NOTICES.md).
+!demo/web/public/cases/clear-chest.jpg
+!demo/web/public/cases/effusion-basal.jpg
+!demo/web/public/cases/devices-edema.jpg
+!demo/web/public/cases/chf-edema.jpg
+!demo/web/public/cases/lobar-pneumonia.jpg
+!demo/web/public/cases/pneumothorax-apical.jpg
+
 # Demo website (demo/): build output and local environments
 demo/api/.venv/
 demo/**/.pytest_cache/

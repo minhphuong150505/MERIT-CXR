@@ -26,8 +26,9 @@ export default function DemoPage() {
         className="mt-8 rounded-xl border border-unc-line bg-unc-bg px-5 py-4 text-sm leading-6 text-unc"
       >
         <strong className="font-semibold">Before you start.</strong> This is a research prototype, not a
-        medical device, and nothing here is for clinical use. The cases below are illustrative: hand-written
-        text and drawn images, not model output and not real patients. Do not upload identifiable patient
+        medical device, and nothing here is for clinical use. The cases below pair de-identified,
+        open-licensed educational radiographs from Wikimedia Commons (not MIMIC-CXR) with illustrative
+        textbook findings and labels — not live model output. Do not upload identifiable patient
         images.{" "}
         <a href={ETHICS_URL} className="font-semibold underline underline-offset-2 hover:no-underline">
           Ethics statement

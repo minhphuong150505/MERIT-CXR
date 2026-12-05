@@ -53,6 +53,9 @@ class CaseSummary(BaseModel):
     subtitle: str
     view: str
     illustrative: bool = True
+    image_url: str | None = None
+    image_credit: str | None = None
+    image_source_url: str | None = None
 
 
 class CaseDetail(CaseSummary):

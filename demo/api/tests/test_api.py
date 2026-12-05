@@ -35,9 +35,35 @@ def test_status_illustrative(client):
 
 def test_list_cases(client):
     cases = client.get("/api/cases").json()
-    assert len(cases) == 3
+    assert len(cases) == 6
+    ids = [case["id"] for case in cases]
+    assert ids == [
+        "clear-chest",
+        "effusion-basal",
+        "devices-edema",
+        "chf-edema",
+        "lobar-pneumonia",
+        "pneumothorax-apical",
+    ]
     assert all(case["illustrative"] is True for case in cases)
+    assert all(case["image_url"].startswith("/cases/") for case in cases)
+    assert all(case["image_credit"] for case in cases)
+    assert all(
+        case["image_source_url"].startswith("https://commons.wikimedia.org/wiki/File:")
+        for case in cases
+    )
     assert "findings" not in cases[0]
+
+
+def test_case_images_exist_in_web_public(client):
+    from pathlib import Path
+
+    web_public = Path(__file__).resolve().parents[2] / "web" / "public"
+    if not web_public.exists():
+        pytest.skip("web app not present (e.g. inside the API image)")
+    for summary in client.get("/api/cases").json():
+        img_path = web_public / summary["image_url"].lstrip("/")
+        assert img_path.is_file(), f"missing demo case image {img_path}"
 
 
 def test_case_detail_is_three_class_and_complete(client):
@@ -45,6 +71,9 @@ def test_case_detail_is_three_class_and_complete(client):
         detail = client.get(f"/api/cases/{summary['id']}").json()
         assert detail["illustrative"] is True
         assert "not model output" in detail["note"]
+        assert detail["image_url"] == summary["image_url"]
+        assert detail["image_credit"] == summary["image_credit"]
+        assert detail["image_source_url"] == summary["image_source_url"]
         names = [f["name"] for f in detail["findings"]]
         assert sorted(names) == sorted(CHEXPERT_FINDINGS)
         assert {f["label"] for f in detail["findings"]} <= LABELS

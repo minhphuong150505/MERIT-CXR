@@ -7,11 +7,12 @@ A public demo of MERIT-CXR: a Next.js frontend (`web/`, for Vercel) and a small 
 
 ## What it does, and what it does not
 
-- **Illustrative mode (default, what Railway runs).** The API serves three hand-written,
-  illustrative cases: drawn images, generic textbook findings text and chosen labels. They are
-  **not model output and not real patients.** `POST /api/analyze` answers **HTTP 503**, because
-  MERIT-CXR needs a GPU (MedGemma 1.5 4B and three vision encoders) and Railway has none. The
-  repository also has no single-image inference entry point yet.
+- **Illustrative mode (default, what Railway runs).** The API serves six illustrative cases paired
+  with de-identified, open-licensed educational chest radiographs from Wikimedia Commons (CC0 1.0
+  and CC BY-SA 3.0 / 4.0; see `THIRD_PARTY_NOTICES.md`), generic textbook findings text, and chosen
+  three-class labels. They are **not model output and not MIMIC-CXR.** `POST /api/analyze` answers
+  **HTTP 503**, because MERIT-CXR needs a GPU (MedGemma 1.5 4B and three vision encoders) and
+  Railway has none. The repository also has no single-image inference entry point yet.
 - **Remote mode.** With `MERIT_DEMO_MODE=remote`, `POST /api/analyze` checks the upload (PNG or
   JPEG, at most 10 MB, type checked by magic bytes) and forwards it to `MERIT_INFERENCE_URL`. The
   answer must match the `AnalyzeResult` schema: 14 findings, each `positive`, `negative` or
@@ -60,7 +61,7 @@ matching. Change a number in both places, and only after the source record chang
 |---|---|---|
 | GET | `/healthz` | `{"status": "ok", "mode": ...}` |
 | GET | `/api/status` | mode, whether live inference is on, upload limits |
-| GET | `/api/cases` | the 3 illustrative case summaries |
+| GET | `/api/cases` | the 6 illustrative case summaries (with open-licensed image paths & credits) |
 | GET | `/api/cases/{id}` | one case: 14 three-class findings + FINDINGS text; 404 if unknown |
 | GET | `/api/metrics` | the Stage-1 and Stage-2 tables with their caveats |
 | POST | `/api/analyze` | multipart `file`; 503 in illustrative mode, see remote mode above |

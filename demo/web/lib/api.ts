@@ -19,6 +19,9 @@ export type CaseSummary = {
   subtitle: string;
   view: string;
   illustrative: boolean;
+  image_url?: string | null;
+  image_credit?: string | null;
+  image_source_url?: string | null;
 };
 
 export type CaseDetail = CaseSummary & {

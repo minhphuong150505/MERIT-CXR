@@ -53,7 +53,7 @@ export default function Home() {
     <>
       {/* Hero */}
       <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-12 sm:px-8 md:pt-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-        <div>
+        <div className="min-w-0">
           <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-ink-2">
             <span className="size-1.5 rounded-full bg-accent" aria-hidden />
             Research prototype · UIT, VNU-HCM

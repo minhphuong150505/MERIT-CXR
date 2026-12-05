@@ -5,7 +5,7 @@ import { XrayPlaceholder } from "./xray-placeholder";
 /** Hero visual: Image -> Stage 1 (14 findings x P/N/U) -> Stage 2 (FINDINGS report). */
 export function PipelineStack() {
   return (
-    <div className="relative rounded-[1.75rem] border border-line bg-paper-2 p-4 sm:p-6">
+    <div className="relative min-w-0 rounded-[1.75rem] border border-line bg-paper-2 p-4 sm:p-6">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 rounded-[1.75rem] bg-[radial-gradient(circle_at_80%_0%,rgb(15_82_87/0.10),transparent_55%)]"

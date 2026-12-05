@@ -28,8 +28,8 @@ export function MetricChart({ table, highlight }: { table: MetricTable; highligh
   }
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-7">
-      <div role="tablist" aria-label="Metric" className="-mx-1 flex gap-1 overflow-x-auto pb-1">
+    <div className="min-w-0 rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-7">
+      <div role="tablist" aria-label="Metric" className="flex flex-wrap gap-1.5">
         {table.columns.map((c, i) => {
           const selected = c.key === active;
           return (
@@ -43,7 +43,7 @@ export function MetricChart({ table, highlight }: { table: MetricTable; highligh
               tabIndex={selected ? 0 : -1}
               onClick={() => setActive(c.key)}
               onKeyDown={(e) => onKeyDown(e, i)}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
+              className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
                 selected ? "bg-ink text-paper" : "text-ink-2 hover:bg-paper-2 hover:text-ink"
               }`}
             >

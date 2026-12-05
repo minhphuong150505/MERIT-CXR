@@ -26,12 +26,21 @@ export function CasePicker({
                   : "border-line bg-surface hover:-translate-y-px hover:border-line-strong hover:shadow-card"
               }`}
             >
-              <XrayPlaceholder variant={c.id} className="size-16 shrink-0 rounded-lg" showCaption={false} />
+              {c.image_url ? (
+                // eslint-disable-next-line @next/next/no-img-element -- static open-license radiograph in public/cases
+                <img
+                  src={c.image_url}
+                  alt={`Chest radiograph thumbnail for ${c.title}`}
+                  className="size-16 shrink-0 rounded-lg bg-[#14191a] object-cover"
+                />
+              ) : (
+                <XrayPlaceholder variant={c.id} className="size-16 shrink-0 rounded-lg" showCaption={false} />
+              )}
               <span className="min-w-0 flex-1">
-                <span className="block font-medium text-ink">{c.title}</span>
+                <span className="block truncate font-medium text-ink">{c.title}</span>
                 <span className="mt-0.5 block truncate text-sm text-ink-2">{c.subtitle}</span>
                 <span className="mt-1.5 inline-block rounded bg-paper-2 px-1.5 py-0.5 text-[0.7rem] font-medium text-muted">
-                  Illustrative
+                  {c.image_url ? "Open CXR · Illustrative" : "Illustrative"}
                 </span>
               </span>
             </button>

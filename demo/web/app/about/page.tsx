@@ -87,8 +87,8 @@ export default function AboutPage() {
             </p>
             <p>
               MIMIC-CXR is credentialed PhysioNet data. No image, report or identifier from it appears on
-              this site, and no trained checkpoint is distributed. The demo cases are hand-written
-              illustrations.
+              this site, and no trained checkpoint is distributed. The demo cases pair de-identified,
+              open-licensed Wikimedia Commons radiographs with illustrative textbook text.
             </p>
             <p className="rounded-xl border border-unc-line bg-unc-bg px-4 py-3 text-sm text-unc">
               <strong className="font-semibold">Research use only.</strong> MERIT-CXR is not a medical device

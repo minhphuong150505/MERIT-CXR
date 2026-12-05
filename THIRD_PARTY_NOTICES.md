@@ -97,5 +97,19 @@ The demo website (added 2026-12-05) installs these at build or run time; none is
 | [HTTPX](https://github.com/encode/httpx) | BSD-3-Clause | `demo/api` remote-mode proxy and tests |
 | [python-multipart](https://github.com/Kludex/python-multipart) | Apache-2.0 | `demo/api` upload parsing |
 
-The icons and the drawn chest placeholder are original SVG written for this project. The demo contains no MIMIC-CXR
+The icons and the drawn chest placeholder are original SVG written for this project. The demo contains **no** MIMIC-CXR
 image, report text or identifier, and no model weights.
+
+### Open-licensed demo radiographs (`demo/web/public/cases/`)
+
+The six static demonstration radiographs in `demo/web/public/cases/` are de-identified educational images sourced from
+Wikimedia Commons under open licenses (independent of MIMIC-CXR) and keep their original licenses below:
+
+| File | Author | License | Source |
+|---|---|---|---|
+| `clear-chest.jpg` | Mikael Häggström | CC0 1.0 | [Normal posteroanterior (PA) chest radiograph (X-ray).jpg](https://commons.wikimedia.org/wiki/File:Normal_posteroanterior_(PA)_chest_radiograph_(X-ray).jpg) |
+| `effusion-basal.jpg` | Hellerhoff | CC BY-SA 4.0 | [Einseitiger Pleuraerguss in der Bettlunge 80M - CR ap - 001.jpg](https://commons.wikimedia.org/wiki/File:Einseitiger_Pleuraerguss_in_der_Bettlunge_80M_-_CR_ap_-_001.jpg) |
+| `devices-edema.jpg` | Frank Gaillard & Jeremy Jones | CC BY-SA 3.0 | [AP portable CXR of a patient in acute pulmonary oedema.jpg](https://commons.wikimedia.org/wiki/File:AP_portable_CXR_of_a_patient_in_acute_pulmonary_oedema.jpg) |
+| `chf-edema.jpg` | Mikael Häggström | CC0 1.0 | [Chest radiograph of a lung with Kerley B lines.jpg](https://commons.wikimedia.org/wiki/File:Chest_radiograph_of_a_lung_with_Kerley_B_lines.jpg) |
+| `lobar-pneumonia.jpg` | Mikael Häggström | CC0 1.0 | [Chest radiograph in influensa and H influenzae, posteroanterior.jpg](https://commons.wikimedia.org/wiki/File:Chest_radiograph_in_influensa_and_H_influenzae,_posteroanterior.jpg) |
+| `pneumothorax-apical.jpg` | Mikael Häggström | CC0 1.0 | [X-ray subtle pneumothorax in inspiration.jpg](https://commons.wikimedia.org/wiki/File:X-ray_subtle_pneumothorax_in_inspiration.jpg) |

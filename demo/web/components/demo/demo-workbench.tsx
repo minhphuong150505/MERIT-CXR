@@ -147,7 +147,7 @@ export function DemoWorkbench() {
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-10">
       {/* Left: inputs */}
-      <section aria-labelledby="inputs" className="space-y-8 lg:sticky lg:top-24 lg:self-start">
+      <section aria-labelledby="inputs" className="min-w-0 space-y-8 lg:sticky lg:top-24 lg:self-start">
         <div>
           <h2 id="inputs" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
             1 · Pick an illustrative case
@@ -250,6 +250,31 @@ function ResultPanel({
         {selection.kind === "upload" ? (
           // eslint-disable-next-line @next/next/no-img-element -- local blob URL, never leaves the browser
           <img src={selection.url} alt="Your uploaded image" className="aspect-square w-full rounded-xl bg-black object-contain" />
+        ) : selection.detail?.image_url ? (
+          <figure className="overflow-hidden rounded-xl border border-line bg-[#14191a]">
+            {/* eslint-disable-next-line @next/next/no-img-element -- static open-license radiograph in public/cases */}
+            <img
+              src={selection.detail.image_url}
+              alt={`Open-licensed chest radiograph for ${selection.detail.title}`}
+              className="aspect-square w-full object-contain"
+            />
+            {selection.detail.image_credit ? (
+              <figcaption className="border-t border-white/10 bg-[#14191a] px-3 py-2 text-[0.7rem] leading-4 text-white/80">
+                {selection.detail.image_source_url ? (
+                  <a
+                    href={selection.detail.image_source_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline decoration-white/40 underline-offset-2 hover:text-white"
+                  >
+                    {selection.detail.image_credit}
+                  </a>
+                ) : (
+                  selection.detail.image_credit
+                )}
+              </figcaption>
+            ) : null}
+          </figure>
         ) : (
           <XrayPlaceholder variant={selection.id} className="aspect-square w-full" />
         )}
