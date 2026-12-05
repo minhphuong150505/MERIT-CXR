@@ -1,4 +1,15 @@
 > Source: `preporcessing/` (3 file Python)
+
+> ⚠ **Từ 0.2.0 (2026-12-05), 3 file trong thư mục này chỉ còn là shim** (`sys.modules` trỏ sang module mới; lệnh cũ vẫn chạy). Tài liệu chi tiết đã dời về đường dẫn mới, xem [D-032](../_meta/DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05). Phần mô tả bên dưới viết trước refactor; link tới trang file đã được trỏ sang vị trí mới.
+
+Thư mục này không còn file nào chứa code thật.
+>
+> | Shim | Module thật |
+> |---|---|
+> | `build_explanation_masks.py` | [`src/merit_cxr/data/preprocessing/explanation_masks.py`](../src/merit_cxr/data/preprocessing/explanation_masks.py.doc.md) |
+> | `mimic_report_parser.py` | [`src/merit_cxr/data/preprocessing/report_parser.py`](../src/merit_cxr/data/preprocessing/report_parser.py.doc.md) |
+> | `preprocess_mimic_cxr.py` | [`src/merit_cxr/data/preprocessing/mimic_cxr.py`](../src/merit_cxr/data/preprocessing/mimic_cxr.py.doc.md) |
+
 > Status: ✅ ACTIVE
 > Last verified against source: 2026-08-13
 
@@ -46,9 +57,9 @@ MIMIC_CXR_Dataset → explanation loss
 
 | File | LOC | Doc | Vai trò |
 |---|---|---|---|
-| `preprocess_mimic_cxr.py` | 420 | [📄](preprocess_mimic_cxr.py.doc.md) | ★ Dựng split |
-| `mimic_report_parser.py` | — | [📄](mimic_report_parser.py.doc.md) | Trích FINDINGS / IMPRESSION |
-| `build_explanation_masks.py` | 786 | [📄](build_explanation_masks.py.doc.md) | 🟡 Cache CheXmask/MS-CXR hai tầng |
+| `preprocess_mimic_cxr.py` | 420 | [📄](../src/merit_cxr/data/preprocessing/mimic_cxr.py.doc.md) | ★ Dựng split |
+| `mimic_report_parser.py` | — | [📄](../src/merit_cxr/data/preprocessing/report_parser.py.doc.md) | Trích FINDINGS / IMPRESSION |
+| `build_explanation_masks.py` | 786 | [📄](../src/merit_cxr/data/preprocessing/explanation_masks.py.doc.md) | 🟡 Cache CheXmask/MS-CXR hai tầng |
 
 Hai notebook trong thư mục này (`preprocessing_walkthrough.ipynb`,
 `kltn-data-preprocessing.ipynb`) bị **git-ignore** vì outputs của chúng mang ID

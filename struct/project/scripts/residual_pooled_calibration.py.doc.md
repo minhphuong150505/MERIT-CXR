@@ -12,5 +12,5 @@ toàn split (AUROC Pos/Unc, AP present), dù trong nhóm PL các chỉ số đó
   TANG / HET GIAM / VAN GIAM.
 
 CLI: `--off --view-map --expert L=… --train-off --train-expert L=… --out`. Chỉ ghi số tổng hợp, từ chối ghi đè.
-Callee: [`residual_stack`](residual_stack.py.doc.md), `classification_metrics`, `view_keys`, scipy. Test:
+Callee: [`residual_stack`](../src/merit_cxr/training/r1/fit_fusion.py.doc.md), `classification_metrics`, `view_keys`, scipy. Test:
 `tests/test_residual_pooled_calibration.py`. Quy tắc: handoff `PLAN-2026-11-04-residual-lateral.md`, mục "Hiệu chỉnh theo nhóm".

@@ -25,4 +25,4 @@ Từ chối ghi đè.
 
 ## Liên kết
 Đầu vào: [`encoder_probe_features.py`](encoder_probe_features.py.doc.md) (`--views lateral` và mặc định).
-Đọc kết quả: [`residual_stack.py`](residual_stack.py.doc.md). Test: `tests/test_residual_lateral.py`.
+Đọc kết quả: [`residual_stack.py`](../src/merit_cxr/training/r1/fit_fusion.py.doc.md). Test: `tests/test_residual_lateral.py`.

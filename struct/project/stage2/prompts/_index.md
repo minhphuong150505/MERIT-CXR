@@ -1,4 +1,19 @@
 > Source: `stage2/prompts/` (7 module)
+
+> ⚠ **Từ 0.2.0 (2026-12-05), 7 file trong thư mục này chỉ còn là shim** (`sys.modules` trỏ sang module mới; lệnh cũ vẫn chạy). Tài liệu chi tiết đã dời về đường dẫn mới, xem [D-032](../../_meta/DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05). Phần mô tả bên dưới viết trước refactor; link tới trang file đã được trỏ sang vị trí mới.
+
+Thư mục này không còn file nào chứa code thật.
+>
+> | Shim | Module thật |
+> |---|---|
+> | `builder.py` | [`src/merit_cxr/prompts/builder.py`](../../src/merit_cxr/prompts/builder.py.doc.md) |
+> | `ontology.py` | [`src/merit_cxr/prompts/ontology.py`](../../src/merit_cxr/prompts/ontology.py.doc.md) |
+> | `policies.py` | [`src/merit_cxr/prompts/policies.py`](../../src/merit_cxr/prompts/policies.py.doc.md) |
+> | `records.py` | [`src/merit_cxr/prompts/records.py`](../../src/merit_cxr/prompts/records.py.doc.md) |
+> | `schemas.py` | [`src/merit_cxr/prompts/schemas.py`](../../src/merit_cxr/prompts/schemas.py.doc.md) |
+> | `templates.py` | [`src/merit_cxr/prompts/templates.py`](../../src/merit_cxr/prompts/templates.py.doc.md) |
+> | `validation.py` | [`src/merit_cxr/prompts/validation.py`](../../src/merit_cxr/prompts/validation.py.doc.md) |
+
 > Status: ✅ ACTIVE
 > Last verified against source: 2026-08-12
 
@@ -29,13 +44,13 @@ record (native hoặc Q-Former)
 
 | File | Doc | Vai trò |
 |---|---|---|
-| `builder.py` (259) | [📄](builder.py.doc.md) | `PromptBuilder`, `fit_to_budget` |
-| `schemas.py` | [📄](schemas.py.doc.md) | 5 visual mode, `PartKind`, `PromptConfig` |
-| `policies.py` (205) | [📄](policies.py.doc.md) | Chính sách negative/uncertain/temporal |
-| `templates.py` | [📄](templates.py.doc.md) | Template + `template_hash()` |
-| `ontology.py` | [📄](ontology.py.doc.md) | 14 tên bệnh lý, mirror từ `fig9` nhưng torch-free |
-| `records.py` | [📄](records.py.doc.md) | `context_from_record` |
-| `validation.py` (208) | [📄](validation.py.doc.md) | Kiểm tra prompt hợp lệ |
+| `builder.py` (259) | [📄](../../src/merit_cxr/prompts/builder.py.doc.md) | `PromptBuilder`, `fit_to_budget` |
+| `schemas.py` | [📄](../../src/merit_cxr/prompts/schemas.py.doc.md) | 5 visual mode, `PartKind`, `PromptConfig` |
+| `policies.py` (205) | [📄](../../src/merit_cxr/prompts/policies.py.doc.md) | Chính sách negative/uncertain/temporal |
+| `templates.py` | [📄](../../src/merit_cxr/prompts/templates.py.doc.md) | Template + `template_hash()` |
+| `ontology.py` | [📄](../../src/merit_cxr/prompts/ontology.py.doc.md) | 14 tên bệnh lý, mirror từ `fig9` nhưng torch-free |
+| `records.py` | [📄](../../src/merit_cxr/prompts/records.py.doc.md) | `context_from_record` |
+| `validation.py` (208) | [📄](../../src/merit_cxr/prompts/validation.py.doc.md) | Kiểm tra prompt hợp lệ |
 | `__init__.py` | — | Re-export `PromptBuilder`, `load_prompt_config`, `contains_temporal_language`, … |
 
 ## Năm visual mode — và vì sao ranh giới quan trọng

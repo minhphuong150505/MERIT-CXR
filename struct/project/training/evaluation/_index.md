@@ -1,4 +1,29 @@
 > Source: `training/evaluation/` (18 file Python)
+
+> ⚠ **Từ 0.2.0 (2026-12-05), 17 file trong thư mục này chỉ còn là shim** (`sys.modules` trỏ sang module mới; lệnh cũ vẫn chạy). Tài liệu chi tiết đã dời về đường dẫn mới, xem [D-032](../../_meta/DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05). Phần mô tả bên dưới viết trước refactor; link tới trang file đã được trỏ sang vị trí mới.
+
+Thư mục này không còn file nào chứa code thật.
+>
+> | Shim | Module thật |
+> |---|---|
+> | `baselines.py` | [`src/merit_cxr/evaluation/baselines.py`](../../src/merit_cxr/evaluation/baselines.py.doc.md) |
+> | `bootstrap.py` | [`src/merit_cxr/evaluation/bootstrap.py`](../../src/merit_cxr/evaluation/bootstrap.py.doc.md) |
+> | `classification_metrics.py` | [`src/merit_cxr/evaluation/classification.py`](../../src/merit_cxr/evaluation/classification.py.doc.md) |
+> | `clinical.py` | [`src/merit_cxr/evaluation/chexbert.py`](../../src/merit_cxr/evaluation/chexbert.py.doc.md) |
+> | `config.py` | [`src/merit_cxr/evaluation/config.py`](../../src/merit_cxr/evaluation/config.py.doc.md) |
+> | `counterfactual.py` | [`src/merit_cxr/evaluation/counterfactual.py`](../../src/merit_cxr/evaluation/counterfactual.py.doc.md) |
+> | `error_analysis.py` | [`src/merit_cxr/evaluation/error_analysis.py`](../../src/merit_cxr/evaluation/error_analysis.py.doc.md) |
+> | `explanation_metrics.py` | [`src/merit_cxr/evaluation/explanation.py`](../../src/merit_cxr/evaluation/explanation.py.doc.md) |
+> | `generation_metrics.py` | [`src/merit_cxr/evaluation/nlg.py`](../../src/merit_cxr/evaluation/nlg.py.doc.md) |
+> | `paper_protocol.py` | [`src/merit_cxr/evaluation/paper_protocol.py`](../../src/merit_cxr/evaluation/paper_protocol.py.doc.md) |
+> | `perturbations.py` | [`src/merit_cxr/evaluation/perturbations.py`](../../src/merit_cxr/evaluation/perturbations.py.doc.md) |
+> | `report_writer.py` | [`src/merit_cxr/evaluation/tables.py`](../../src/merit_cxr/evaluation/tables.py.doc.md) |
+> | `schemas.py` | [`src/merit_cxr/schemas.py`](../../src/merit_cxr/schemas.py.doc.md) |
+> | `subgroup_analysis.py` | [`src/merit_cxr/evaluation/subgroup_analysis.py`](../../src/merit_cxr/evaluation/subgroup_analysis.py.doc.md) |
+> | `threshold_calibration.py` | [`src/merit_cxr/cues/calibrate.py`](../../src/merit_cxr/cues/calibrate.py.doc.md) |
+> | `view_keys.py` | [`src/merit_cxr/evaluation/view_keys.py`](../../src/merit_cxr/evaluation/view_keys.py.doc.md) |
+> | `visualization.py` | [`src/merit_cxr/evaluation/visualization.py`](../../src/merit_cxr/evaluation/visualization.py.doc.md) |
+
 > Status: ✅ ACTIVE
 > Last verified against source: 2026-09-29
 
@@ -41,19 +66,19 @@ Stage 1 checkpoint + split ───────────────► eval
 
 | Module | LOC | Doc | Vai trò |
 |---|---|---|---|
-| `schemas.py` | 334 | [📄](schemas.py.doc.md) | `ClassificationPredictions`, `load_generation_records`, `CLASS_NAMES` |
-| `classification_metrics.py` | 347 | [📄](classification_metrics.py.doc.md) | ★ Giao thức bài báo: weighted P/R/F1 ba lớp, F1 5 bệnh, AUROC theo lớp |
-| `threshold_calibration.py` | 160 | [📄](threshold_calibration.py.doc.md) | Ngưỡng theo (bệnh, lớp), Eq. 22 — **chỉ validation** |
-| `view_keys.py` | 160 | [📄](view_keys.py.doc.md) | Key frontal/lateral theo study, nhóm PL/F1/other, ghép lượt lateral với npz frontal (2026-11-04) |
-| `paper_protocol.py` | 139 | [📄](paper_protocol.py.doc.md) | Bảng 4 (CheXpert, Eq. 21) và Bảng 3 (CE) — hai chỗ nhị phân của bài báo |
-| `baselines.py` | 127 | [📄](baselines.py.doc.md) | Baseline ba lớp |
-| `bootstrap.py` | 221 | [📄](bootstrap.py.doc.md) | Khoảng tin cậy |
-| `generation_metrics.py` | 437 | [📄](generation_metrics.py.doc.md) | BLEU, ROUGE-L (tự implement), `normalize`, `tokenize` |
-| `error_analysis.py` | 356 | [📄](error_analysis.py.doc.md) | Per-sample; → `safety/claims.py` |
-| `subgroup_analysis.py` | 215 | [📄](subgroup_analysis.py.doc.md) | Phân tích theo nhóm |
-| `report_writer.py` | 423 | [📄](report_writer.py.doc.md) | Xuất markdown + json |
-| `clinical.py` | 185 | [📄](clinical.py.doc.md) | ⚠ Luôn báo unavailable — xem dưới |
-| `explanation_metrics.py` | — | [📄](explanation_metrics.py.doc.md) | Eq. (7)–(9), thuần NumPy; tách lung/bbox bắt buộc |
+| `schemas.py` | 334 | [📄](../../src/merit_cxr/schemas.py.doc.md) | `ClassificationPredictions`, `load_generation_records`, `CLASS_NAMES` |
+| `classification_metrics.py` | 347 | [📄](../../src/merit_cxr/evaluation/classification.py.doc.md) | ★ Giao thức bài báo: weighted P/R/F1 ba lớp, F1 5 bệnh, AUROC theo lớp |
+| `threshold_calibration.py` | 160 | [📄](../../src/merit_cxr/cues/calibrate.py.doc.md) | Ngưỡng theo (bệnh, lớp), Eq. 22 — **chỉ validation** |
+| `view_keys.py` | 160 | [📄](../../src/merit_cxr/evaluation/view_keys.py.doc.md) | Key frontal/lateral theo study, nhóm PL/F1/other, ghép lượt lateral với npz frontal (2026-11-04) |
+| `paper_protocol.py` | 139 | [📄](../../src/merit_cxr/evaluation/paper_protocol.py.doc.md) | Bảng 4 (CheXpert, Eq. 21) và Bảng 3 (CE) — hai chỗ nhị phân của bài báo |
+| `baselines.py` | 127 | [📄](../../src/merit_cxr/evaluation/baselines.py.doc.md) | Baseline ba lớp |
+| `bootstrap.py` | 221 | [📄](../../src/merit_cxr/evaluation/bootstrap.py.doc.md) | Khoảng tin cậy |
+| `generation_metrics.py` | 437 | [📄](../../src/merit_cxr/evaluation/nlg.py.doc.md) | BLEU, ROUGE-L (tự implement), `normalize`, `tokenize` |
+| `error_analysis.py` | 356 | [📄](../../src/merit_cxr/evaluation/error_analysis.py.doc.md) | Per-sample; → `safety/claims.py` |
+| `subgroup_analysis.py` | 215 | [📄](../../src/merit_cxr/evaluation/subgroup_analysis.py.doc.md) | Phân tích theo nhóm |
+| `report_writer.py` | 423 | [📄](../../src/merit_cxr/evaluation/tables.py.doc.md) | Xuất markdown + json |
+| `clinical.py` | 185 | [📄](../../src/merit_cxr/evaluation/chexbert.py.doc.md) | ⚠ Luôn báo unavailable — xem dưới |
+| `explanation_metrics.py` | — | [📄](../../src/merit_cxr/evaluation/explanation.py.doc.md) | Eq. (7)–(9), thuần NumPy; tách lung/bbox bắt buộc |
 
 ### Có điều kiện / chưa nối
 

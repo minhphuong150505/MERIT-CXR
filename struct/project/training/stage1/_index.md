@@ -1,4 +1,13 @@
 > Source: `training/stage1/`
+
+> ⚠ **Từ 0.2.0 (2026-12-05), 1 file trong thư mục này chỉ còn là shim** (`sys.modules` trỏ sang module mới; lệnh cũ vẫn chạy). Tài liệu chi tiết đã dời về đường dẫn mới, xem [D-032](../../_meta/DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05). Phần mô tả bên dưới viết trước refactor; link tới trang file đã được trỏ sang vị trí mới.
+
+Thư mục này không còn file nào chứa code thật.
+>
+> | Shim | Module thật |
+> |---|---|
+> | `lavis_loader.py` | [`src/merit_cxr/models/stage1.py`](../../src/merit_cxr/models/stage1.py.doc.md) |
+
 > Status: 🟡 CONDITIONAL — ★ ranh giới kiến trúc
 > Last verified against source: 2026-08-12
 
@@ -40,7 +49,7 @@ model/lavis/, mhcac/, vision_encoders/, biovil_t/
 
 | File | Doc | Vai trò |
 |---|---|---|
-| `lavis_loader.py` | [📄](lavis_loader.py.doc.md) | `build_cfg`, `build_stage1_model`, `make_stage1_loader`, `filter_state_dict_for_model`, `load_state_dict_materializing_meta` |
+| `lavis_loader.py` | [📄](../../src/merit_cxr/models/stage1.py.doc.md) | `build_cfg`, `build_stage1_model`, `make_stage1_loader`, `filter_state_dict_for_model`, `load_state_dict_materializing_meta` |
 | `__init__.py` | — | Docstring cảnh báo: import `training.stage1.lavis_loader` **tường minh**, đừng dựa vào package import |
 
 ## Main responsibilities

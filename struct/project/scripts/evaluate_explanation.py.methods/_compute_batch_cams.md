@@ -19,4 +19,4 @@ Hàm mở `torch.enable_grad()` rõ ràng và không được đặt dưới `no
 sang NumPy ngay sau đó. `model.zero_grad(set_to_none=True)` chỉ dọn state, không
 có backward/optimizer step.
 
-← [`methods`](./_index.md)
+← [`methods`](_index.md)

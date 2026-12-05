@@ -1,4 +1,17 @@
 > Source: `training/dataio/`
+
+> ⚠ **Từ 0.2.0 (2026-12-05), 5 file trong thư mục này chỉ còn là shim** (`sys.modules` trỏ sang module mới; lệnh cũ vẫn chạy). Tài liệu chi tiết đã dời về đường dẫn mới, xem [D-032](../../_meta/DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05). Phần mô tả bên dưới viết trước refactor; link tới trang file đã được trỏ sang vị trí mới.
+
+Thư mục này không còn file nào chứa code thật.
+>
+> | Shim | Module thật |
+> |---|---|
+> | `cue_override.py` | [`src/merit_cxr/cues/build.py`](../../src/merit_cxr/cues/build.py.doc.md) |
+> | `manifest.py` | [`src/merit_cxr/data/manifest.py`](../../src/merit_cxr/data/manifest.py.doc.md) |
+> | `oracle_cues.py` | [`src/merit_cxr/training/stage2/cue_sampling.py`](../../src/merit_cxr/training/stage2/cue_sampling.py.doc.md) |
+> | `study_context.py` | [`src/merit_cxr/data/context.py`](../../src/merit_cxr/data/context.py.doc.md) |
+> | `validate_manifest.py` | [`src/merit_cxr/data/validate_manifest.py`](../../src/merit_cxr/data/validate_manifest.py.doc.md) |
+
 > Status: ✅ ACTIVE
 > Last verified against source: 2026-08-12
 
@@ -24,11 +37,11 @@ train/val/test.csv ──► manifest.build_records() ──► list[dict] ─�
 
 | File | LOC | Doc | Vai trò |
 |---|---|---|---|
-| `manifest.py` | 255 | [📄](manifest.py.doc.md) | `build_records`, `assert_no_leakage`, `assert_columns`, `split_generated_report`, `SECTION_MODES` |
-| `validate_manifest.py` | — | [📄](validate_manifest.py.doc.md) | CLI kiểm tra invariant |
-| `study_context.py` | — | [📄](study_context.py.doc.md) | Bối cảnh prompt `paper_context`: INDICATION/HISTORY + FINDINGS lần chụp trước (2026-10-11) |
-| `oracle_cues.py` | — | [📄](oracle_cues.py.doc.md) | Cue train từ nhãn thật trộn MHCAC (`--train-cues oracle_mix`, 2026-10-11) |
-| `cue_override.py` | — | [📄](cue_override.py.doc.md) | Cue PL từ OFF + R1 lateral trên logit của bản ghi (`--cue-override*`, 2026-11-08) |
+| `manifest.py` | 255 | [📄](../../src/merit_cxr/data/manifest.py.doc.md) | `build_records`, `assert_no_leakage`, `assert_columns`, `split_generated_report`, `SECTION_MODES` |
+| `validate_manifest.py` | — | [📄](../../src/merit_cxr/data/validate_manifest.py.doc.md) | CLI kiểm tra invariant |
+| `study_context.py` | — | [📄](../../src/merit_cxr/data/context.py.doc.md) | Bối cảnh prompt `paper_context`: INDICATION/HISTORY + FINDINGS lần chụp trước (2026-10-11) |
+| `oracle_cues.py` | — | [📄](../../src/merit_cxr/training/stage2/cue_sampling.py.doc.md) | Cue train từ nhãn thật trộn MHCAC (`--train-cues oracle_mix`, 2026-10-11) |
+| `cue_override.py` | — | [📄](../../src/merit_cxr/cues/build.py.doc.md) | Cue PL từ OFF + R1 lateral trên logit của bản ghi (`--cue-override*`, 2026-11-08) |
 
 ## Main responsibilities
 

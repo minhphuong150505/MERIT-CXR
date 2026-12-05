@@ -322,7 +322,7 @@ Các config không có train/validation split; `active_encoders` chỉ zero span
 shared projection khi model ở `eval()`. Tên encoder lạ hoặc dùng ablation trong
 training đều fail-closed.
 
-Kết quả canonical: [`results/table5_encoder_ablation.json`](../results/table5_encoder_ablation.json.doc.md).
+Kết quả canonical: `results/table5_encoder_ablation.json` (đã xoá khỏi repo, còn trong git history).
 Threshold được calibrate duy nhất trên validation; cùng một file threshold được
 dùng cho bốn dòng. Đây là evaluation của checkpoint đã tồn tại, **không phải**
 bốn model encoder đơn được retrain.

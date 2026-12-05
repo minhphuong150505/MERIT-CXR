@@ -29,12 +29,12 @@ Quyết định phạm vi: [D-007](../../_meta/DECISIONS.md#d-007--độ-sâu-do
 
 | File | LOC | Doc | Vai trò |
 |---|---|---|---|
-| `models/blip2_models/blip2_qformer.py` | 1632 | [📄](models/blip2_models/blip2_qformer.py.doc.md) | ★ **Trung tâm Stage 1** — encoder, fusion, MHCAC, Q-Former, 12 loss, inference ablation |
-| `models/blip2_models/Qformer.py` | 1221 | [📄](models/blip2_models/Qformer.py.doc.md) | Q-Former (BERT + cross-attention) |
-| `runners/runner_base.py` | 1229 | [📄](runners/runner_base.py.doc.md) | ★ Train loop, epoch hook, checkpoint selection, early stopping, resume-in-place, freeze |
-| `data/ReportDataset.py` | 1130 | [📄](data/ReportDataset.py.doc.md) | ★ `MIMIC_CXR_Dataset`, study sampling, mask, collate |
-| `models/blip2_models/modeling_llama_imgemb.py` | 975 | [📄](models/blip2_models/modeling_llama_imgemb.py.doc.md) | Llama có inject image embedding (đường Vicuna) |
-| `tasks/image_text_pretrain.py` | 320 | [📄](tasks/image_text_pretrain.py.doc.md) | Task hook, gọi evaluator Stage 1 |
+| `models/blip2_models/blip2_qformer.py` | 1632 | [📄](../../third_party/lavis/models/blip2_models/blip2_qformer.py.doc.md) | ★ **Trung tâm Stage 1** — encoder, fusion, MHCAC, Q-Former, 12 loss, inference ablation |
+| `models/blip2_models/Qformer.py` | 1221 | [📄](../../third_party/lavis/models/blip2_models/Qformer.py.doc.md) | Q-Former (BERT + cross-attention) |
+| `runners/runner_base.py` | 1229 | [📄](../../third_party/lavis/runners/runner_base.py.doc.md) | ★ Train loop, epoch hook, checkpoint selection, early stopping, resume-in-place, freeze |
+| `data/ReportDataset.py` | 1130 | [📄](../../third_party/lavis/data/ReportDataset.py.doc.md) | ★ `MIMIC_CXR_Dataset`, study sampling, mask, collate |
+| `models/blip2_models/modeling_llama_imgemb.py` | 975 | [📄](../../third_party/lavis/models/blip2_models/modeling_llama_imgemb.py.doc.md) | Llama có inject image embedding (đường Vicuna) |
+| `tasks/image_text_pretrain.py` | 320 | [📄](../../third_party/lavis/tasks/image_text_pretrain.py.doc.md) | Task hook, gọi evaluator Stage 1 |
 
 ## Children — 18 file còn lại (mô tả một dòng)
 
@@ -49,11 +49,11 @@ Quyết định phạm vi: [D-007](../../_meta/DECISIONS.md#d-007--độ-sâu-do
 | `common/gradcam.py` | — | GradCAM (không dùng trong đường chính) | upstream |
 | `models/base_model.py` | 264 | `BaseModel`, `concat_all_gather` | upstream |
 | `models/blip2_models/blip2.py` | 324 | `Blip2Base` — `init_Qformer`, `init_vision_encoder`, `disabled_train` | ⚠ có (BioViL-T) |
-| `models/blip_models/blip_outputs.py` | 146 | [📄](models/blip_models/blip_outputs.py.doc.md) — `BlipOutput` có `loss_explanation` conditional | ⚠ có |
+| `models/blip_models/blip_outputs.py` | 146 | [📄](../../third_party/lavis/models/blip_models/blip_outputs.py.doc.md) — `BlipOutput` có `loss_explanation` conditional | ⚠ có |
 | `models/__init__.py` | 201 | Đăng ký model qua registry | ⚠ có |
 | `data/mimic_cxr_utils.py` | 80 | `view_id()`, `build_study_index()` | ⚠ mới |
-| `data/external_eval.py` | 197 | [📄](data/external_eval.py.doc.md) `datasets.mimic_cxr.external_eval`: CheXpert val → hai bảng MIMIC cho Bảng 4 | ⚠ mới 2026-10-16, opt-in; git-ignored dir → `git add -f` |
-| `data/chexpert_labels.py` | 170 | [📄](data/chexpert_labels.py.doc.md) `blank_label_policy`, ánh xạ nhãn CheXpert, join + cờ hợp lệ | ⚠ mới 2026-09-24; git-ignored dir → `git add -f` |
+| `data/external_eval.py` | 197 | [📄](../../third_party/lavis/data/external_eval.py.doc.md) `datasets.mimic_cxr.external_eval`: CheXpert val → hai bảng MIMIC cho Bảng 4 | ⚠ mới 2026-10-16, opt-in; git-ignored dir → `git add -f` |
+| `data/chexpert_labels.py` | 170 | [📄](../../third_party/lavis/data/chexpert_labels.py.doc.md) `blank_label_policy`, ánh xạ nhãn CheXpert, join + cờ hợp lệ | ⚠ mới 2026-09-24; git-ignored dir → `git add -f` |
 | `datasets/builders/base_dataset_builder.py` | 234 | Dựng dataset từ config | upstream |
 | `datasets/datasets/base_dataset.py` | — | `BaseDataset`, `collater` mặc định | upstream |
 | `datasets/datasets/caption_datasets.py` | 84 | Dataset caption | upstream |
@@ -124,7 +124,7 @@ Toàn bộ `pretraining/configs/*.yaml`. ⚠ `Config` merge **chỉ** ba block g
   Ghi nhận [I1](../../_meta/LEGACY_AND_OPTIONAL.md#-potential-issues--ghi-nhận-không-sửa).
 
 - **`runner_iter.py` không được dùng** — `train.py` dựng `RunnerBase` trực tiếp và
-  bỏ qua `get_runner_class`. Xem [trang đó](../../pretraining/train.py.methods/get_runner_class.md).
+  bỏ qua `get_runner_class`. Xem [trang đó](../../src/merit_cxr/training/stage1/trainer.py.methods/get_runner_class.md).
 
 - **`ReportDataset.py` chứa ba dataset**: `MIMIC_CXR_Dataset` (✅ dùng),
   `CheXpertDataset` và `IU_Xray_Dataset` (không được `train.py` dựng).

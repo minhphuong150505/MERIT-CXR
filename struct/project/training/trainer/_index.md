@@ -1,4 +1,14 @@
 > Source: `training/trainer/` (178 LOC)
+
+> ⚠ **Từ 0.2.0 (2026-12-05), 2 file trong thư mục này chỉ còn là shim** (`sys.modules` trỏ sang module mới; lệnh cũ vẫn chạy). Tài liệu chi tiết đã dời về đường dẫn mới, xem [D-032](../../_meta/DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05). Phần mô tả bên dưới viết trước refactor; link tới trang file đã được trỏ sang vị trí mới.
+
+Thư mục này không còn file nào chứa code thật.
+>
+> | Shim | Module thật |
+> |---|---|
+> | `checkpointing.py` | [`src/merit_cxr/runtime/checkpoints.py`](../../src/merit_cxr/runtime/checkpoints.py.doc.md) |
+> | `state.py` | [`src/merit_cxr/runtime/checkpoints.py`](../../src/merit_cxr/runtime/checkpoints.py.doc.md) |
+
 > Status: ❓ UNKNOWN — chưa có caller production
 > Last verified against source: 2026-08-12
 
@@ -42,8 +52,8 @@ Chưa nằm trong pipeline nào.
 
 | File | Doc | Nội dung |
 |---|---|---|
-| `checkpointing.py` | [📄](checkpointing.py.doc.md) | `CheckpointManager` — `save`, `load`, `is_resumable`, `subdir` last/best |
-| `state.py` | [📄](state.py.doc.md) | `TrainingState` (epoch, micro_step, global_step, best_score, lower_is_better, provenance), `RngSnapshot.capture/from_dict` |
+| `checkpointing.py` | [📄](../../src/merit_cxr/runtime/checkpoints.py.doc.md) | `CheckpointManager` — `save`, `load`, `is_resumable`, `subdir` last/best |
+| `state.py` | [📄](../../src/merit_cxr/runtime/checkpoints.py.doc.md) | `TrainingState` (epoch, micro_step, global_step, best_score, lower_is_better, provenance), `RngSnapshot.capture/from_dict` |
 
 ## Main responsibilities
 

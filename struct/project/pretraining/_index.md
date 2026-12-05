@@ -1,4 +1,17 @@
 > Source: `pretraining/`
+
+> ⚠ **Từ 0.2.0 (2026-12-05), 5 file trong thư mục này chỉ còn là shim** (`sys.modules` trỏ sang module mới; lệnh cũ vẫn chạy). Tài liệu chi tiết đã dời về đường dẫn mới, xem [D-032](../_meta/DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05). Phần mô tả bên dưới viết trước refactor; link tới trang file đã được trỏ sang vị trí mới.
+
+Thư mục này không còn file nào chứa code thật.
+>
+> | Shim | Module thật |
+> |---|---|
+> | `itc_gate.py` | [`src/merit_cxr/training/stage1/itc_gate.py`](../src/merit_cxr/training/stage1/itc_gate.py.doc.md) |
+> | `phases.py` | [`src/merit_cxr/training/stage1/phases.py`](../src/merit_cxr/training/stage1/phases.py.doc.md) |
+> | `precompute_features.py` | [`src/merit_cxr/inference/precompute_features.py`](../src/merit_cxr/inference/precompute_features.py.doc.md) |
+> | `retired_keys.py` | [`src/merit_cxr/training/stage1/retired_keys.py`](../src/merit_cxr/training/stage1/retired_keys.py.doc.md) |
+> | `train.py` | [`src/merit_cxr/training/stage1/trainer.py`](../src/merit_cxr/training/stage1/trainer.py.doc.md) |
+
 > Status: ✅ ACTIVE
 > Last verified against source: 2026-08-12
 
@@ -34,11 +47,11 @@ pretraining/  ──►  checkpoint_best.pth  ──►  training/  (chỉ mode 
 
 | File | Doc | Status | Vai trò |
 |---|---|---|---|
-| `train.py` | [📄](train.py.doc.md) | ✅ ★ | Entrypoint Stage 1 |
-| `precompute_features.py` | [📄](precompute_features.py.doc.md) | ✅ | Tính trước feature encoder đóng băng; cache anchor-only cho pha 1a (D-020) |
-| `phases.py` | [📄](phases.py.doc.md) | ✅ ★ | Lịch 3 pha của bài báo: `run.phases`, requires_grad theo pha, chuyển dần pha 1b (D-020) |
-| `itc_gate.py` | [📄](itc_gate.py.doc.md) | ✅ | Gate ITC dùng chung: `delta_nats` + R@1/R@5 so với kiểm định nhị thức |
-| `retired_keys.py` | [📄](retired_keys.py.doc.md) | ✅ | Từ chối khóa config nhị phân đã gỡ; bỏ head cũ khi load checkpoint (D-023) |
+| `train.py` | [📄](../src/merit_cxr/training/stage1/trainer.py.doc.md) | ✅ ★ | Entrypoint Stage 1 |
+| `precompute_features.py` | [📄](../src/merit_cxr/inference/precompute_features.py.doc.md) | ✅ | Tính trước feature encoder đóng băng; cache anchor-only cho pha 1a (D-020) |
+| `phases.py` | [📄](../src/merit_cxr/training/stage1/phases.py.doc.md) | ✅ ★ | Lịch 3 pha của bài báo: `run.phases`, requires_grad theo pha, chuyển dần pha 1b (D-020) |
+| `itc_gate.py` | [📄](../src/merit_cxr/training/stage1/itc_gate.py.doc.md) | ✅ | Gate ITC dùng chung: `delta_nats` + R@1/R@5 so với kiểm định nhị thức |
+| `retired_keys.py` | [📄](../src/merit_cxr/training/stage1/retired_keys.py.doc.md) | ✅ | Từ chối khóa config nhị phân đã gỡ; bỏ head cũ khi load checkpoint (D-023) |
 | `__init__.py` | — | ✅ | Rỗng; làm `pretraining` thành package để `python -m` chạy được |
 
 ### Subdirectories

@@ -1,4 +1,16 @@
 > Source: `mhcac/`
+
+> ⚠ **Từ 0.2.0 (2026-12-05), 4 file trong thư mục này chỉ còn là shim** (`sys.modules` trỏ sang module mới; lệnh cũ vẫn chạy). Tài liệu chi tiết đã dời về đường dẫn mới, xem [D-032](../_meta/DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05). Phần mô tả bên dưới viết trước refactor; link tới trang file đã được trỏ sang vị trí mới.
+
+Thư mục này không còn file nào chứa code thật.
+>
+> | Shim | Module thật |
+> |---|---|
+> | `explanation.py` | [`src/merit_cxr/models/mhcac/explanation.py`](../src/merit_cxr/models/mhcac/explanation.py.doc.md) |
+> | `loss.py` | [`src/merit_cxr/training/losses/stage1_losses.py`](../src/merit_cxr/training/losses/stage1_losses.py.doc.md) |
+> | `mhcac_12.py` | [`src/merit_cxr/models/mhcac/classifier.py`](../src/merit_cxr/models/mhcac/classifier.py.doc.md) |
+> | `view_fusion.py` | [`src/merit_cxr/models/fusion/view_fusion.py`](../src/merit_cxr/models/fusion/view_fusion.py.doc.md) |
+
 > Status: ✅ ACTIVE (4/18 file active hoặc conditional)
 > Last verified against source: 2026-08-13
 
@@ -49,10 +61,10 @@ trọng nhất của Stage 1.
 
 | File | Doc | Status | Vai trò |
 |---|---|---|---|
-| `mhcac_12.py` (471) | [📄](mhcac_12.py.doc.md) | ✅ | `AbnormalityClassificationModel` + 4 module phụ |
-| `explanation.py` (160) | [📄](explanation.py.doc.md) | 🟡 | Logit Difference Squared, Grad-CAM, explanation loss, warmup |
-| `loss.py` (628) | [📄](loss.py.doc.md) | ✅ | `ClassificationLoss`, `soft_target_kl_loss`, `MultiPositiveContrastiveLoss`, `view_consistency_loss`, `AbnormalitySpecificLoss`, `AttentionLoss` |
-| `view_fusion.py` | [📄](view_fusion.py.doc.md) | 🟡 | `ViewFusionModule`, `ViewFusionBlock` |
+| `mhcac_12.py` (471) | [📄](../src/merit_cxr/models/mhcac/classifier.py.doc.md) | ✅ | `AbnormalityClassificationModel` + 4 module phụ |
+| `explanation.py` (160) | [📄](../src/merit_cxr/models/mhcac/explanation.py.doc.md) | 🟡 | Logit Difference Squared, Grad-CAM, explanation loss, warmup |
+| `loss.py` (628) | [📄](../src/merit_cxr/training/losses/stage1_losses.py.doc.md) | ✅ | `ClassificationLoss`, `soft_target_kl_loss`, `MultiPositiveContrastiveLoss`, `view_consistency_loss`, `AbnormalitySpecificLoss`, `AttentionLoss` |
+| `view_fusion.py` | [📄](../src/merit_cxr/models/fusion/view_fusion.py.doc.md) | 🟡 | `ViewFusionModule`, `ViewFusionBlock` |
 | `__init__.py` | — | ✅ | **Rỗng** — mọi import phải nêu đủ tên module |
 | 13 file legacy | — | 🕰 | [LEGACY_AND_OPTIONAL.md](../_meta/LEGACY_AND_OPTIONAL.md#l1--mhcac-variants) |
 
@@ -147,8 +159,8 @@ Trong khối `model:` của run YAML:
 
 - [ARCHITECTURE.md §2.4](../_meta/ARCHITECTURE.md#24-mhcac--phân-loại-bất-thường)
 - [GLOSSARY: MHCAC](../_meta/GLOSSARY.md#mhcac) · [P/N/U](../_meta/GLOSSARY.md#pnu) · [Teacher/student](../_meta/GLOSSARY.md#teacherstudent)
-- [`blip2_qformer.py`](../model/lavis/models/blip2_models/blip2_qformer.py.doc.md)
-- [`explanation.py`](explanation.py.doc.md)
+- [`blip2_qformer.py`](../third_party/lavis/models/blip2_models/blip2_qformer.py.doc.md)
+- [`explanation.py`](../src/merit_cxr/models/mhcac/explanation.py.doc.md)
 - [`tests/_index.md`](../tests/_index.md)
 
 ← [Về HOME](../../HOME.md)

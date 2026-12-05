@@ -1,4 +1,14 @@
 > Source: `training/medgemma/`
+
+> ⚠ **Từ 0.2.0 (2026-12-05), 2 file trong thư mục này chỉ còn là shim** (`sys.modules` trỏ sang module mới; lệnh cũ vẫn chạy). Tài liệu chi tiết đã dời về đường dẫn mới, xem [D-032](../../_meta/DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05). Phần mô tả bên dưới viết trước refactor; link tới trang file đã được trỏ sang vị trí mới.
+
+Thư mục này không còn file nào chứa code thật.
+>
+> | Shim | Module thật |
+> |---|---|
+> | `capabilities.py` | [`src/merit_cxr/models/reporting/capabilities.py`](../../src/merit_cxr/models/reporting/capabilities.py.doc.md) |
+> | `soft_tokens.py` | [`src/merit_cxr/models/reporting/projector.py`](../../src/merit_cxr/models/reporting/projector.py.doc.md) |
+
 > Status: ✅ ACTIVE
 > Last verified against source: 2026-11-27
 
@@ -18,8 +28,8 @@ thật sự đa phương thức hay không. (`finding_tokens.py`, 13 finding tok
 
 | File | LOC | Doc | Status |
 |---|---|---|---|
-| `soft_tokens.py` | — | [📄](soft_tokens.py.doc.md) | 🟡 `SoftTokenEmbeddingWrapper`, `soft_token_bad_words_ids` |
-| `capabilities.py` | 221 | [📄](capabilities.py.doc.md) | ✅ Kiểm tra khả năng đa phương thức |
+| `soft_tokens.py` | — | [📄](../../src/merit_cxr/models/reporting/projector.py.doc.md) | 🟡 `SoftTokenEmbeddingWrapper`, `soft_token_bad_words_ids` |
+| `capabilities.py` | 221 | [📄](../../src/merit_cxr/models/reporting/capabilities.py.doc.md) | ✅ Kiểm tra khả năng đa phương thức |
 
 ## ⚠ `soft_tokens.py` — chỗ dễ sai nhất repository
 

@@ -1,4 +1,7 @@
 > Source: `local_config.py` (29 dòng)
+
+> ⚠ **0.2.0 (2026-12-05): `local_config.py` không còn đọc YAML lúc import.** Nó là wrapper lazy: mỗi lần truy cập `VIS_ROOT`, `PROCESSED_TRAIN_CSV`, ... gọi `merit_cxr.runtime.config.load_environment_paths()`. Hàm này đọc `$MERIT_CXR_PATHS_CONFIG`, rồi `configs/paths.yaml`, rồi `configs/env_config.yaml`; dùng PyYAML và tự giải `${paths.x}` (không còn OmegaConf). Thiếu file: import không lỗi, lỗi `FileNotFoundError` xảy ra lúc đọc thuộc tính. Khóa tùy chọn có mặc định (`processed_dir` = `<data_root>/processed/full_allviews_v2`, `processed_*_csv` = `<processed_dir>/<split>.csv`). Nội dung bên dưới mô tả bản trước 0.2.0. Xem [D-032](_meta/DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05).
+
 > Status: ✅ ACTIVE — ★
 > Last verified against source: 2026-08-12
 

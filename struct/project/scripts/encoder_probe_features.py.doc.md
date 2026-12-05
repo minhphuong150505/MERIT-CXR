@@ -25,7 +25,7 @@ dự đoán val của MHCAC.
 
 ## `--views lateral` (opt-in, 2026-11-04)
 Dataset dựng với `anchor_priority=[lateral, PA, AP]`; chỉ giữ study **PL** trong các study đã chọn
-(`lateral_selection` → [`view_keys`](../training/evaluation/view_keys.py.doc.md)). `keys.npy` khi đó là
+(`lateral_selection` → [`view_keys`](../src/merit_cxr/evaluation/view_keys.py.doc.md)). `keys.npy` khi đó là
 **key frontal-anchor** (key ghép với mọi npz frontal), `image_keys.npy` là key của chính ảnh lateral,
 `view_map.npz` là map của cả split. Kiểm tra: thứ tự study của index anchor-lateral trùng index mặc
 định; anchor lateral của từng study PL trùng lateral mà `max_aux_views=1` ghép; key ảnh của từng

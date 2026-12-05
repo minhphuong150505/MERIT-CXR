@@ -7,4 +7,4 @@ Giữ `active_encoders: [biovil]`, zero PubMedCLIP và SwinV2 sau shared project
 `run_name: ablation_biovil`; không có train/validation split. Table 5 ghi mean F1
 0.5249 trên full test split.
 
-← [`ablation/`](_index.md) · [`blip2_qformer.py`](../../../model/lavis/models/blip2_models/blip2_qformer.py.doc.md)
+← [`ablation/`](_index.md) · [`blip2_qformer.py`](../../../third_party/lavis/models/blip2_models/blip2_qformer.py.doc.md)

@@ -7,4 +7,4 @@ Giữ `active_encoders: [pubmedclip]`, zero BioViL-T và SwinV2. Không retrain.
 Kết quả năm pathology đều F1 0 vì không có positive prediction tại các threshold
 validation cố định; artifact ghi nhận nguyên trạng sau kiểm tra probability.
 
-← [`ablation/`](_index.md) · [`results`](../../../results/table5_encoder_ablation.md.doc.md)
+← [`ablation/`](_index.md) · `results/table5_*` (đã xoá khỏi repo, số còn trong git history)

@@ -94,7 +94,7 @@ model:
 | `model.loss.lambda_explanation` | Gate duy nhất của explanation loss; 0 tắt module/Grad-CAM |
 | `model.explanation.mask_cache_dir` | Cache private mà `ReportDataset` đọc theo split |
 | `save_freq: 5` | Checkpoint theo epoch mỗi 5 epoch; `0` → chỉ giữ best + last |
-| `selection_metric: loss` | Đã đổi từ `macro_auprc`. ⚠ thiên lệch về nhãn phổ biến; và đổi metric này lúc **resume** sẽ vô hiệu hoá `checkpoint_best` nếu không vá `best_agg_metric` — xem [`_load_checkpoint`](../../model/lavis/runners/runner_base.py.methods/_load_checkpoint.md)  |
+| `selection_metric: loss` | Đã đổi từ `macro_auprc`. ⚠ thiên lệch về nhãn phổ biến; và đổi metric này lúc **resume** sẽ vô hiệu hoá `checkpoint_best` nếu không vá `best_agg_metric` — xem [`_load_checkpoint`](../../third_party/lavis/runners/runner_base.py.methods/_load_checkpoint.md)  |
 | `batch_size_train: 8` + `accum_grad_iters: 8` | Effective batch = 64 |
 | `test_splits: [test]` | Được giữ ngoài chọn checkpoint; eval **một lần** sau train |
 

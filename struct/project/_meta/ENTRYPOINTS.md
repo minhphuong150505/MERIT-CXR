@@ -1,4 +1,7 @@
 > Source: mọi file có `if __name__ == "__main__"` + `Dockerfile`
+
+> ⚠ **0.2.0 (2026-12-05):** đường dẫn trong trang này là đường dẫn CŨ; code thật đã dời vào `src/merit_cxr/` và `third_party/lavis/`, đường dẫn cũ là shim. Ánh xạ: [D-032](DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05), `docs/migrations/PATH_MAPPING.md`, và cột "Thay cho" trong [`src/merit_cxr/_index.md`](../src/merit_cxr/_index.md).
+
 > Status: ✅ ACTIVE
 > Last verified against source: 2026-08-14
 
@@ -22,7 +25,7 @@ Phân loại: `PRIMARY` (đường chính) · `UTILITY` (hỗ trợ) · `EXPERIM
 | Pipeline | [P1](PIPELINES.md#p1--stage-1-pretraining) |
 | Args | `--cfg-path` (bắt buộc), `--local_rank`, `--options k=v …` |
 | Status | ✅ PRIMARY |
-| Doc | [`pretraining/train.py.doc.md`](../pretraining/train.py.doc.md) |
+| Doc | [`pretraining/train.py.doc.md`](../src/merit_cxr/training/stage1/trainer.py.doc.md) |
 
 Chạy plain với 1 GPU. `init_distributed_mode`
 đọc `RANK`/`WORLD_SIZE`/`LOCAL_RANK` do torchrun đặt.
@@ -36,7 +39,7 @@ Chạy plain với 1 GPU. `init_distributed_mode`
 | Args chính | `--pipeline-mode`, `--section-mode`, `--prompt-config`, `--checkpoint-root`, `--stage1-run`, `--stage1-config`, `--output-dir`, `--train-limit`/`--val-limit`/`--test-limit`, `--no-upload`, `--gcs-output` |
 | Args cũ | `--image-mode {native,qformer,both}` (alias, vẫn chạy) |
 | Status | ✅ PRIMARY |
-| Doc | [`training/run_medgemma_qlora.py.doc.md`](../training/run_medgemma_qlora.py.doc.md) |
+| Doc | [`training/run_medgemma_qlora.py.doc.md`](../src/merit_cxr/training/stage2/trainer.py.doc.md) |
 
 Chạy **trực tiếp bằng python**, không qua torchrun — Stage 2 là single-process.
 
@@ -55,7 +58,7 @@ trong đợt dọn repo về pipeline chính (OFF + residual R1). Xem git histor
 | Pipeline | [P3](PIPELINES.md#p3--preprocessing--dựng-split) |
 | Args thêm | `--views frontal`, `--limit-studies N` |
 | Status | ✅ PRIMARY |
-| Doc | [`preporcessing/preprocess_mimic_cxr.py.doc.md`](../preporcessing/preprocess_mimic_cxr.py.doc.md) |
+| Doc | [`preporcessing/preprocess_mimic_cxr.py.doc.md`](../src/merit_cxr/data/preprocessing/mimic_cxr.py.doc.md) |
 
 CPU-only, không đọc ảnh.
 

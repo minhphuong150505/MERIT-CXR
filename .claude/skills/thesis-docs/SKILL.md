@@ -86,6 +86,6 @@ print(re.findall(r'\b[ps]\d{7,8}\b', t)[:5])" dau_ra.docx      # phải in []
 Tài liệu đánh giá đầy đủ ngày 2026-09-13/14 (33 trang, hai giai đoạn, cắt bỏ, so sánh
 công trình liên quan) được dựng bằng một trình dựng riêng viết thẳng Python, trước khi có
 skill này: `Eval/thesis_eval_20260913/generator/` (`build.py`, `ch1_data.py`, `fmt.py`,
-`datastats.py`, `verified_refs.md`) cùng số liệu ở `Eval/thesis_eval_20260913/data/`. Chỉ có
+`datastats.py`, `verified_refs.md`) cùng số liệu (đã chuyển ngày 2026-12-05 ra `../_archive_eval_old_20261205/thesis_eval_20260913/data/`, ngoài repo). Số liệu chỉ có
 trên máy phát triển, không có trong git. Dùng nó làm mẫu khi tài liệu cần logic phức tạp hơn
 cú pháp của file nội dung, ví dụ bảng sinh theo vòng lặp từ nhiều file kết quả.

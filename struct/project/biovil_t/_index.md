@@ -1,4 +1,20 @@
 > Source: `biovil_t/`
+
+> ⚠ **Từ 0.2.0 (2026-12-05), 8 file trong thư mục này chỉ còn là shim** (`sys.modules` trỏ sang module mới; lệnh cũ vẫn chạy). Tài liệu chi tiết đã dời về đường dẫn mới, xem [D-032](../_meta/DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05). Phần mô tả bên dưới viết trước refactor; link tới trang file đã được trỏ sang vị trí mới.
+
+Thư mục này không còn file nào chứa code thật.
+>
+> | Shim | Module thật |
+> |---|---|
+> | `device.py` | [`src/merit_cxr/models/encoders/biovil_t/device.py`](../src/merit_cxr/models/encoders/biovil_t/device.py.doc.md) |
+> | `encoder.py` | [`src/merit_cxr/models/encoders/biovil_t/encoder.py`](../src/merit_cxr/models/encoders/biovil_t/encoder.py.doc.md) |
+> | `model.py` | [`src/merit_cxr/models/encoders/biovil_t/model.py`](../src/merit_cxr/models/encoders/biovil_t/model.py.doc.md) |
+> | `modules.py` | [`src/merit_cxr/models/encoders/biovil_t/modules.py`](../src/merit_cxr/models/encoders/biovil_t/modules.py.doc.md) |
+> | `pretrained.py` | [`src/merit_cxr/models/encoders/biovil_t/pretrained.py`](../src/merit_cxr/models/encoders/biovil_t/pretrained.py.doc.md) |
+> | `resnet.py` | [`src/merit_cxr/models/encoders/biovil_t/resnet.py`](../src/merit_cxr/models/encoders/biovil_t/resnet.py.doc.md) |
+> | `transformer.py` | [`src/merit_cxr/models/encoders/biovil_t/transformer.py`](../src/merit_cxr/models/encoders/biovil_t/transformer.py.doc.md) |
+> | `types.py` | [`src/merit_cxr/models/encoders/biovil_t/types.py`](../src/merit_cxr/models/encoders/biovil_t/types.py.doc.md) |
+
 > Status: ✅ ACTIVE
 > Last verified against source: 2026-08-12
 
@@ -44,14 +60,14 @@ Vì BioViL-T đã ra đúng 1408, `SharedVisualTokenProjector` cấp cho nó m�
 
 | File | Vai trò | Status |
 |---|---|---|
-| [`model.py`](model.py.doc.md) | `ImageModel` — model phân loại/encode cấp cao | ✅ |
-| [`encoder.py`](encoder.py.doc.md) | `ImageEncoder`, `MultiImageEncoder` — backbone + pooling | ✅ |
-| [`modules.py`](modules.py.doc.md) | `MLP`, `MultiTaskModel` và các head phụ | 🟡 |
-| [`resnet.py`](resnet.py.doc.md) | ResNet backbone có dilation | ✅ |
-| [`transformer.py`](transformer.py.doc.md) (266) | Transformer cho temporal/multi-image path | 🟡 |
-| [`pretrained.py`](pretrained.py.doc.md) | Tải weight `biovil_t_image_model_proj_size_128.pt` | ✅ |
-| [`types.py`](types.py.doc.md) | `ImageEncoderType`, kiểu dữ liệu | ✅ |
-| [`device.py`](device.py.doc.md) | Helper chọn device | ✅ |
+| [`model.py`](../src/merit_cxr/models/encoders/biovil_t/model.py.doc.md) | `ImageModel` — model phân loại/encode cấp cao | ✅ |
+| [`encoder.py`](../src/merit_cxr/models/encoders/biovil_t/encoder.py.doc.md) | `ImageEncoder`, `MultiImageEncoder` — backbone + pooling | ✅ |
+| [`modules.py`](../src/merit_cxr/models/encoders/biovil_t/modules.py.doc.md) | `MLP`, `MultiTaskModel` và các head phụ | 🟡 |
+| [`resnet.py`](../src/merit_cxr/models/encoders/biovil_t/resnet.py.doc.md) | ResNet backbone có dilation | ✅ |
+| [`transformer.py`](../src/merit_cxr/models/encoders/biovil_t/transformer.py.doc.md) (266) | Transformer cho temporal/multi-image path | 🟡 |
+| [`pretrained.py`](../src/merit_cxr/models/encoders/biovil_t/pretrained.py.doc.md) | Tải weight `biovil_t_image_model_proj_size_128.pt` | ✅ |
+| [`types.py`](../src/merit_cxr/models/encoders/biovil_t/types.py.doc.md) | `ImageEncoderType`, kiểu dữ liệu | ✅ |
+| [`device.py`](../src/merit_cxr/models/encoders/biovil_t/device.py.doc.md) | Helper chọn device | ✅ |
 | `__init__.py` | | ✅ |
 | `__pycache__/` | ⚠ **bị git track** — build artifact Py3.7/3.8 lọt vào repo | — |
 

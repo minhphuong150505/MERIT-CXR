@@ -1,4 +1,14 @@
 > Source: `runtime/` (3 file)
+
+> ⚠ **Từ 0.2.0 (2026-12-05), 2 file trong thư mục này chỉ còn là shim** (`sys.modules` trỏ sang module mới; lệnh cũ vẫn chạy). Tài liệu chi tiết đã dời về đường dẫn mới, xem [D-032](../_meta/DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05). Phần mô tả bên dưới viết trước refactor; link tới trang file đã được trỏ sang vị trí mới.
+
+Thư mục này không còn file nào chứa code thật.
+>
+> | Shim | Module thật |
+> |---|---|
+> | `budget.py` | [`src/merit_cxr/runtime/budget.py`](../src/merit_cxr/runtime/budget.py.doc.md) |
+> | `device.py` | [`src/merit_cxr/runtime/device.py`](../src/merit_cxr/runtime/device.py.doc.md) |
+
 > Status: ✅ ACTIVE
 > Last verified against source: 2026-08-12
 
@@ -17,8 +27,8 @@ device/dtype.
 
 | File | Doc | Vai trò |
 |---|---|---|
-| `budget.py` | [📄](budget.py.doc.md) | `BudgetState`, `BudgetExceeded` |
-| `device.py` | [📄](device.py.doc.md) | `DevicePlan`, `plan_device` |
+| `budget.py` | [📄](../src/merit_cxr/runtime/budget.py.doc.md) | `BudgetState`, `BudgetExceeded` |
+| `device.py` | [📄](../src/merit_cxr/runtime/device.py.doc.md) | `DevicePlan`, `plan_device` |
 | `__init__.py` | — | |
 
 ## `budget.py` — hai quyết định đáng chú ý

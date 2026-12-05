@@ -1,4 +1,16 @@
 > Source: `training/explainability/` (5 file Python, ~1.700 dòng)
+
+> ⚠ **Từ 0.2.0 (2026-12-05), 4 file trong thư mục này chỉ còn là shim** (`sys.modules` trỏ sang module mới; lệnh cũ vẫn chạy). Tài liệu chi tiết đã dời về đường dẫn mới, xem [D-032](../../_meta/DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05). Phần mô tả bên dưới viết trước refactor; link tới trang file đã được trỏ sang vị trí mới.
+
+Thư mục này không còn file nào chứa code thật.
+>
+> | Shim | Module thật |
+> |---|---|
+> | `attention_capture.py` | [`src/merit_cxr/explainability/attention_capture.py`](../../src/merit_cxr/explainability/attention_capture.py.doc.md) |
+> | `projection.py` | [`src/merit_cxr/explainability/projection.py`](../../src/merit_cxr/explainability/projection.py.doc.md) |
+> | `rollout.py` | [`src/merit_cxr/explainability/rollout.py`](../../src/merit_cxr/explainability/rollout.py.doc.md) |
+> | `sentence_attribution.py` | [`src/merit_cxr/explainability/sentence_attribution.py`](../../src/merit_cxr/explainability/sentence_attribution.py.doc.md) |
+
 > Status: ✅ ACTIVE — Chặng 1 xong và đã chạy trên GPU thật 2026-08-30
 > Last verified against source: 2026-08-30
 
@@ -50,11 +62,11 @@ không có nghĩa.
 
 | File | LOC | Doc | Status |
 |---|---|---|---|
-| `rollout.py` | 325 | [📄](rollout.py.doc.md) | ✅ Chefer rollout, **chỉ import `torch`** |
-| `projection.py` | 297 | [📄](projection.py.doc.md) | ✅ lưới đặc trưng → không gian ảnh, **chỉ import `torch`** |
-| `sentence_attribution.py` | 326 | [📄](sentence_attribution.py.doc.md) | ✅ tách câu, nhãn `lexicon_v1`, parse coverage |
+| `rollout.py` | 325 | [📄](../../src/merit_cxr/explainability/rollout.py.doc.md) | ✅ Chefer rollout, **chỉ import `torch`** |
+| `projection.py` | 297 | [📄](../../src/merit_cxr/explainability/projection.py.doc.md) | ✅ lưới đặc trưng → không gian ảnh, **chỉ import `torch`** |
+| `sentence_attribution.py` | 326 | [📄](../../src/merit_cxr/explainability/sentence_attribution.py.doc.md) | ✅ tách câu, nhãn `lexicon_v1`, parse coverage |
 | `__init__.py` | 34 | — | ✅ chỉ docstring, không import eager |
-| `attention_capture.py` | ~560 | [📄](attention_capture.py.doc.md) | ✅ module DUY NHẤT chạm model sống |
+| `attention_capture.py` | ~560 | [📄](../../src/merit_cxr/explainability/attention_capture.py.doc.md) | ✅ module DUY NHẤT chạm model sống |
 
 ## Vì sao chia module đúng theo lằn ranh này
 
@@ -84,12 +96,12 @@ Kế thừa nguyên quy tắc của `scripts/evaluate_explanation.py`:
 [`tests/explainability/`](../../tests/_index.md#nhóm-8--explainability-stage-2)
 — **149 test**, toàn bộ chạy CPU, `rc=0`. Phần GPU (4 góc hình học, triệt tiêu
 trên study thật) chưa tự động hoá — số liệu trong
-[`attention_capture.py.doc.md`](attention_capture.py.doc.md).
+[`attention_capture.py.doc.md`](../../src/merit_cxr/explainability/attention_capture.py.doc.md).
 
 ## Related documentation
 
 - [`training/`](../_index.md) — parent
-- [`training/medgemma/soft_tokens.py`](../medgemma/soft_tokens.py.doc.md) — nơi
+- [`training/medgemma/soft_tokens.py`](../../src/merit_cxr/models/reporting/projector.py.doc.md) — nơi
   32 soft token được thay vào embedding
 - [`scripts/evaluate_explanation.py`](../../scripts/_index.md) — XAI của Stage 1,
   nguồn của `_assert_private_output_location` và `_normalize_cam`

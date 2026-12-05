@@ -18,4 +18,4 @@ Bốn config cùng dựng checkpoint ba encoder đã train, rồi dùng `active_
 Tất cả chấm full 3.216-study test split bằng threshold calibrate trên validation.
 Hai dòng zero-F1 được giữ nguyên sau khi xác nhận ablation thực sự active.
 
-← [`pretraining/configs/`](../_index.md) · [`results/`](../../../results/_index.md)
+← [`pretraining/configs/`](../_index.md) · `results/` (đã xoá)
