@@ -1518,3 +1518,5 @@ lượt gần đây (MAIN, PAPER, OFFCTX, PAPERR1). Xoá khỏi git: `Eval/paper
 `Eval/heatmap`, `Eval/thesis_eval_20260913/data`, phần không track của `stage1_paper_20261006`) được CHUYỂN ra
 `../_archive_eval_old_20261205/` ngoài repo, không xoá. Commit thêm `Eval/vai_tro_lateral_20261107/` (đã quét định danh)
 và `docs/handoff/PLAN-2026-11-11-stage1-eval-operating-point.md`.
+
+**Bổ sung 2026-12-05 (quyết định của user):** (1) `README.md` giữ tiếng Anh từ 0.2.0, thay quy tắc "README tiếng Việt". (2) Xoá `requirements.txt`, `requirements-stage1.txt`, `requirements-stage2.txt` ở root: cùng danh sách gói và phiên bản với `environments/stage1.lock.txt` + `stage2.lock.txt` (đã so), chỉ khác là còn ghim torch 2.5.1 / torchvision 0.20.1 (sm_90). `scripts/vm_preflight.py` trỏ sang `environments/`.

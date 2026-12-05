@@ -1,4 +1,7 @@
 > Source: `pyproject.toml` (config)
+
+> ⚠ **0.2.0 (2026-12-05):** `pyproject.toml` giờ khai báo gói `merit-cxr` (src layout, dependency duy nhất PyYAML, entry point `merit-cxr`), cài bằng `pip install --no-deps --no-build-isolation -e .`. Pin runtime nằm ở `environments/{stage1,stage2,chexbert}.lock.txt`; các `requirements*.txt` cũ đã xoá. Phần dưới mô tả bản trước 0.2.0. Xem [D-032](_meta/DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05).
+
 > Status: 🧰 UTILITY
 > Last verified against source: 2026-08-12
 

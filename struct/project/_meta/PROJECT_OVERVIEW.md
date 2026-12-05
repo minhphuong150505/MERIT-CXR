@@ -213,7 +213,7 @@ từ ngữ, không đo đúng/sai y khoa.
 
 ### Hai virtual environment, không phải một
 
-`requirements-stage2.txt` include `requirements-stage1.txt` rồi thêm QLoRA
+`environments/stage2.lock.txt` include `environments/stage1.lock.txt` (thay `requirements*.txt` cũ, đã xoá 2026-12-05) rồi thêm QLoRA
 packages. Cloud setup khuyến nghị hai venv để cách ly workflow, dù pin hiện tại
 không xung đột nhau. `pyproject.toml` **cố ý khai báo zero runtime dependency** vì
 repo chưa phải package cài đặt và lock nằm theo workflow; file này chủ yếu cấu

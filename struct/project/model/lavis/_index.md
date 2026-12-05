@@ -82,7 +82,7 @@ Không có. Được `pretraining/train.py` và `training/stage1/lavis_loader.py
 ## Dependencies
 
 `torch`, `transformers`, `omegaconf`, `timm`, `torchvision`, `webdataset` ⚠ (cần
-runtime verification cho danh sách chính xác — xem `requirements-stage1.txt`).
+runtime verification cho danh sách chính xác — xem `environments/stage1.lock.txt`).
 
 Ngoài repo: `biovil_t/`, `vision_encoders/`, `mhcac/`, và **`training/evaluation/`**
 (import trễ, bên trong hàm, tại `tasks/image_text_pretrain.py:223,259`).

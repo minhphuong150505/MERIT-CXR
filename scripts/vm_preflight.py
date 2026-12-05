@@ -121,10 +121,10 @@ def check_imports(stage: str) -> None:
     optional_eval = ["nltk", "bert_score", "pycocoevalcap"]
     if stage in ("1", "both"):
         for m in stage1:
-            record(PASS if _spec(m) else WARN, f"[stage1] import {m}", "install requirements-stage1.txt" if not _spec(m) else "")
+            record(PASS if _spec(m) else WARN, f"[stage1] import {m}", "install environments/stage1.lock.txt" if not _spec(m) else "")
     if stage in ("2", "both"):
         for m in stage2:
-            record(PASS if _spec(m) else WARN, f"[stage2] import {m}", "install requirements-stage2.txt" if not _spec(m) else "")
+            record(PASS if _spec(m) else WARN, f"[stage2] import {m}", "install environments/stage2.lock.txt" if not _spec(m) else "")
     for m in optional_eval:
         if not _spec(m):
             record(WARN, f"[eval] optional {m}", "generation metrics reported as unavailable without it")

@@ -39,9 +39,8 @@ inside this directory.**
   `merit_cxr.runtime.config` (reads `$MERIT_CXR_PATHS_CONFIG`, then `configs/paths.yaml`, then `configs/env_config.yaml`;
   PyYAML, no OmegaConf); a missing file fails on attribute access, not on import. **Nothing of 0.2.0 has run on a GPU yet.**
 - Install from `environments/{stage1,stage2,chexbert}.lock.txt` (no torch pin; torch from cu129 first). The root
-  `requirements*.txt` are the OLD files and still pin torch 2.5.1 (sm_90) -- do not use them on the 5060 Ti.
-- ⚠ `README.md` was rewritten in ENGLISH by the refactor, against the "keep it in Vietnamese" rule below. Open question for
-  the user; do not silently translate or relabel either way.
+  `requirements*.txt` were REMOVED 2026-12-05 (same packages, but they pinned torch 2.5.1 = sm_90).
+- `README.md` is in ENGLISH since 0.2.0 -- user decision 2026-12-05. Keep it in English.
 - **Cleanup 2026-12-05 (user request):** kept every Stage-1 OFF vs main-pipeline comparison and the Stage-2 reports of the
   recent runs (MAIN, PAPER, OFFCTX, PAPERR1). Removed from git: `Eval/paper_metrics_20261005`, `Eval/eval_bundle_20260913`,
   `Eval/paper_compare_20260915`, `Eval/tong_hop_20261011`, `Eval/stage1_paper_20261006`, `scripts/pipeline_stage2_rest.sh`,
@@ -757,12 +756,12 @@ uv venv --seed ~/.venvs/meta-cxr-stage1-311 --python 3.11   # --seed or there is
 PY=~/.venvs/meta-cxr-stage1-311/bin/python
 $PY -m pip install torch==2.9.1 torchvision==0.24.1 \
     --index-url https://download.pytorch.org/whl/cu129
-grep -vE '^(torch|torchvision)==' requirements-stage1.txt > /tmp/req.txt
-$PY -m pip install -r /tmp/req.txt
+$PY -m pip install -r environments/stage2.lock.txt   # includes stage1.lock.txt; no torch pin
+$PY -m pip install --no-deps --no-build-isolation -e .   # see the 0.2.0 section on multiple checkouts
 ```
 
-⚠ **Do NOT `pip install -r requirements-stage1.txt` unfiltered.** Its header says
-"CUDA 12.4 wheel channel" and it pins `torch==2.5.1` / `torchvision==0.20.1` —
+⚠ **History: the root `requirements*.txt` (removed 2026-12-05) pinned `torch==2.5.1` / `torchvision==0.20.1`.**
+The `environments/*.lock.txt` that replace them carry the same packages and versions minus that pin. Never pin it back:
 kernels stop at **sm_90**, and this GPU is **sm_120**. That combination fails
 late, after the whole model has loaded, with `CUDA error: no kernel image is
 available for execution on the device`; and before that it fails more
@@ -1015,7 +1014,7 @@ deleted on 2026-08-13 to cut cost — the user trains locally. Do not reintroduc
 `cloud/`, `docs/cloud/`, GCS upload flows, or hardware-named configs. Anything
 in git history describing them is dead.
 
-`README.md` (Vietnamese) was rewritten on 2026-12-04 as the public MERIT-CXR project page: method,
+`README.md` (Vietnamese at the time; English since 0.2.0, user decision 2026-12-05) was rewritten on 2026-12-04 as the public MERIT-CXR project page: method,
 main-pipeline results, how to run. The old experiment log is `git show cb2844a:README.md`; keep new
 experiment logs out of the README. GPU evidence is limited: the tracked Table 5
 Stage-1 **inference-only encoder ablation** completed 4/4 configurations on the
@@ -1170,11 +1169,10 @@ python -m training.dataio.validate_manifest --section-mode findings_and_impressi
 
 Environments: the cloud setup recommends **two separate venvs** to isolate the
 Stage-1 workflow from the heavier Stage-2 QLoRA extras. The current lock files are
-additive, not conflicting: `requirements-stage2.txt` includes
-`requirements-stage1.txt` and adds accelerate/bitsandbytes/PEFT. `pyproject.toml`
-deliberately declares zero runtime dependencies; it exists for tooling config
-only, and the repo is not a src-layout package (modules import by path from the
-repo root).
+additive, not conflicting: `environments/stage2.lock.txt` includes
+`environments/stage1.lock.txt` and adds accelerate/bitsandbytes/PEFT (the root
+`requirements*.txt` were removed 2026-12-05). Since 0.2.0 the repo IS a src-layout package
+(`pyproject.toml`, only dependency PyYAML), installed with `pip install --no-deps -e .`.
 
 First run of anything: `cp configs/env_config.yaml.example configs/env_config.yaml`
 and fill in paths — `local_config.py` raises `FileNotFoundError` otherwise.
@@ -4618,7 +4616,7 @@ either of these two files claims, and update them **in the same commit** if so:
   used to reach it, change a default, or discover that a documented fact is
   false, fix it here. A stale line here misleads every future session.
 - **`README.md`** — what a human needs: pipeline status, install, how to run
-  each stage, what is and is not validated. Written in Vietnamese; keep it that
+  each stage, what is and is not validated. Written in English since 0.2.0 (user decision 2026-12-05); keep it that
   way.
 
 Rule of thumb: if a reader following these files would now do the wrong thing,

@@ -313,7 +313,6 @@ Meta-CXR-source/
 ├── local_config.py                 🕰 wrapper lazy → merit_cxr.runtime.config (đọc configs/paths.yaml hoặc env_config.yaml)
 ├── pyproject.toml                  🧰 gói merit-cxr 0.2.0 (src layout), dependency duy nhất PyYAML; cài -e --no-deps
 ├── environments/*.lock.txt         ✅ stage1 / stage2 / chexbert (không ghim torch — cài torch cu129 trước)
-├── requirements*.txt               🕰 bản cũ, còn ghim torch 2.5.1 (sm_90, không chạy trên 5060 Ti) — dùng environments/
 ├── .pre-commit-config.yaml         ✅ notebook privacy guard
 ├── .gitignore                      ✅ chặn dữ liệu/artifact nhạy cảm; không chặn struct/
 ├── README.md                       ✅ trang dự án (tiếng Anh từ 0.2.0), kết quả, cách chạy
@@ -408,9 +407,7 @@ Thư mục `results/` (Table 5 encoder ablation) không còn trong repo; số c�
 ### File ở root
 - [`local_config.py`](project/local_config.py.doc.md) — wrapper lazy, xem `merit_cxr.runtime.config`
 - [`pyproject.toml`](project/pyproject.toml.doc.md)
-- [`requirements-stage1.txt`](project/requirements-stage1.txt.doc.md) ·
-  [`requirements-stage2.txt`](project/requirements-stage2.txt.doc.md) ·
-  [`requirements.txt`](project/requirements.txt.doc.md) ·
+- `environments/{stage1,stage2,chexbert}.lock.txt` (thay cho `requirements*.txt`, đã xoá 2026-12-05) ·
   [`.pre-commit-config.yaml`](project/.pre-commit-config.yaml.doc.md)
 
 ### Không có documentation riêng
@@ -444,7 +441,7 @@ pip install -r environments/stage2.lock.txt          # stage1.lock.txt nếu ch�
 pip install --no-deps --no-build-isolation -e .     # BẮT BUỘC: mọi shim import merit_cxr
 ```
 
-CheXbert chạy trong venv riêng (`environments/chexbert.lock.txt`), venv đó cũng cần `pip install --no-deps -e .` vì `scripts/score_ce_chexbert.py` giờ là shim. ⚠ `requirements-stage1.txt` (cũ) ghim torch 2.5.1, kernel chỉ tới sm_90 — không dùng nó trên máy này.
+CheXbert chạy trong venv riêng (`environments/chexbert.lock.txt`), venv đó cũng cần `pip install --no-deps -e .` vì `scripts/score_ce_chexbert.py` giờ là shim. Các file `requirements*.txt` cũ (ghim torch 2.5.1, sm_90) đã xoá 2026-12-05.
 
 ---
 
