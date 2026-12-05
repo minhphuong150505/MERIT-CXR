@@ -35,14 +35,12 @@ try:
     from .report_parser import (
         clean_report_text,
         count_lexical_tokens,
-        extract_sections,
         get_target_text,
     )
 except ImportError:  # Direct execution: python preporcessing/preprocess_mimic_cxr.py
     from merit_cxr.data.preprocessing.report_parser import (  # type: ignore
         clean_report_text,
         count_lexical_tokens,
-        extract_sections,
         get_target_text,
     )
 
@@ -439,7 +437,7 @@ def main() -> None:
     print("\n=== image_path ===")
     merged["image_path"] = [
         build_image_path(s, st, d)
-        for s, st, d in zip(merged["subject_id"], merged["study_id"], merged["dicom_id"])
+        for s, st, d in zip(merged["subject_id"], merged["study_id"], merged["dicom_id"], strict=False)
     ]
     print(f"generated {len(merged)} relative image paths")
 

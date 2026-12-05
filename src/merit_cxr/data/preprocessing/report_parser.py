@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import re
 
-
 # Explicit names avoid treating short radiology sentences as section headers.
 SECTION_ALIASES = {
     "findings": "findings",
