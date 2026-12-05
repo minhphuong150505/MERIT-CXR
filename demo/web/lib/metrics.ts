@@ -14,9 +14,25 @@ export type MetricTable = {
   columns: MetricColumn[];
   rows: MetricRow[];
   caveat: string;
+  footnote?: string;
+};
+export type AblationRow = {
+  comparison: string;
+  bertscore_delta: string;
+  chexbert_micro_f1_14_delta: string;
+  conclusion: string;
+};
+export type Stage2Ablation = {
+  title: string;
+  subtitle: string;
+  rows: AblationRow[];
 };
 
-export const METRICS = raw as { stage1: MetricTable; stage2: MetricTable };
+export const METRICS = raw as {
+  stage1: MetricTable;
+  stage2: MetricTable;
+  stage2_ablation: Stage2Ablation;
+};
 
 export function formatMetric(value: number | null, decimals: number): string {
   return value === null ? "—" : value.toFixed(decimals);

@@ -9,8 +9,8 @@ const S1 = METRICS.stage1;
 const S2 = METRICS.stage2;
 const OURS_S1 = "OFF + R1 (MERIT-CXR)";
 const BASE_S1 = "OFF (baseline)";
-const OURS_S2 = "MERIT-CXR main pipeline";
-const PAPER_S2 = "META-CXR paper (reported)";
+const OURS_S2 = "(C) MERIT-CXR Full (c_r1_context)";
+const PAPER_S2 = "META-CXR (Paper)";
 
 const STEPS = [
   {

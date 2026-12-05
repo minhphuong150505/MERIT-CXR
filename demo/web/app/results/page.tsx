@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Info } from "@/components/icons";
 import { MetricChart } from "@/components/metric-chart";
 import { MetricTable } from "@/components/metric-table";
-import { METRICS, type MetricTable as Table } from "@/lib/metrics";
+import { METRICS, type MetricTable as Table, type Stage2Ablation } from "@/lib/metrics";
 
 export const metadata: Metadata = {
   title: "Results",
@@ -20,7 +20,69 @@ function Caveat({ children }: { children: ReactNode }) {
   );
 }
 
-function Block({ id, table, highlight, intro }: { id: string; table: Table; highlight: string; intro: string }) {
+function AblationTable({ ablation }: { ablation: Stage2Ablation }) {
+  return (
+    <div className="mt-4">
+      <div className="mb-3">
+        <h3 className="font-display text-xl font-medium text-ink">{ablation.title}</h3>
+        <p className="mt-1 font-mono text-xs text-muted">{ablation.subtitle}</p>
+      </div>
+      <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+        <table className="w-full min-w-[42rem] text-sm">
+          <caption className="sr-only">
+            {ablation.title}. {ablation.subtitle}.
+          </caption>
+          <thead className="bg-paper-2/60">
+            <tr>
+              <th scope="col" className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+                Comparison
+              </th>
+              <th scope="col" className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold tracking-[0.04em] text-muted">
+                BERTScore Delta
+              </th>
+              <th scope="col" className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold tracking-[0.04em] text-muted">
+                CheXbert Micro F1-14 Delta
+              </th>
+              <th scope="col" className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+                Conclusion
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {ablation.rows.map((row) => (
+              <tr key={row.comparison}>
+                <th scope="row" className="whitespace-nowrap px-4 py-3 text-left font-medium text-ink">
+                  {row.comparison}
+                </th>
+                <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular text-ink">
+                  {row.bertscore_delta}
+                </td>
+                <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular text-ink">
+                  {row.chexbert_micro_f1_14_delta}
+                </td>
+                <td className="px-4 py-3 text-ink-2">{row.conclusion}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function Block({
+  id,
+  table,
+  highlight,
+  intro,
+  children,
+}: {
+  id: string;
+  table: Table;
+  highlight: string;
+  intro: string;
+  children?: ReactNode;
+}) {
   return (
     <section aria-labelledby={id} className="scroll-mt-24">
       <div className="max-w-3xl">
@@ -36,6 +98,7 @@ function Block({ id, table, highlight, intro }: { id: string; table: Table; high
           <strong className="font-semibold">Caveat.</strong> {table.caveat}
         </Caveat>
         <MetricTable table={table} highlight={highlight} />
+        {children}
       </div>
     </section>
   );
@@ -62,9 +125,11 @@ export default function ResultsPage() {
         <Block
           id="stage2"
           table={METRICS.stage2}
-          highlight="MERIT-CXR main pipeline"
-          intro="Generated FINDINGS sections compared with the radiologist's text. CheXbert micro F1-14 measures whether the 14 findings mentioned in the generated text agree with the reference."
-        />
+          highlight="(C) MERIT-CXR Full (c_r1_context)"
+          intro="Generated FINDINGS sections compared across all four configurations from the README: the published META-CXR paper, (A) paper inputs without clinical context, (B) OFF with clinical indication, prior FINDINGS and the Stage-2 training bundle, and (C) adding R1 lateral-expert cues on top."
+        >
+          <AblationTable ablation={METRICS.stage2_ablation} />
+        </Block>
       </div>
     </div>
   );

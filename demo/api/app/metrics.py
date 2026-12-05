@@ -33,20 +33,31 @@ METRICS: dict = {
     },
     "stage2": {
         "title": "Stage 2 — FINDINGS report generation",
-        "split": "MIMIC-CXR test, n = 2,800",
-        "protocol": "beam 4 / length penalty 2",
+        "split": "MIMIC-CXR test, n = 2,800 valid FINDINGS",
+        "protocol": "beam 4 / length penalty 2.0",
         "columns": [
             {"key": "BLEU-1", "label": "BLEU-1", "decimals": 3},
             {"key": "BLEU-4", "label": "BLEU-4", "decimals": 3},
             {"key": "METEOR", "label": "METEOR", "decimals": 3},
             {"key": "ROUGE-L", "label": "ROUGE-L", "decimals": 3},
             {"key": "CIDEr", "label": "CIDEr", "decimals": 3},
-            {"key": "BERTScore", "label": "BERTScore", "decimals": 3},
-            {"key": "CheXbert micro F1-14", "label": "CheXbert micro F1-14", "decimals": 4},
+            {
+                "key": "BERTScore",
+                "label": "BERTScore (distilroberta-base, rescaled)",
+                "decimals": 3,
+            },
+            {"key": "CheXbert Micro F1-14", "label": "CheXbert Micro F1-14", "decimals": 3},
+            {
+                "key": "CheXbert Macro F1-14*",
+                "label": "CheXbert Macro F1-14 (*paper uses CheXpert labeler)",
+                "decimals": 3,
+            },
+            {"key": "CheXbert Micro F1-5", "label": "CheXbert Micro F1-5", "decimals": 3},
+            {"key": "CheXbert Macro F1-5", "label": "CheXbert Macro F1-5", "decimals": 3},
         ],
         "rows": [
             {
-                "model": "META-CXR paper (reported)",
+                "model": "META-CXR (Paper)",
                 "values": {
                     "BLEU-1": 0.390,
                     "BLEU-4": 0.102,
@@ -54,11 +65,44 @@ METRICS: dict = {
                     "ROUGE-L": 0.280,
                     "CIDEr": 0.291,
                     "BERTScore": 0.426,
-                    "CheXbert micro F1-14": None,
+                    "CheXbert Micro F1-14": None,
+                    "CheXbert Macro F1-14*": 0.428,
+                    "CheXbert Micro F1-5": None,
+                    "CheXbert Macro F1-5": None,
                 },
             },
             {
-                "model": "MERIT-CXR main pipeline",
+                "model": "(A) Paper Inputs (a_paper_inputs)",
+                "values": {
+                    "BLEU-1": 0.363,
+                    "BLEU-4": 0.100,
+                    "METEOR": 0.143,
+                    "ROUGE-L": 0.268,
+                    "CIDEr": 0.160,
+                    "BERTScore": 0.371,
+                    "CheXbert Micro F1-14": 0.493,
+                    "CheXbert Macro F1-14*": 0.318,
+                    "CheXbert Micro F1-5": 0.543,
+                    "CheXbert Macro F1-5": 0.475,
+                },
+            },
+            {
+                "model": "(B) OFF + Context (b_off_context)",
+                "values": {
+                    "BLEU-1": 0.441,
+                    "BLEU-4": 0.195,
+                    "METEOR": 0.193,
+                    "ROUGE-L": 0.357,
+                    "CIDEr": 0.431,
+                    "BERTScore": 0.469,
+                    "CheXbert Micro F1-14": 0.556,
+                    "CheXbert Macro F1-14*": 0.427,
+                    "CheXbert Micro F1-5": 0.599,
+                    "CheXbert Macro F1-5": 0.536,
+                },
+            },
+            {
+                "model": "(C) MERIT-CXR Full (c_r1_context)",
                 "values": {
                     "BLEU-1": 0.442,
                     "BLEU-4": 0.196,
@@ -66,13 +110,41 @@ METRICS: dict = {
                     "ROUGE-L": 0.358,
                     "CIDEr": 0.437,
                     "BERTScore": 0.471,
-                    "CheXbert micro F1-14": 0.5645,
+                    "CheXbert Micro F1-14": 0.565,
+                    "CheXbert Macro F1-14*": 0.427,
+                    "CheXbert Micro F1-5": 0.607,
+                    "CheXbert Macro F1-5": 0.536,
                 },
             },
         ],
         "caveat": (
-            "Not the paper's conditions — MERIT-CXR also reads the indication and the previous "
-            "study's FINDINGS. One seed."
+            "Non-equivalent comparison with META-CXR: (B) and (C) condition Stage 2 on clinical "
+            "indication and prior study FINDINGS, whereas META-CXR does not. Under the paper's "
+            "input configuration (A) without clinical context, our MedGemma 4B run scores lower "
+            "than the published META-CXR numbers. Do not interpret (C) vs. META-CXR as proof of a "
+            "stronger visual channel. One seed each."
         ),
+        "footnote": (
+            "*Paper uses the CheXpert labeler; MERIT-CXR uses CheXbert (f1chexbert), so Macro "
+            "F1-14 is an approximate comparison."
+        ),
+    },
+    "stage2_ablation": {
+        "title": "Paired Ablation Breakdown",
+        "subtitle": "n = 2,800 · Seed Noise Band: BERTScore 0.0054, CheXbert Micro F1-14 0.0192",
+        "rows": [
+            {
+                "comparison": "Stage-2 change bundle (B − A)",
+                "bertscore_delta": "+0.098 [+0.092, +0.104]",
+                "chexbert_micro_f1_14_delta": "+0.063 [+0.052, +0.074]",
+                "conclusion": "Clear gain, far above seed noise (measured as a bundle)",
+            },
+            {
+                "comparison": "Adding R1 cues (C − B)",
+                "bertscore_delta": "+0.002 [-0.001, +0.005]",
+                "chexbert_micro_f1_14_delta": "+0.008 [+0.001, +0.016]",
+                "conclusion": "Within single-seed noise band; not claimed as an NLG improvement",
+            },
+        ],
     },
 }

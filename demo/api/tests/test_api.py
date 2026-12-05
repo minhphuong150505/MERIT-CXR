@@ -59,8 +59,46 @@ def test_case_not_found(client):
 def test_metrics_shape(client):
     body = client.get("/api/metrics").json()
     assert body["stage1"]["rows"][1]["values"]["wF1"] == 0.793
-    assert body["stage2"]["rows"][0]["values"]["CheXbert micro F1-14"] is None
-    assert "Not the paper's conditions" in body["stage2"]["caveat"]
+
+    stage2 = body["stage2"]
+    row_names = [row["model"] for row in stage2["rows"]]
+    assert row_names == [
+        "META-CXR (Paper)",
+        "(A) Paper Inputs (a_paper_inputs)",
+        "(B) OFF + Context (b_off_context)",
+        "(C) MERIT-CXR Full (c_r1_context)",
+    ]
+
+    col_keys = [col["key"] for col in stage2["columns"]]
+    assert col_keys == [
+        "BLEU-1",
+        "BLEU-4",
+        "METEOR",
+        "ROUGE-L",
+        "CIDEr",
+        "BERTScore",
+        "CheXbert Micro F1-14",
+        "CheXbert Macro F1-14*",
+        "CheXbert Micro F1-5",
+        "CheXbert Macro F1-5",
+    ]
+
+    by_model = {row["model"]: row["values"] for row in stage2["rows"]}
+    assert by_model["META-CXR (Paper)"]["CheXbert Micro F1-14"] is None
+    assert by_model["META-CXR (Paper)"]["CheXbert Macro F1-14*"] == 0.428
+    assert by_model["(A) Paper Inputs (a_paper_inputs)"]["BERTScore"] == 0.371
+    assert by_model["(A) Paper Inputs (a_paper_inputs)"]["CheXbert Micro F1-14"] == 0.493
+    assert by_model["(B) OFF + Context (b_off_context)"]["BERTScore"] == 0.469
+    assert by_model["(B) OFF + Context (b_off_context)"]["CheXbert Micro F1-14"] == 0.556
+    assert by_model["(C) MERIT-CXR Full (c_r1_context)"]["BERTScore"] == 0.471
+    assert by_model["(C) MERIT-CXR Full (c_r1_context)"]["CheXbert Micro F1-14"] == 0.565
+    assert "Non-equivalent comparison with META-CXR" in stage2["caveat"]
+    assert stage2["footnote"]
+
+    ablation = body["stage2_ablation"]
+    assert len(ablation["rows"]) == 2
+    assert "B − A" in ablation["rows"][0]["comparison"]
+    assert "C − B" in ablation["rows"][1]["comparison"]
 
 
 def test_analyze_is_503_in_illustrative_mode(client):
