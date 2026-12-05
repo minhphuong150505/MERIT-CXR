@@ -6,7 +6,6 @@ import torch
 
 from mhcac.view_fusion import ViewFusionModule, real_aux_rows, scatter_aux_rows
 
-
 B, P, D = 3, 7, 32
 
 

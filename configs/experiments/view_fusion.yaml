@@ -1,0 +1,31 @@
+# Feature-level View Fusion ON experiment preset (research ablation).
+# Distinct from prediction-level R1 residual stacking (`c_r1_context.yaml`):
+# fuses anchor and auxiliary visual token streams inside Stage-1 via ViewFusionModule,
+# StreamAdapters, Multi-Positive Contrastive (MPC), and View Consistency losses.
+
+inherits:
+  - ../data/mimic_cxr.yaml
+  - ../models/stage1_encoders.yaml
+  - ../models/stage1_mhcac.yaml
+  - ../evaluation/classification.yaml
+
+experiment:
+  name: view_fusion
+  description: "Feature-level early multi-view ViewFusionModule (ON) ablation in Stage 1"
+  uses_r1: false
+  uses_view_fusion: true
+  uses_clinical_context: false
+
+stage1:
+  base_cfg_path: pretraining/configs/mimic_cxr_full.yaml
+  seed: 42
+  phases: [phase1a, phase1b, phase1c]
+  multi_view: true
+  options:
+    - run.phases.phase1b.epochs=5
+    - run.phases.phase1b.model.multi_view=true
+    - run.phases.phase1b.model.loss.lambda_mpc=0.02
+    - run.phases.phase1b.model.loss.lambda_view_consistency=0.05
+    - run.phases.phase1c.model.multi_view=true
+    - run.phases.phase1c.model.loss.lambda_mpc=0.02
+    - run.phases.phase1c.model.loss.lambda_view_consistency=0.05

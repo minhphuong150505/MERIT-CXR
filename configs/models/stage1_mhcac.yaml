@@ -1,0 +1,23 @@
+# Stage-1 META-Former (Q-Former, 32 visual tokens) and MHCAC (3-class, 14 findings).
+
+model:
+  meta_former:
+    num_query_token: 32
+    cross_attention_freq: 2
+    max_txt_len: 256
+    qformer_grad_checkpointing: true
+  mhcac:
+    embed_dim: 768
+    num_abnormalities: 14
+    num_classes: 3
+    num_layers: 6
+    num_common_tokens: 8
+    visual_dim: 1408
+    blank_label_policy: negative
+    excluded_labels: []
+  losses:
+    itc_style: siglip
+    lambda_cls: 1.0
+    lambda_mhcac_contrastive: 0.3
+    lambda_orthogonality: 0.7
+    lambda_sparsity: 0.3

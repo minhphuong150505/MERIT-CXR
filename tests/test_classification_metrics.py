@@ -284,5 +284,5 @@ def test_precomputed_decisions_match_cutpoints_and_are_exclusive():
     assert via_cut == via_dec
     with pytest.raises(ValueError):
         evaluate_classification(preds, cutpoints=cut, decisions=dec)
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError):
         evaluate_classification(preds, decisions=dec[:, :1])

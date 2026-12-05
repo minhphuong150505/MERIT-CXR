@@ -143,7 +143,7 @@ def test_train_fine_accepts_save_every_updates():
 
     source = (
         Path(__file__).resolve().parents[1]
-        / "training" / "train_eval_figure9_llm_variants_200.py"
+        / "src" / "merit_cxr" / "models" / "reporting" / "medgemma.py"
     ).read_text(encoding="utf-8")
     tree = ast.parse(source)
     fn = next(
@@ -160,7 +160,7 @@ def test_the_recovery_save_is_marked_in_progress():
 
     source = (
         Path(__file__).resolve().parents[1]
-        / "training" / "train_eval_figure9_llm_variants_200.py"
+        / "src" / "merit_cxr" / "models" / "reporting" / "medgemma.py"
     ).read_text(encoding="utf-8")
     block = source[source.index("if save_every_updates and global_step"):]
     block = block[: block.index("print(")]
@@ -171,6 +171,7 @@ def test_the_default_keeps_the_old_behaviour():
     from pathlib import Path
 
     source = (
-        Path(__file__).resolve().parents[1] / "training" / "run_medgemma_qlora.py"
+        Path(__file__).resolve().parents[1]
+        / "src" / "merit_cxr" / "training" / "stage2" / "trainer.py"
     ).read_text(encoding="utf-8")
     assert '"--save-every-updates", type=int, default=0' in source

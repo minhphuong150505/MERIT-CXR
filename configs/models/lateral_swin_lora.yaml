@@ -1,0 +1,20 @@
+# R1 Lateral Expert model architecture (MedCLIP Swin-Tiny + LoRA + attention pooling).
+# Feeds prediction-level residual stacking (NOT feature-level View Fusion).
+
+model:
+  backbone: medclip_swin_tiny
+  model_name: microsoft/swin-tiny-patch4-window7-224
+  image_size: 224
+  num_findings: 14
+  num_classes: 3
+  lora:
+    rank: 8
+    alpha: 16.0
+    dropout: 0.05
+    stages: [2, 3]
+  fusion:
+    type: r1_prediction_level_residual
+    formula: "z_f = log(p_off) + a_f * log(p_lateral) + b_f"
+    a_bounds: [0.0, 3.0]
+    l2_lambda: 0.01
+    missing_lateral_policy: keep_off_bit_identical

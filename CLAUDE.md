@@ -81,6 +81,11 @@ every CI excludes 0 and both exceed the Stage-2 NB many times over -- but the pa
 lr 3e-4, cutpoint cues) are NOT separated. **R1's share (MAIN - OFFCTX, beam): indistinguishable** -- BERTScore +0.0019
 [-0.0014, +0.0050], CheXbert micro F1-14 +0.0083 [+0.0010, +0.0156] (CI excludes 0 but below NB 0.0192, one seed). Do not claim R1
 improves the reports. D-031 unchanged. Plan + report: `docs/handoff/PLAN-2026-12-01-stage2-off-context.md`.
+🧪 **Stage 2 with the PAPER's configuration on OFF + R1 ("PAPERR1", user-approved 2026-12-04, launched that day,
+`~/s2paperr1_20261204/`):** every flag of the 2026-11-30 PAPER run, only the PL studies' cues change (Eq. 22 on OFF + R1), so
+PAPERR1 - PAPER isolates R1 without context. New opt-in: `--cue-override*` also accepts `--cue-rule paper_thresholds` with an npz
+from `scripts/r1_eq22_cues.py` (copies the R1 recipe bit for bit, refits Eq. 22 on val PL; `load_override` refuses an npz built for
+the other rule). Rule fixed beforehand, results: `docs/handoff/PLAN-2026-12-04-stage2-paper-r1.md`.
 ⚠ The `mimic_cxr_full.yaml` edit changes its size/mtime, so in a checkout that pulls it the Stage-2
 `cohort_id` and the `oracle_mix` draw change (the mtime trap below); the user accepted this.
 ✅ **Verified on the training host 2026-11-27** (`~/d029check_20261127/`, fresh clone of `53b86b2` at
@@ -3857,8 +3862,9 @@ gains are exactly where "was it mentioned" carries the signal — `No Finding`
 +0.2603, `Pleural Other` +0.2501, `Fracture` +0.1798, `Support Devices` +0.0948
 — and those first three are precisely the labels that are degenerate under
 `masked_polarity`. `micro_auroc` goes 0.6384 -> 0.8183, `macro_specificity`
-0.6359 -> 0.8214. Per-label table: `Eval/stage1_test/mention_gate_contribution.csv`
-(tracked since 2026-10-16; its `.npz`/`.png` stay ignored).
+0.6359 -> 0.8214. The per-label table `Eval/stage1_test/mention_gate_contribution.csv`
+is available in Git history alongside the legacy tables under `Eval/stage1_test_02/`
+and `Eval/stage1_test_03/`.
 
 ⚠ `m` is **not** a calibrated mention probability — the gate trains with
 inverse-frequency weights (`n_not_mentioned / n_mentioned x kappa_gate`, kappa 2,

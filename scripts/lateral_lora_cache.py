@@ -85,9 +85,9 @@ def main(argv=None) -> int:
         raise SystemExit("Step 3 caches the whole test split; --limit is refused")
 
     import torch
+    from model.lavis.data.mimic_cxr_utils import build_study_index
     from torch.utils.data import DataLoader
 
-    from model.lavis.data.mimic_cxr_utils import build_study_index
     from training.evaluation.schemas import build_sample_keys
     from training.evaluation.view_keys import DEFAULT_PRIORITY
     from training.run_context import Stage1Context

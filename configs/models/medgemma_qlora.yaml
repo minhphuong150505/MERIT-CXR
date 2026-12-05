@@ -1,0 +1,17 @@
+# Stage-2 MedGemma 1.5 4B reporting model (4-bit NF4 + QLoRA + linear visual projector).
+
+model:
+  base_model_id: google/medgemma-1.5-4b-it
+  quantize_4bit: true
+  quant_type: nf4
+  compute_dtype: bfloat16
+  num_visual_tokens: 32
+  lora:
+    rank: 8
+    alpha: 16
+    target_tower: language_only
+  generation:
+    num_beams: 4
+    length_penalty: 2.0
+    max_new_tokens: 256
+    do_sample: false

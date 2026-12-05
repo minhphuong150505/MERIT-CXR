@@ -274,7 +274,7 @@ def test_text_only_ablation_needs_no_stage1():
 # --------------------------------------------------------------------------
 
 
-FIG9 = REPO_ROOT / "training" / "train_eval_figure9_llm_variants_200.py"
+FIG9 = REPO_ROOT / "src" / "merit_cxr" / "models" / "reporting" / "medgemma.py"
 
 
 def test_no_except_falls_through_to_causal_lm():

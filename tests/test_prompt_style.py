@@ -7,7 +7,6 @@ source with ``ast`` and executed on their own -- they are pure string code.
 
 from __future__ import annotations
 
-import ast
 from pathlib import Path
 
 import pytest
@@ -39,22 +38,25 @@ GROUPS = {
 
 
 def _prompt_namespace() -> dict:
-    tree = ast.parse(FIG9.read_text(encoding="utf-8"))
-    wanted_funcs = {"format_findings", "build_instruction"}
-    wanted_names = {"PROMPT_STYLE_FINE", "PROMPT_STYLE_PAPER", "PROMPT_STYLE_PAPER_CONTEXT",
-                    "LEGACY_PROMPT_STYLES", "PAPER_PROMPT_STYLES"}
-    nodes = [
-        node for node in tree.body
-        if (isinstance(node, ast.FunctionDef) and node.name in wanted_funcs)
-        or (
-            isinstance(node, ast.Assign)
-            and any(isinstance(t, ast.Name) and t.id in wanted_names for t in node.targets)
-        )
-    ]
-    assert len(nodes) == 7, "the prompt helpers moved; update this test"
-    namespace: dict = {}
-    exec(compile(ast.Module(body=nodes, type_ignores=[]), str(FIG9), "exec"), namespace)
-    return namespace
+    from merit_cxr.cues.rules import format_findings
+    from merit_cxr.prompts.paper_templates import (
+        LEGACY_PROMPT_STYLES,
+        PAPER_PROMPT_STYLES,
+        PROMPT_STYLE_FINE,
+        PROMPT_STYLE_PAPER,
+        PROMPT_STYLE_PAPER_CONTEXT,
+        build_instruction,
+    )
+
+    return {
+        "format_findings": format_findings,
+        "build_instruction": build_instruction,
+        "PROMPT_STYLE_FINE": PROMPT_STYLE_FINE,
+        "PROMPT_STYLE_PAPER": PROMPT_STYLE_PAPER,
+        "PROMPT_STYLE_PAPER_CONTEXT": PROMPT_STYLE_PAPER_CONTEXT,
+        "LEGACY_PROMPT_STYLES": LEGACY_PROMPT_STYLES,
+        "PAPER_PROMPT_STYLES": PAPER_PROMPT_STYLES,
+    }
 
 
 def _reference_instruction() -> str:

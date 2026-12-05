@@ -1,0 +1,28 @@
+# Stage-1 vision encoder suite (BioViL-T + PubMedCLIP + MedCLIP-Swin = 296 visual tokens).
+
+model:
+  encoders:
+    biovil:
+      enabled: true
+      image_size: 448
+      num_tokens: 196
+      dim: 1408
+    pubmedclip:
+      enabled: true
+      image_size: 224
+      preprocess: native
+      num_tokens: 50
+      dim: 768
+    swin:
+      enabled: true
+      backend: medclip
+      model_name: microsoft/swin-tiny-patch4-window7-224
+      image_size: 224
+      num_tokens: 50
+      frozen: true
+      normalize: false
+    raddino:
+      enabled: false
+  shared_visual_dim: 1408
+  total_visual_tokens: 296
+  feature_mask_ratio: 0.1

@@ -1,29 +1,42 @@
-from pathlib import Path
-from omegaconf import OmegaConf
+"""Backward-compatibility wrapper for legacy ``local_config`` imports.
 
-_CONFIG_PATH = Path(__file__).parent / "configs" / "env_config.yaml"
+.. deprecated:: 0.2.0
+    Use ``merit_cxr.runtime.config.load_environment_paths()`` instead.
 
-if not _CONFIG_PATH.exists():
-    raise FileNotFoundError(
-        f"env_config.yaml not found at {_CONFIG_PATH}. "
-        "Copy configs/env_config.yaml.example to configs/env_config.yaml and fill in your paths."
-    )
+Paths are resolved lazily on attribute access so importing this module on a
+CPU/CI machine without private ``configs/paths.yaml`` or
+``configs/env_config.yaml`` does not fail eagerly.
+"""
 
-_cfg = OmegaConf.to_container(OmegaConf.load(str(_CONFIG_PATH)), resolve=True)
+from __future__ import annotations
 
-PATH_TO_MIMIC_CXR = _cfg["paths"]["data_root"]
-VIS_ROOT          = _cfg["paths"]["mimic_cxr_jpg_root"]
-SPLIT_CSV         = _cfg["paths"]["split_csv"]
-REPORTS_CSV       = _cfg["paths"]["reports_csv"]
-CHEXPERT_CSV      = _cfg["paths"]["chexpert_csv"]
-METADATA_CSV      = _cfg["paths"]["metadata_csv"]
-PROCESSED_TRAIN_CSV = _cfg["paths"]["processed_train_csv"]
-PROCESSED_VAL_CSV   = _cfg["paths"]["processed_val_csv"]
-PROCESSED_TEST_CSV  = _cfg["paths"]["processed_test_csv"]
-OUTPUT_DIR        = _cfg["paths"]["output_dir"]
+from merit_cxr.runtime.config import load_environment_paths
 
-JAVA_HOME         = _cfg["java"]["home"]
-JAVA_PATH         = _cfg["java"]["path"]
+_LEGACY_KEYS = frozenset(
+    {
+        "PATH_TO_MIMIC_CXR",
+        "VIS_ROOT",
+        "SPLIT_CSV",
+        "REPORTS_CSV",
+        "CHEXPERT_CSV",
+        "METADATA_CSV",
+        "PROCESSED_TRAIN_CSV",
+        "PROCESSED_VAL_CSV",
+        "PROCESSED_TEST_CSV",
+        "OUTPUT_DIR",
+        "JAVA_HOME",
+        "JAVA_PATH",
+        "WANDB_ENTITY",
+        "WANDB_PROJECT",
+    }
+)
 
-WANDB_ENTITY      = _cfg["wandb"]["entity"]
-WANDB_PROJECT     = _cfg["wandb"]["project"]
+
+def __getattr__(name: str) -> str:
+    if name in _LEGACY_KEYS:
+        return load_environment_paths().as_legacy_globals()[name]
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__() -> list[str]:
+    return sorted(_LEGACY_KEYS)

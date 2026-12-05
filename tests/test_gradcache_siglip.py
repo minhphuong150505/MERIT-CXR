@@ -97,6 +97,7 @@ def _tiny_model(itc_loss="sigmoid", checkpointing=False, chunk=0, dropout=0.0,
     try:
         from model.lavis.models.blip2_models.blip2_qformer import Blip2Qformer
         from model.lavis.models.blip2_models.Qformer import BertConfig, BertLMHeadModel
+
         from vision_encoders.shared_visual_tokens import SharedVisualTokens
     except Exception as exc:
         pytest.skip(f"Q-Former stack not importable here ({type(exc).__name__})")

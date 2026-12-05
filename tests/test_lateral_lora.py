@@ -10,9 +10,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 import torch
+from model.lavis.data.mimic_cxr_utils import build_study_index
 from torch import nn
 
-from model.lavis.data.mimic_cxr_utils import build_study_index
 from training.evaluation.schemas import build_sample_keys
 from training.evaluation.view_keys import DEFAULT_PRIORITY, PL, build_view_map
 from vision_encoders.lora import (

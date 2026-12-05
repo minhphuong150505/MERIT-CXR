@@ -1,0 +1,22 @@
+# Stage-1 classification evaluation protocol (META-CXR paper protocol: 3-class argmax).
+
+evaluation:
+  task: classification
+  decision_rule: argmax
+  num_classes: 3
+  class_names: [negative, positive, uncertain]
+  metrics:
+    - weighted_precision
+    - weighted_recall
+    - weighted_f1
+    - mean_weighted_f1_5
+    - macro_recall
+    - auroc_negative_mean
+    - auroc_positive_mean
+    - auroc_uncertain_mean
+    - auroc_mean
+  bootstrap:
+    enabled: true
+    samples: 1000
+    confidence: 0.95
+    seed: 42

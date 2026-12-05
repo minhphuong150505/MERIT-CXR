@@ -1,0 +1,7 @@
+# Clinical efficacy evaluation environment (CheXbert via f1chexbert).
+# Keep isolated from Stage-1/Stage-2 because f1chexbert pins older transformers
+# and requires the separately licensed CheXbert checkpoint.
+f1chexbert==0.0.2
+pandas==2.2.3
+numpy==1.26.4
+tqdm==4.67.1

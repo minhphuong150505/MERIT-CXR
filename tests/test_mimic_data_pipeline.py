@@ -8,9 +8,8 @@ the training environment's Torch/Pandas stack.
 from __future__ import annotations
 
 import importlib.util
-from pathlib import Path
 import unittest
-
+from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -24,7 +23,7 @@ def load_module(name: str, relative_path: str):
 
 
 parser = load_module("mimic_report_parser", "preporcessing/mimic_report_parser.py")
-sampling = load_module("mimic_cxr_utils", "model/lavis/data/mimic_cxr_utils.py")
+sampling = load_module("mimic_cxr_utils", "third_party/lavis/data/mimic_cxr_utils.py")
 
 
 class FindingsAndImpressionTargetTest(unittest.TestCase):

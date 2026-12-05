@@ -66,6 +66,7 @@ tích prompt, chẩn đoán kiến trúc, và guard quyền riêng tư.
 | `residual_stack.py` | [📄](residual_stack.py.doc.md) | 🔬 | Residual R1 ở lớp đầu ra trên OFF đóng băng, cross-fit val, D1/D2/D3, NB, verdict (2026-11-04) |
 | `residual_pooled_calibration.py` | [📄](residual_pooled_calibration.py.doc.md) | 🔬 | Vì sao R1 làm giảm AUROC gộp: chẩn đoán lệch thang + Platt theo nhóm fit trên train (2026-11-07) |
 | `r1_stage2_cues.py` | [📄](r1_stage2_cues.py.doc.md) | 🔬 | Cue P/N/U từ OFF + R1 cho study PL, cho `generate_stage2_reports.py --cue-override` (2026-11-07); `--test-only --recipe` cho test (2026-11-27) |
+| `r1_eq22_cues.py` | [📄](r1_eq22_cues.py.doc.md) | 🔬 | Đổi npz cue R1 sang ngưỡng Eq. 22 cho `--cue-rule paper_thresholds` (2026-12-04) |
 | `r1_stage1_table.py` | [📄](r1_stage1_table.py.doc.md) | 🔬 | Bảng Stage 1 giao thức bài báo, OFF + R1 vs OFF, bootstrap cặp, từ `residual_stack --save-arms` (2026-11-27) |
 | `lateral_lora_cache.py` | [📄](lateral_lora_cache.py.doc.md) | 🔬 | Cache uint8 224 của Swin cho cả frontal và lateral của mọi study PL (Bước 1, 2026-11-04) |
 | `lateral_lora_fit.py` | [📄](lateral_lora_fit.py.doc.md) | 🔬 | LoRA trên Swin: arm L_frozen / L_lora / C_lora, cổng G0/G2, `compare` cho G1(a) (2026-11-04) |

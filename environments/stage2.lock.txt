@@ -1,0 +1,10 @@
+# Stage-2 environment lock (MedGemma 1.5 4B, 4-bit NF4 + QLoRA).
+# Builds on Stage-1 because Q-Former visual token extraction is part of the
+# main Stage-2 pipeline.
+-r stage1.lock.txt
+accelerate==1.8.1
+bitsandbytes==0.46.0
+peft==0.15.2
+safetensors==0.5.3
+sentencepiece==0.2.0
+bert-score==0.3.13

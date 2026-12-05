@@ -1,0 +1,36 @@
+# Experiment (C): MERIT-CXR main pipeline (OFF + R1 Lateral Expert + Stage-2 Context).
+# Reproduces the reported D-031 main pipeline (docs/handoff/PLAN-2026-11-27-main-pipeline-eval.md):
+#   - Stage 1: OFF (`multi_view: false`) + prediction-level R1 residual lateral expert on PL studies
+#   - Stage 2: P2 recipe (paper_context, oracle_mix 80/20, cutpoint cues, LoRA r=8/a=16, lr=3e-4, 2 epochs)
+#              with R1 cue override npz (`--cue-override-train` / `--cue-override-val` / `--cue-override`).
+
+inherits:
+  - ../training/stage1.yaml
+  - ../training/lateral.yaml
+  - ../training/stage2.yaml
+  - ../evaluation/reporting.yaml
+
+experiment:
+  name: c_r1_context
+  description: "MERIT-CXR main pipeline: OFF Stage-1 + prediction-level R1 lateral expert + Stage-2 context"
+  uses_r1: true
+  uses_view_fusion: false
+  uses_clinical_context: true
+
+stage2:
+  pipeline_mode: meta_cxr_qformer_with_mhcac_prompt
+  section_mode: findings_only
+  prompt_style: paper_context
+  cue_rule: cutpoints
+  threshold_path: configs/stage1_cutpoints/run_20261024_nomv.json
+  train_cues: oracle_mix
+  train_cue_model_share: 0.2
+  lora_rank: 8
+  lora_alpha: 16
+  train_epochs: 2
+  batch_size: 2
+  grad_accum: 8
+  lr: 3.0e-4
+  img_proj_lr: 1.0e-3
+  seed: 16
+  r1_cue_override: true

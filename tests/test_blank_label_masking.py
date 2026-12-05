@@ -23,9 +23,6 @@ import numpy as np
 import pandas as pd
 import pytest
 import torch
-
-from mhcac.explanation import logit_difference_squared
-from mhcac.loss import ClassificationLoss
 from model.lavis.data.chexpert_labels import (
     BLANK_AS_NEGATIVE,
     BLANK_IGNORED,
@@ -37,6 +34,9 @@ from model.lavis.data.chexpert_labels import (
     prepare_chexpert_labels,
     resolve_blank_label_policy,
 )
+
+from mhcac.explanation import logit_difference_squared
+from mhcac.loss import ClassificationLoss
 
 COLS = ["No Finding", "Cardiomegaly", "Edema"]
 

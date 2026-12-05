@@ -1,0 +1,12 @@
+# Stage-1 classification & feature extraction inference configuration.
+
+inherits:
+  - ../data/mimic_cxr.yaml
+
+inference:
+  stage1:
+    cfg_path: pretraining/configs/mimic_cxr_full.yaml
+    split: test
+    batch_size_eval: 16
+    save_predictions: true
+    r1_enabled: false

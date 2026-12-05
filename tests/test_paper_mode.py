@@ -280,7 +280,7 @@ def test_native_layouts_cover_medclip_swin():
 
 def test_qformer_and_mhcac_read_the_same_token_tensor():
     """forward() hands the Q-Former shared.tokens and MHCAC shared itself."""
-    source = (REPO / "model/lavis/models/blip2_models/blip2_qformer.py").read_text()
+    source = (REPO / "third_party/lavis/models/blip2_models/blip2_qformer.py").read_text()
     body = source[source.index("    def forward(self, samples):"):]
     body = body[: body.index("    @torch.no_grad()")]
     assert "shared_visual = self.encode_samples(samples)" in body
@@ -343,6 +343,6 @@ def test_mhcac_dropout_is_the_papers_0_2_by_default():
 def test_a_keyless_config_keeps_fourteen_common_tokens():
     # Older checkpoints carry mhcac.expert_tokens of shape [14, 768]; a config
     # without the key must still build that shape so they load.
-    src = (REPO / "model/lavis/models/blip2_models/blip2_qformer.py").read_text()
+    src = (REPO / "third_party/lavis/models/blip2_models/blip2_qformer.py").read_text()
     assert 'mhcac_cfg.get("num_common_tokens", 14)' in src
     assert "num_commmon_tokens=mhcac_num_common_tokens" in src

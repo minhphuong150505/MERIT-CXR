@@ -1,62 +1,8 @@
-"""Stage-2 prompt builder: one shared, versioned, torch-free prompt entry point.
-
-Train and inference both call ``PromptBuilder.build_user_messages`` so the user
-turn is provably identical. See ``docs/stage2_prompt_design.md`` (removed 2026-12-01).
-"""
+"""Compatibility package; canonical package is ``merit_cxr.prompts``."""
 
 from __future__ import annotations
 
-from .builder import PromptBuilder, fit_to_budget
-from .ontology import (
-    DEFAULT_CRITICAL_FINDINGS,
-    MODELED_FINDINGS,
-    NO_FINDING,
-    validate_critical_findings,
-)
-from .records import context_from_record
-from .policies import (
-    NegativePolicy,
-    NormalPolicy,
-    TemporalTargetPolicy,
-    UncertaintyPolicy,
-    apply_temporal_target_policy,
-    contains_temporal_language,
-)
-from .schemas import (
-    PartKind,
-    PromptContext,
-    PromptPart,
-    RenderedPrompt,
-    VisualMode,
-)
-from .validation import (
-    PromptConfig,
-    PromptConfigError,
-    config_from_mapping,
-    load_prompt_config,
-)
+import merit_cxr.prompts as _canonical
+from merit_cxr.prompts import *  # noqa: F401, F403
 
-__all__ = [
-    "PromptBuilder",
-    "fit_to_budget",
-    "PromptConfig",
-    "PromptConfigError",
-    "load_prompt_config",
-    "config_from_mapping",
-    "context_from_record",
-    "PromptContext",
-    "PromptPart",
-    "PartKind",
-    "RenderedPrompt",
-    "VisualMode",
-    "NormalPolicy",
-    "NegativePolicy",
-    "UncertaintyPolicy",
-    "TemporalTargetPolicy",
-    "apply_temporal_target_policy",
-    "contains_temporal_language",
-    "MODELED_FINDINGS",
-    "NO_FINDING",
-    "DEFAULT_CRITICAL_FINDINGS",
-    "validate_critical_findings",
-]
+__all__ = getattr(_canonical, "__all__", [k for k in vars(_canonical) if not k.startswith("__")])

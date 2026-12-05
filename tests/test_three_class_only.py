@@ -75,11 +75,24 @@ FORBIDDEN = (
 #: this test.
 ALLOWED = {
     REPO / "pretraining/retired_keys.py",
+    REPO / "src/merit_cxr/training/stage1/retired_keys.py",
     REPO / "tests/test_three_class_only.py",
 }
 
-SOURCE_DIRS = ("mhcac", "model", "pretraining", "training", "scripts", "stage2",
-               "vision_encoders", "safety", "runtime", "preporcessing")
+SOURCE_DIRS = (
+    "src",
+    "mhcac",
+    "model",
+    "third_party",
+    "pretraining",
+    "training",
+    "scripts",
+    "stage2",
+    "vision_encoders",
+    "safety",
+    "runtime",
+    "preporcessing",
+)
 
 
 def _docstring_nodes(tree):

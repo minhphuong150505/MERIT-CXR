@@ -1,0 +1,16 @@
+# Stage-2 MedGemma report generation inference configuration.
+
+inherits:
+  - ../models/medgemma_qlora.yaml
+
+inference:
+  stage2:
+    pipeline_mode: meta_cxr_qformer_with_mhcac_prompt
+    split: test
+    prompt_style: paper_context
+    cue_rule: cutpoints
+    threshold_path: configs/stage1_cutpoints/run_20261024_nomv.json
+    num_beams: 4
+    length_penalty: 2.0
+    max_new_tokens: 256
+    limit: 0

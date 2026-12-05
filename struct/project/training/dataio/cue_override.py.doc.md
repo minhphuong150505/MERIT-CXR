@@ -12,3 +12,11 @@ bản ghi giai đoạn 2 (bản ghi train mã hoá từ ảnh có augmentation n
 
 Caller: `training/run_medgemma_qlora.py` (`attach_prompt_inputs`, trước oracle_mix), `scripts/generate_stage2_reports.py`
 (`apply_cue_override`). Test: `tests/test_cue_override.py`.
+
+## Ngưỡng Eq. 22 (2026-12-04, opt-in)
+npz có `off_thr` / `r1_thr` `[F, 3]` thay cho `off_cut` / `r1_cut`, từ
+[`scripts/r1_eq22_cues.py`](../../scripts/r1_eq22_cues.py.doc.md), dùng với `--cue-rule paper_thresholds`.
+- `load_override(path, cue_rule)`: từ chối npz dựng cho luật khác.
+- `eq22_codes(p, thr)`: lớp có biên lớn nhất trên ngưỡng, `ABSTAIN` nếu không lớp nào đạt (bệnh không được liệt kê); NaN = lớp
+  không bao giờ được chọn. Trùng `threshold_calibration.apply_thresholds` (test).
+- Độ khớp và số ô đổi đếm theo từng bệnh, "không liệt kê" là một trạng thái; với cutpoint, số đếm như cũ.

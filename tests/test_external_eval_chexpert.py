@@ -9,7 +9,6 @@ projection, and a label table that no longer joins one study to one row.
 
 import pandas as pd
 import pytest
-
 from model.lavis.data.chexpert_labels import (
     BLANK_AS_NEGATIVE,
     attach_chexpert_labels,

@@ -34,8 +34,8 @@ from pathlib import Path
 import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
-_RUNNER = _REPO_ROOT / "model" / "lavis" / "runners" / "runner_base.py"
-_TASK = _REPO_ROOT / "model" / "lavis" / "tasks" / "base_task.py"
+_RUNNER = _REPO_ROOT / "third_party" / "lavis" / "runners" / "runner_base.py"
+_TASK = _REPO_ROOT / "third_party" / "lavis" / "tasks" / "base_task.py"
 
 
 def _sync_steps(iters_per_epoch: int, accum_grad_iters: int) -> list[int]:

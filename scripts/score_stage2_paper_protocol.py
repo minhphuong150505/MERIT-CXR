@@ -100,6 +100,7 @@ def corpus_scores(preds: list[str], refs: list[str], device: str) -> dict[str, f
 
 def positive_matrix(texts: list[str]):
     from analyze_stage2_generations import FINDINGS, labels
+
     from safety.claims import NEGATIVE, LexiconClaimParser
 
     parser = LexiconClaimParser()
@@ -169,7 +170,7 @@ def main(argv=None) -> int:
             sc = per_study_scores(c_pred, refs, args.device)
             n = len(keys)
             idx = rng.integers(0, n, (args.resamples, n))
-            entry = {"n": n, "identical_outputs": int(sum(a == b for a, b in zip(b_pred, c_pred)))}
+            entry = {"n": n, "identical_outputs": int(sum(a == b for a, b in zip(b_pred, c_pred, strict=False)))}
             for metric in sb:
                 d = sc[metric] - sb[metric]
                 lo, hi = np.percentile(d[idx].mean(1), [2.5, 97.5])

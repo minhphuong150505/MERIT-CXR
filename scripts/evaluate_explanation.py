@@ -39,7 +39,7 @@ from training.evaluation.explanation_metrics import (  # noqa: E402
 
 LOGGER = logging.getLogger("evaluate_explanation")
 DEFAULT_MS_CXR_CSV = Path(
-    "/mnt/drive1tb/datasets/ms-cxr/MS_CXR_Local_Alignment_v1.1.0.csv"
+    os.environ.get("MERIT_CXR_MS_CXR_CSV", "ms-cxr/MS_CXR_Local_Alignment_v1.1.0.csv")
 )
 DEFAULT_OUTPUT_DIR = _REPO_ROOT / "outputs" / "explanation_evaluation"
 METRIC_GRID = (112, 112)
@@ -200,14 +200,14 @@ def _build_runtime(args: argparse.Namespace):
     """Lazy-load the Stage-1 stack, checkpoint and project-manifest dataset."""
 
     import torch
-    from omegaconf import OmegaConf
-    from torch.utils.data import DataLoader
-
-    from local_config import VIS_ROOT
     from model.lavis import tasks
     from model.lavis.common.config import Config
     from model.lavis.common.registry import registry
     from model.lavis.data.ReportDataset import MIMIC_CXR_Dataset
+    from omegaconf import OmegaConf
+    from torch.utils.data import DataLoader
+
+    from local_config import VIS_ROOT
 
     registry.mapping["paths"]["cache_root"] = "."
     options = ["run.distributed=false", "run.world_size=1", "run.gpu=0"]

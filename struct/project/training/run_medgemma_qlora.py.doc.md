@@ -193,5 +193,6 @@ Stage 2. Test: `tests/test_stage2_seed.py`.
 npz `<prefix>_train.npz` / `<prefix>_val.npz` từ [`scripts/r1_stage2_cues.py`](../scripts/r1_stage2_cues.py.doc.md). Trong
 `attach_prompt_inputs`, TRƯỚC `--train-cues oracle_mix`, cue của bản ghi PL train/val được tính lại từ logit của chính bản ghi
 bằng R1 lateral ([`dataio/cue_override.py`](dataio/cue_override.py.doc.md)); bản ghi ngoài PL và bản ghi test không đổi. Cần chế độ
-Stage-1 và `--cue-rule cutpoints`. Số đếm vào `summary.json` (`prompt_inputs.cue_override_*`), đường dẫn vào `run_manifest.json`.
+Stage-1 và `--cue-rule cutpoints`, hoặc (2026-12-04) `paper_thresholds` với npz từ
+[`scripts/r1_eq22_cues.py`](../scripts/r1_eq22_cues.py.doc.md). Số đếm vào `summary.json` (`prompt_inputs.cue_override_*`), đường dẫn vào `run_manifest.json`.
 Không cờ = như cũ từng bit.

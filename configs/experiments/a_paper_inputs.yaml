@@ -1,0 +1,35 @@
+# Experiment (A): Paper input configuration on OFF (no clinical context, no R1).
+# Reproduces the exact 2026-11-30 PAPER run (docs/handoff/PLAN-2026-11-30-stage2-paper-repro.md):
+#   - Stage 1: OFF (`multi_view: false`)
+#   - Stage 2: MedGemma 1.5 4B QLoRA, paper prompt, Eq. 22 thresholds, predicted train cues,
+#              LoRA r=8/a=16, lr=1e-4, 2 epochs, no R1 cue override.
+
+inherits:
+  - ../training/stage1.yaml
+  - ../training/stage2.yaml
+  - ../evaluation/reporting.yaml
+
+experiment:
+  name: a_paper_inputs
+  description: "OFF Stage-1 + META-CXR paper Stage-2 prompt/Eq.22 cues (no context, no R1)"
+  uses_r1: false
+  uses_view_fusion: false
+  uses_clinical_context: false
+
+stage2:
+  pipeline_mode: meta_cxr_qformer_with_mhcac_prompt
+  section_mode: findings_only
+  prompt_style: paper
+  cue_rule: paper_thresholds
+  threshold_path: configs/stage1_thresholds_eq22/run_20261024_nomv.json
+  train_cues: predicted
+  train_cue_model_share: 1.0
+  lora_rank: 8
+  lora_alpha: 16
+  train_epochs: 2
+  batch_size: 2
+  grad_accum: 8
+  lr: 1.0e-4
+  img_proj_lr: 1.0e-3
+  seed: 16
+  r1_cue_override: false
