@@ -68,7 +68,7 @@ macro recall −0,0166*.
 
 **Đọc:** trên toàn test OFF + R1 hơn OFF một chút ở wF1 / F1-5 (CI loại 0, nhưng hiệu nhỏ: +0,0015 / +0,0021), đổi
 precision lấy recall. AUROC gộp thô giảm vì lệch thang PL / non-PL (đã biết; hiệu chỉnh theo nhóm cho +0,0060
-[+0,0040, +0,0079], xem PLAN-2026-11-04 "Hiệu chỉnh theo nhóm trên TEST"). Dưới argmax hiệu lớn hơn nhiều, chủ yếu ở PL —
+[+0,0040, +0,0079], xem plan-2026-11-04 "Hiệu chỉnh theo nhóm trên TEST"). Dưới argmax hiệu lớn hơn nhiều, chủ yếu ở PL —
 là dịch điểm vận hành (R1 làm xác suất P/U lớn hơn), không phải bằng chứng xếp hạng tốt hơn. Kết luận của Bước 3 giữ
 nguyên: PARTIAL, "lợi ích chủ yếu do ghép thêm một mô hình". `off_reported` (file cutpoint trên mọi study, như số đã báo
 cáo của OFF): wF1 0,8174, F1-5 0,7484, macro recall 0,4403.

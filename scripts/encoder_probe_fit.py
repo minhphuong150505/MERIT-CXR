@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Linear and attention probes on per-encoder features; reading rule of the encoder probe.
 
-Reading rule: ``docs/handoff/PLAN-2026-10-31-encoder-probe.md`` (removed 2026-12-01). Features come from
+Reading rule: ``docs/handoff/plan-2026-10-31-encoder-probe.md`` (removed 2026-12-01). Features come from
 ``scripts/encoder_probe_features.py`` (one directory per split). Every probe is fit on
 the train features (10% held out to pick L2 / epoch), scored once on val:
 

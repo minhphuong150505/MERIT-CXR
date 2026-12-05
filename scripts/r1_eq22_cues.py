@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turn the R1 cue-override npz files (cutpoints) into Eq. 22 ones, for ``--cue-rule paper_thresholds``.
 
-Plan: ``docs/handoff/PLAN-2026-12-04-stage2-paper-r1.md``. The R1 recipe (``A``, ``B``, lateral-expert ``l_probs``, keys) is
+Plan: ``docs/handoff/plan-2026-12-04-stage2-paper-r1.md``. The R1 recipe (``A``, ``B``, lateral-expert ``l_probs``, keys) is
 copied bit for bit from ``scripts/r1_stage2_cues.py`` outputs; only the decision thresholds change:
 
 * ``off_thr`` -- OFF's tracked Eq. 22 file (fitted on all of val), which the records' own cues were made with;

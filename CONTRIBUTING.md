@@ -21,6 +21,34 @@ python -m pip install --no-deps --no-build-isolation -e .
 make check
 ```
 
+## Naming Conventions
+
+Adopted 2026-12-05. Names are English, `snake_case`, lowercase, unless a row below says otherwise.
+
+| What | Pattern | Example |
+|---|---|---|
+| Python packages, modules, functions, variables | `snake_case` (PEP 8). Tensor-shape names (`B`, `N`, `D`) and `import torch.nn.functional as F` are accepted. | `merit_cxr/models/fusion/view_fusion.py` |
+| Classes | `PascalCase` | `ViewFusionModule` |
+| Tests | `tests/test_<topic>.py` | `tests/test_residual_lateral.py` |
+| Configs | `configs/<group>/<name>.yaml`; no loose files in `configs/` except `paths.example.yaml`, `env_config.yaml.example` and `stage2_prompt_v2.yaml` | `configs/experiments/native_anchor_only.yaml` |
+| Calibration files | `configs/stage1_cutpoints/<run_id>.json`, `configs/stage1_thresholds_eq22/<run_id>.json` | `run_20261024_nomv.json` |
+| Guides and design docs | `docs/<section>/<topic>.md` | `docs/guides/stage2_pipeline_modes.md` |
+| Result reports | `docs/results/<topic>_<YYYY-MM-DD>.md` | `docs/results/stage1_argmax_report_2026-11-27.md` |
+| Handoff plans | `docs/handoff/plan-<YYYY-MM-DD>-<kebab-topic>.md` | `plan-2026-12-04-stage2-paper-r1.md` |
+| Aggregate result folders | `eval/<topic>_<YYYYMMDD>/` | `eval/lateral_role_20261107/` |
+| Run directories on the training host (new runs) | `s1_<variant>_<YYYYMMDD>` (Stage 1), `s2_<variant>_<YYYYMMDD>` (Stage 2), `r1_<variant>_<YYYYMMDD>` (lateral expert) | `s2_paper_r1_20261210` |
+
+**Upper case is kept only where tools or convention expect it:** `README.md`, `LICENSE`, `CHANGELOG.md`,
+`CONTRIBUTING.md`, `ETHICS.md`, `THIRD_PARTY_NOTICES.md`, `CLAUDE.md`, `AGENTS.md`, `SKILL.md`, `Makefile`.
+
+**Not renamed on purpose:**
+- the legacy shim directories (`training/`, `pretraining/`, `mhcac/`, `preporcessing/`, ...), so every documented
+  command keeps working;
+- `pretraining/configs/mimic_cxr_full.yaml`: a Stage-2 cohort is keyed on its size and mtime, so even a comment edit
+  changes `cohort_id`;
+- vendored files in `third_party/` (`Qformer.py`, `ReportDataset.py`);
+- run directories created before 2026-12-05 (`run_*`, `s2main_*`, `reslat_*`, ...), which the history cites by name.
+
 ## Pull Request Checklist
 
 - [ ] Tests added/updated under `tests/unit/`, `tests/integration/`, `tests/regression/`, or `tests/smoke/` using synthetic fixtures only.

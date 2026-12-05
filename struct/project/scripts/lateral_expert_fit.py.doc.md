@@ -3,7 +3,7 @@
 > Thư mục: [`scripts/`](_index.md) · Thêm 2026-11-04 · 🔬 chẩn đoán (chạy trên máy train)
 
 ## Purpose
-Bước 0 của `docs/handoff/PLAN-2026-11-04-residual-lateral.md`: fit **chuyên gia lateral `L_enc`**
+Bước 0 của `docs/handoff/plan-2026-11-04-residual-lateral.md`: fit **chuyên gia lateral `L_enc`**
 (`--view lateral`) và **đối chứng frontal `C_enc`** (`--view frontal`) trên CÙNG các study PL của
 tập train, một encoder đóng băng, ba lớp, head attention của encoder probe
 (`encoder_probe_fit.build_attention_probe`), cùng recipe với `encoder_probe_fit.fit_attention`

@@ -1,4 +1,4 @@
-"""Pins the recall-leaning cutpoint objective (docs/handoff/PLAN-2026-11-01-recall-operating-point.md)."""
+"""Pins the recall-leaning cutpoint objective (docs/handoff/plan-2026-11-01-recall-operating-point.md)."""
 
 from types import SimpleNamespace
 

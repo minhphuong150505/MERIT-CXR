@@ -1,5 +1,5 @@
 # Experiment (B): OFF + Stage-2 Context bundle (OFFCTX, without R1).
-# Reproduces the exact 2026-12-01 OFFCTX run (docs/handoff/PLAN-2026-12-01-stage2-off-context.md):
+# Reproduces the exact 2026-12-01 OFFCTX run (docs/handoff/plan-2026-12-01-stage2-off-context.md):
 #   - Stage 1: OFF (`multi_view: false`)
 #   - Stage 2: P2 recipe (paper_context with indication + prior FINDINGS, oracle_mix 80/20,
 #              validation cutpoint cues, LoRA r=8/a=16, lr=3e-4, 2 epochs), NO R1 override.

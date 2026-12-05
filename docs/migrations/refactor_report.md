@@ -63,8 +63,8 @@ MERIT-CXR/
   - Eliminated eager import-time `FileNotFoundError` in `local_config.py` (fixed lazy path loading via `merit_cxr.runtime.config`).
   - Eliminated eager optional imports (`bert_score`, `pycocoevalcap`, `matplotlib`) from Stage-2 engine import path.
   - Replaced hardcoded `/mnt/drive1tb/...` defaults in explanation-mask preprocessing and evaluation with env-var / CLI-driven configuration.
-  - Anchored `/data/` in `.gitignore` so source/config packages named `data/` are properly tracked while root `/data/` and `Eval/**/data/` remain ignored.
-  - Preserved full backward compatibility via module-aliasing shims (`docs/migrations/PATH_MAPPING.md`).
+  - Anchored `/data/` in `.gitignore` so source/config packages named `data/` are properly tracked while root `/data/` and `eval/**/data/` remain ignored.
+  - Preserved full backward compatibility via module-aliasing shims (`docs/migrations/path_mapping.md`).
 
 ---
 

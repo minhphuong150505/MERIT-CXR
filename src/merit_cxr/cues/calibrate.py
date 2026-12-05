@@ -161,7 +161,7 @@ def load_thresholds(path: str | Path) -> dict[str, dict[str, float]]:
 #
 # NOT the paper's protocol (the paper reports argmax). Uncertain cases sit
 # BETWEEN negatives and positives on s = p_pos / (p_pos + p_neg)
-# (docs/handoff/PLAN-2026-09-30-...), so a finding can be decided by two
+# (docs/handoff/plan-2026-09-30-...), so a finding can be decided by two
 # cutpoints on s: Negative below t1, Uncertain in [t1, t2), Positive at or above
 # t2. One cutpoint (t1 == t2) never calls Uncertain. Fit on VALIDATION only.
 # Since 2026-10-10 this project's headline Stage-1 numbers use the two-cutpoint

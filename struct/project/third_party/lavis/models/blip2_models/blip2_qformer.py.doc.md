@@ -230,7 +230,7 @@ update nhiệt độ học được / 500 update nhiệt độ pin) đều cho r
 `lambda_itc/itm/lm` đã về `0.0`, khớp repo gốc (ở đó cả khối này bị comment out).
 Hai knob vẫn giữ trong code, mặc định `0.07` / `true`.
 
-Chi tiết: `docs/handoff/PLAN-2026-08-19-itc-temp-probe.md` (removed 2026-12-01).
+Chi tiết: `docs/handoff/plan-2026-08-19-itc-temp-probe.md` (removed 2026-12-01).
 
 ## Error / edge cases
 
@@ -300,7 +300,7 @@ argmax validation, và từng ghim val F1 ở đúng 0.000000.
 
 Kết quả đo của chế độ này (hai cặp run độc lập): hiệu chuẩn giữa các nhãn tốt
 hơn, **không** cải thiện khả năng phân biệt, không có lợi ích Stage-2. Xem
-`docs/handoff/PLAN-2026-09-11-mention-conditioned-stage1.md` (removed 2026-12-01).
+`docs/handoff/plan-2026-09-11-mention-conditioned-stage1.md` (removed 2026-12-01).
 
 ## Mention gate tắt (2026-09-24, D-019)
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """uint8 cache of MedCLIP-Swin's 224 input for BOTH views of every PL study (Step 1, LoRA).
 
-Plan and reading rule: ``docs/handoff/PLAN-2026-11-04-residual-lateral.md`` (Step 1). One
+Plan and reading rule: ``docs/handoff/plan-2026-11-04-residual-lateral.md`` (Step 1). One
 dataset pass with the default anchor priority ``[PA, AP, lateral]`` and ``max_aux_views=1``:
 for a PL study (frontal anchor + one lateral aux view, ``training/evaluation/view_keys.py``) the
 anchor's ``swin_image`` is the frontal image and ``aux_swin_image`` is the lateral one -- the

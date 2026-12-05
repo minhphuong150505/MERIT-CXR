@@ -3,7 +3,7 @@
 User duyệt 2026-12-04: cách A (cue Eq. 22 như bài báo, tính trên OFF + R1) và gần 2 ngày GPU. Quy tắc đọc dưới đây chốt
 TRƯỚC khi có số train / test.
 
-## Cấu hình = lượt PAPER (`PLAN-2026-11-30-stage2-paper-repro.md`), chỉ thêm R1
+## Cấu hình = lượt PAPER (`plan-2026-11-30-stage2-paper-repro.md`), chỉ thêm R1
 
 Giống PAPER từng cờ: `meta_cxr_qformer_with_mhcac_prompt`, `--prompt-style paper` (không indication, không FINDINGS lần trước),
 `--cue-rule paper_thresholds`, `--train-cues predicted`, LoRA r8/a16, lr 1e-4, 2 epoch, batch 2 × 8, seed 16, chọn epoch

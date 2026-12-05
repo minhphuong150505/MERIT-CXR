@@ -1,6 +1,6 @@
 """Stage-2 cues of PL studies from OFF + the lateral R1 residual, applied to each record's OWN Stage-1 logits.
 
-Plan: ``docs/handoff/PLAN-2026-11-04-residual-lateral.md``, sections "R1 vào giai đoạn 2" (steps A and B).
+Plan: ``docs/handoff/plan-2026-11-04-residual-lateral.md``, sections "R1 vào giai đoạn 2" (steps A and B).
 numpy + stdlib only (no torch, no LAVIS), so both Stage-2 CLIs can import it at module scope.
 
 The override npz (``scripts/r1_stage2_cues.py``) carries the R1 RECIPE, not finished cues, because Stage-2 train

@@ -55,7 +55,7 @@ def test_eval_cache_invalidates_when_stop_ids_or_prompt_change(monkeypatch, tmp_
     llm.model_id = "synthetic-model"
     llm.model = SimpleNamespace(generation_config=SimpleNamespace(eos_token_id=1))
     llm.tokenizer = SimpleNamespace(eos_token_id=1)
-    llm.prompt_config = load_prompt_config(Path(__file__).resolve().parents[1] / "configs/experiment_native_anchor_only.yaml")
+    llm.prompt_config = load_prompt_config(Path(__file__).resolve().parents[1] / "configs/experiments/native_anchor_only.yaml")
     calls = []
 
     def generate(*args):

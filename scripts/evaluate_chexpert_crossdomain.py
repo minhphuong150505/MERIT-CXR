@@ -9,7 +9,7 @@ findings. See ``training/evaluation/paper_protocol.py``.
 The ``.npz`` comes from an evaluate-only Stage-1 run whose test split is served
 from CheXpert val through ``datasets.mimic_cxr.external_eval``
 (``model/lavis/data/external_eval.py``); exact commands in
-``docs/handoff/PLAN-2026-10-16-chexpert-table4.md`` (removed 2026-12-01).
+``docs/handoff/plan-2026-10-16-chexpert-table4.md`` (removed 2026-12-01).
 
     python scripts/evaluate_chexpert_crossdomain.py \\
         --predictions <private>/chexpert_val_predictions.npz --output <private>/table4.json

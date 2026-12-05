@@ -70,7 +70,7 @@ extend-exclude = [
     "src/merit_cxr/models/encoders/biovil_t",
     "biovil_t",
     "notebooks",
-    "Eval",
+    "eval",
     ".claude",
 ]
 
@@ -98,7 +98,7 @@ include = ["src/merit_cxr"]
 exclude = [
     "third_party",
     "src/merit_cxr/models/encoders/biovil_t",
-    "Eval",
+    "eval",
 ]
 typeCheckingMode = "basic"
 reportMissingImports = "none"

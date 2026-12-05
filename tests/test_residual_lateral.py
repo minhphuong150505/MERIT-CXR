@@ -1,4 +1,4 @@
-"""Pins the residual-lateral tooling (docs/handoff/PLAN-2026-11-04-residual-lateral.md).
+"""Pins the residual-lateral tooling (docs/handoff/plan-2026-11-04-residual-lateral.md).
 
 Fake data only: no MIMIC rows, no GPU.
 """

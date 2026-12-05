@@ -5,7 +5,7 @@
 > Thư mục: [`scripts/`](../../../../scripts/_index.md) · Thêm 2026-11-04 · 🔬 chẩn đoán (chạy trên máy train)
 
 ## Purpose
-Bước 1 của `docs/handoff/PLAN-2026-11-04-residual-lateral.md`: chuyên gia trên MedCLIP-Swin cho study PL,
+Bước 1 của `docs/handoff/plan-2026-11-04-residual-lateral.md`: chuyên gia trên MedCLIP-Swin cho study PL,
 ba arm cùng study, cùng holdout 10%, cùng head (`build_attention_probe`), cùng augmentation (chỉ train,
 không lật), cùng lịch và budget:
 

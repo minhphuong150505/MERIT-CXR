@@ -21,7 +21,7 @@ Two upstream terms forbid clinical deployment independently of this document:
 ## 2. Known limitations that matter for safety
 
 Generated reports can be fluent and still wrong. Measured on the MIMIC-CXR test split (details in `README.md` and
-`docs/results/RESULTS.md`):
+`docs/results/results.md`):
 
 - **Accuracy.** CheXbert micro F1-14 of the reported Stage-2 model is about 0.56. Findings are both missed and invented.
 - **Rare findings.** Detection is weak for rare or small findings, e.g. Fracture, Pleural Other and Enlarged

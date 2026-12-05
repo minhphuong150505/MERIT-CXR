@@ -7,7 +7,7 @@ description: Tạo tài liệu tiếng Việt trình bày kiểu luận văn (.d
 
 Mọi tài liệu dùng chung một trình dựng; chỉ file nội dung `.md` (và file số liệu `.json`
 nếu có) thay đổi giữa các tài liệu. Prompt gốc của người dùng và các prompt mẫu để
-tái sử dụng nằm ở `PROMPT.md`.
+tái sử dụng nằm ở `prompt.md`.
 
 | File | Vai trò |
 |---|---|
@@ -15,7 +15,7 @@ tái sử dụng nằm ở `PROMPT.md`.
 | `scripts/fmt.py` | Định dạng trang, tiêu đề, bảng, tài liệu tham khảo, số kiểu Việt Nam |
 | `templates/mau_tai_lieu.md` | File nội dung mẫu dùng mọi cú pháp; sao chép để bắt đầu tài liệu mới |
 | `templates/so_lieu_mau.json` | Số liệu minh họa cho file mẫu, không phải kết quả thật |
-| `PROMPT.md` | Prompt gốc nguyên văn, prompt tổng quát cho tài liệu đầy đủ, prompt ngắn |
+| `prompt.md` | Prompt gốc nguyên văn, prompt tổng quát cho tài liệu đầy đủ, prompt ngắn |
 
 ## Môi trường
 
@@ -42,7 +42,7 @@ không đọc được `/tmp`; trình dựng tự chuyển đổi trong `$HOME` 
    `~/.venvs/thesis-docs/bin/python .claude/skills/thesis-docs/scripts/render_doc.py noi_dung.md dau_ra.docx --pdf`
 6. **Soát PDF bằng mắt** (`pdftoppm -r 70 -png -f 1 -l 5 dau_ra.pdf trang`, rồi đọc ảnh):
    tiêu đề cột bị ngắt giữa từ, bảng tràn lề, tiêu đề mồ côi cuối trang. Sửa rồi dựng lại.
-7. **Giao file** vào thư mục bị git bỏ qua (`Eval/<ten>_<ngay>/`), kèm file nội dung và
+7. **Giao file** vào thư mục bị git bỏ qua (`eval/<ten>_<ngay>/`), kèm file nội dung và
    file số liệu để dựng lại được.
 
 ## Quy tắc trình bày
@@ -79,13 +79,13 @@ t=' '.join(p.text for p in d.paragraphs)+' '.join(c.text for tb in d.tables for 
 print(re.findall(r'\b[ps]\d{7,8}\b', t)[:5])" dau_ra.docx      # phải in []
 ```
 
-Đầu ra để trong `Eval/` (git bỏ qua); không commit tài liệu chứa số liệu dẫn xuất.
+Đầu ra để trong `eval/` (git bỏ qua); không commit tài liệu chứa số liệu dẫn xuất.
 
 ## Tham chiếu
 
 Tài liệu đánh giá đầy đủ ngày 2026-09-13/14 (33 trang, hai giai đoạn, cắt bỏ, so sánh
 công trình liên quan) được dựng bằng một trình dựng riêng viết thẳng Python, trước khi có
-skill này: `Eval/thesis_eval_20260913/generator/` (`build.py`, `ch1_data.py`, `fmt.py`,
+skill này: `eval/thesis_eval_20260913/generator/` (`build.py`, `ch1_data.py`, `fmt.py`,
 `datastats.py`, `verified_refs.md`) cùng số liệu (đã chuyển ngày 2026-12-05 ra `../_archive_eval_old_20261205/thesis_eval_20260913/data/`, ngoài repo). Số liệu chỉ có
 trên máy phát triển, không có trong git. Dùng nó làm mẫu khi tài liệu cần logic phức tạp hơn
 cú pháp của file nội dung, ví dụ bảng sinh theo vòng lặp từ nhiều file kết quả.

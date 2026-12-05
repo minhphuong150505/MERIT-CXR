@@ -1,6 +1,6 @@
 > Source: `preporcessing/`, `model/lavis/data/ReportDataset.py`, `blip2_qformer.py`, `training/dataio/manifest.py`
 
-> ⚠ **0.2.0 (2026-12-05):** đường dẫn trong trang này là đường dẫn CŨ; code thật đã dời vào `src/merit_cxr/` và `third_party/lavis/`, đường dẫn cũ là shim. Ánh xạ: [D-032](DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05), `docs/migrations/PATH_MAPPING.md`, và cột "Thay cho" trong [`src/merit_cxr/_index.md`](../src/merit_cxr/_index.md).
+> ⚠ **0.2.0 (2026-12-05):** đường dẫn trong trang này là đường dẫn CŨ; code thật đã dời vào `src/merit_cxr/` và `third_party/lavis/`, đường dẫn cũ là shim. Ánh xạ: [D-032](DECISIONS.md#d-032--tái-cấu-trúc-thành-gói-srcmerit_cxr-2026-12-05), `docs/migrations/path_mapping.md`, và cột "Thay cho" trong [`src/merit_cxr/_index.md`](../src/merit_cxr/_index.md).
 
 > Status: ✅ ACTIVE
 > Last verified against source: 2026-08-14

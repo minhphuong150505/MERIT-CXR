@@ -1,4 +1,4 @@
-"""Pins the Swin fine-tune probe helpers (docs/handoff/PLAN-2026-10-31-swin-finetune-probe.md (removed 2026-12-01))."""
+"""Pins the Swin fine-tune probe helpers (docs/handoff/plan-2026-10-31-swin-finetune-probe.md (removed 2026-12-01))."""
 
 import importlib.util
 import math

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Per-encoder features (global vector + coarse token grid) for the encoder probe.
 
-Reading rule and design: ``docs/handoff/PLAN-2026-10-31-encoder-probe.md`` (removed 2026-12-01). For every
+Reading rule and design: ``docs/handoff/plan-2026-10-31-encoder-probe.md`` (removed 2026-12-01). For every
 study of a split (or a seeded subset), the ANCHOR image only, clean (no training
 augmentation), pretrained encoders, this writes per encoder ``<name>_global.npy``
 ``[N, Dg]`` and ``<name>_grid.npy`` ``[N, T, D]`` (float16 memmaps), plus
@@ -20,7 +20,7 @@ pair with MHCAC's own val predictions.
 * ``medsiglip``  (``--medsiglip ID``) its own preprocessing (448x448, mean/std 0.5):
                  [pooler ; mean patch]; 32x32 averaged to ``--grid``.
 
-``--views lateral`` (opt-in, 2026-11-04, ``docs/handoff/PLAN-2026-11-04-residual-lateral.md``):
+``--views lateral`` (opt-in, 2026-11-04, ``docs/handoff/plan-2026-11-04-residual-lateral.md``):
 the same features from the LATERAL image of every PL study (frontal PA/AP anchor + a
 lateral aux at ``max_aux_views=1``) among the selected studies, other studies dropped.
 The dataset is built with ``anchor_priority=[lateral, PA, AP]``; ``keys.npy`` then holds

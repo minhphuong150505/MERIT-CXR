@@ -85,7 +85,7 @@ hiện qua smoke: `checkpoint_phase1a` cũ mang 14 vector trọng số làm phas
 từ chối. Test:
 `tests/test_logit_adjustment.py`.
 
-**Asymmetric loss trên ô Negative (2026-10-29) — ĐÃ GỠ 2026-11-27.** Pilot val âm tính (CLAUDE.md); `model.mhcac.asymmetric_loss` giờ bị `reject_removed_experiment_keys` từ chối. Kế hoạch: `docs/handoff/PLAN-2026-10-29-stage1-asymmetric-loss.md` (removed 2026-12-01).
+**Asymmetric loss trên ô Negative (2026-10-29) — ĐÃ GỠ 2026-11-27.** Pilot val âm tính (CLAUDE.md); `model.mhcac.asymmetric_loss` giờ bị `reject_removed_experiment_keys` từ chối. Kế hoạch: `docs/handoff/plan-2026-10-29-stage1-asymmetric-loss.md` (removed 2026-12-01).
 
 **`sample_mask` là điểm mấu chốt:** dòng không có nhãn CheXpert đóng góp **0**.
 Không phải "một giá trị nhỏ", không phải "được điền mặc định".

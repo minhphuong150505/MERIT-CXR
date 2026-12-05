@@ -121,7 +121,7 @@ live microbatch plus the queue, not from gradient accumulation."* — tăng
 
 ## 2026-11-27 — dọn YAML ([D-029](../../_meta/DECISIONS.md#d-029--dọn-repo-về-pipeline-chính-off--residual-r1-2026-11-27))
 - Khối `phase1q` (refit META-Former, 2026-10-15, đã chạy, không áp dụng) đã bị xóa; YAML chỉ còn
-  `phase1a`, `phase1b`, `phase1c`. Kết quả của nó: `docs/handoff/PLAN-2026-10-15-qformer-refit.md` (removed 2026-12-01).
+  `phase1a`, `phase1b`, `phase1c`. Kết quả của nó: `docs/handoff/plan-2026-10-15-qformer-refit.md` (removed 2026-12-01).
 - Đã bỏ `loss.mpc_temperature: 0.07` và `view_fusion.detach_aux: false` (cả hai là mặc định, nên toán
   học không đổi), và `late_view_pool` trong danh sách `trainable` của 1b/1c (không khớp gì ở early).
 - Mọi khóa đã gỡ (`view_fusion.mode`, `late_*`, `detach_aux`, `mpc_temperature`, `mhcac.asymmetric_loss`,

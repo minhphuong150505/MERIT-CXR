@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Why does R1 lower the POOLED (whole-split) ranking metrics, and does per-group calibration fix it? CPU only.
 
-Plan and reading rule: ``docs/handoff/PLAN-2026-11-04-residual-lateral.md``, section "Hiệu chỉnh theo nhóm"
+Plan and reading rule: ``docs/handoff/plan-2026-11-04-residual-lateral.md``, section "Hiệu chỉnh theo nhóm"
 (user-approved 2026-11-07, rule fixed before running). Setup = B2a: R1 (L only, 3 seeds) fitted on train PL with
 out-of-fold experts, scored on every val PL study; non-PL studies keep OFF's probabilities.
 

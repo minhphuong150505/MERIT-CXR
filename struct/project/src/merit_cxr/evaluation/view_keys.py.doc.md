@@ -3,7 +3,7 @@
 # `training/evaluation/view_keys.py`
 
 > Thư mục: [`training/evaluation/`](../../../training/evaluation/_index.md) · Thêm 2026-11-04 · 🔬 dùng cho nhánh residual-lateral
-> (`docs/handoff/PLAN-2026-11-04-residual-lateral.md`) · numpy + stdlib
+> (`docs/handoff/plan-2026-11-04-residual-lateral.md`) · numpy + stdlib
 
 ## Purpose
 Ghép một lượt chạy trên **ảnh lateral** với dự đoán **frontal** theo key. Eval hook Stage 1 ghi

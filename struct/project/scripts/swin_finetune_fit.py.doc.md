@@ -4,7 +4,7 @@
 
 ## Purpose
 So sánh MedCLIP-Swin đóng băng (F) với mở khóa toàn bộ (T), cùng đầu probe và cùng budget, theo
-`docs/handoff/PLAN-2026-10-31-swin-finetune-probe.md` (removed 2026-12-01). Đọc cache của
+`docs/handoff/plan-2026-10-31-swin-finetune-probe.md` (removed 2026-12-01). Đọc cache của
 [`swin_finetune_cache.py`](swin_finetune_cache.py.doc.md); đầu probe là `build_attention_probe` của
 [`encoder_probe_fit.py`](encoder_probe_fit.py.doc.md) trên 49 token lưới + token pooled của Swin.
 

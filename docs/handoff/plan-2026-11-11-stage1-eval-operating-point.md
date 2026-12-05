@@ -70,17 +70,17 @@ R1_cal − OFF +0,0060 [+0,0040; +0,0079], trong đó OFF_cal − OFF +0,0033 l�
 
 ### 4.2 ON trừ OFF, test, cùng hiện tượng
 
-`docs/handoff/PLAN-2026-10-24-multi-view-ablation.md`. Argmax: F1-5 +0,0129 [+0,0090; +0,0174], wF1 +0,0057, macro
+`docs/handoff/plan-2026-10-24-multi-view-ablation.md`. Argmax: F1-5 +0,0129 [+0,0090; +0,0174], wF1 +0,0057, macro
 recall +0,0060 (đều có ý nghĩa). Dưới cutpoint riêng của từng arm: hòa (F1-5 0,749 so với 0,748). Bước 0
-(`PLAN-2026-10-25-multi-view-step0.md`): trên 1.247 study hai ảnh, cùng checkpoint ON, có ảnh aux trừ không có ảnh aux:
+(`plan-2026-10-25-multi-view-step0.md`): trên 1.247 study hai ảnh, cùng checkpoint ON, có ảnh aux trừ không có ảnh aux:
 argmax F1-5 −0,0116 [−0,0176; −0,0051] (ảnh aux có hại), nhưng dưới cutpoint riêng của từng arm wF1 +0,0053
 [+0,0014; +0,0090] (ảnh aux có ích); AUROC trung bình −0,0005 (phẳng). Dấu của kết luận đổi theo quy tắc.
 
 ### 4.3 Cùng một checkpoint, đổi quy tắc
 
 ON, test: argmax F1-5 0,669, cutpoint 0,749 (+0,081 [+0,074; +0,087]), AUROC không đổi
-(`docs/SO_SANH_VOI_BAI_BAO.md` mục 4.1). Logit adjustment / dịch logit từng finding không đổi một quyết định nào dưới
-cutpoint (đơn điệu trên `s`, `PLAN-2026-10-29-stage1-recall-input-audit.md`). Argmax gần như không bao giờ chọn
+(`docs/results/paper_comparison.md` mục 4.1). Logit adjustment / dịch logit từng finding không đổi một quyết định nào dưới
+cutpoint (đơn điệu trên `s`, `plan-2026-10-29-stage1-recall-input-audit.md`). Argmax gần như không bao giờ chọn
 Uncertain.
 
 ## 5. Cách đọc hiện tại (giả thuyết, chưa đo)
@@ -132,9 +132,9 @@ gần điểm cắt argmax hơn mô hình kia (ví dụ do trọng số lớp, s
 - Code chấm: `training/evaluation/classification_metrics.py`, `training/evaluation/threshold_calibration.py`,
   `scripts/evaluate_stage1.py`, `scripts/compare_stage1_predictions.py`, `scripts/compare_stage1_operating_points.py`,
   `scripts/residual_stack.py`, `scripts/residual_pooled_calibration.py`.
-- Hồ sơ: `docs/handoff/PLAN-2026-11-04-residual-lateral.md` (R1, Bước 3, hiệu chỉnh theo nhóm),
-  `PLAN-2026-11-01-recall-operating-point.md`, `PLAN-2026-10-24-multi-view-ablation.md`,
-  `PLAN-2026-10-25-multi-view-step0.md`, `docs/SO_SANH_VOI_BAI_BAO.md`.
+- Hồ sơ: `docs/handoff/plan-2026-11-04-residual-lateral.md` (R1, Bước 3, hiệu chỉnh theo nhóm),
+  `plan-2026-11-01-recall-operating-point.md`, `plan-2026-10-24-multi-view-ablation.md`,
+  `plan-2026-10-25-multi-view-step0.md`, `docs/results/paper_comparison.md`.
 - Lần chấm argmax post hoc: script và kết quả trên host `~/argmax_r1_20261111/` (`argmax_r1.py`, `result.json` chỉ chứa
   số tổng hợp, `run.log`). Chạy CPU dưới 10 phút với 1.000 lần bootstrap.
 

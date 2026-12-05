@@ -1,6 +1,6 @@
 """Frontal / lateral key map per study, for joining a lateral-image pass to frontal predictions.
 
-Plan: ``docs/handoff/PLAN-2026-11-04-residual-lateral.md``.
+Plan: ``docs/handoff/plan-2026-11-04-residual-lateral.md``.
 
 The Stage-1 eval hook writes ``sample_keys = build_sample_keys([str(image_id)])``,
 where ``image_id`` is the ANNOTATION ROW of the study's ANCHOR image

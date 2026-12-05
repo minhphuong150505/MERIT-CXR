@@ -10,7 +10,7 @@
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.5%2B-EE4C2C?logo=pytorch&logoColor=white)](environments/stage1.lock.txt)
 [![LLM](https://img.shields.io/badge/LLM-MedGemma%201.5%204B-4285F4)](configs/models/medgemma_qlora.yaml)
-[![Dataset](https://img.shields.io/badge/Dataset-MIMIC--CXR--JPG-2E7D32)](docs/guides/INSTALLATION.md)
+[![Dataset](https://img.shields.io/badge/Dataset-MIMIC--CXR--JPG-2E7D32)](docs/guides/installation.md)
 [![CI](https://img.shields.io/badge/CI-CPU%20Quality%20Gates-2E7D32)](.github/workflows/ci.yml)
 
 [Overview](#1-overview) · [Contributions](#2-research-contributions) · [Architecture](#3-architecture) · [Results](#5-main-research-results) · [Installation](#7-installation) · [Quick Start](#8-quick-start) · [Structure](#12-repository-structure) · [Limitations](#14-known-limitations) · [License](#17-license) · [Ethics](#18-ethics--responsible-use)
@@ -132,7 +132,7 @@ All numbers below are evaluated on the official **MIMIC-CXR-JPG test split**. Br
 | AUROC — Positive | — | 0.786 | 0.777 |
 | AUROC — Uncertain | — | 0.645 | 0.666 |
 
-- **Interpretation**: R1 lifts weighted F1 by **+0.019** `[+0.017, +0.021]` and F1-5 by **+0.037** `[+0.033, +0.041]` over OFF, primarily via a precision-for-recall trade-off rather than a pooled positive AUROC gain. Detailed report: [`docs/BAO_CAO_STAGE1_ARGMAX_2026-11-27.md`](docs/BAO_CAO_STAGE1_ARGMAX_2026-11-27.md).
+- **Interpretation**: R1 lifts weighted F1 by **+0.019** `[+0.017, +0.021]` and F1-5 by **+0.037** `[+0.033, +0.041]` over OFF, primarily via a precision-for-recall trade-off rather than a pooled positive AUROC gain. Detailed report: [`docs/results/stage1_argmax_report_2026-11-27.md`](docs/results/stage1_argmax_report_2026-11-27.md).
 
 ### 5.2 Stage 2 — Report Generation (Test `n = 2,800` valid `FINDINGS`, Beam Search 4 / lp 2.0)
 
@@ -178,7 +178,7 @@ MERIT-CXR uses the official study-level splits of **MIMIC-CXR-JPG** (`222,758` t
 
 ## 7. Installation
 
-See [`docs/guides/INSTALLATION.md`](docs/guides/INSTALLATION.md) for full CUDA/RTX-50 and CheXbert environment details.
+See [`docs/guides/installation.md`](docs/guides/installation.md) for full CUDA/RTX-50 and CheXbert environment details.
 
 ```bash
 git clone https://github.com/minhphuong150505/MERIT-CXR.git
@@ -213,7 +213,7 @@ python -m merit_cxr train stage2 --config configs/experiments/c_r1_context.yaml 
 make check
 ```
 
-Full walkthrough: [`docs/guides/QUICKSTART.md`](docs/guides/QUICKSTART.md).
+Full walkthrough: [`docs/guides/quickstart.md`](docs/guides/quickstart.md).
 
 ---
 
@@ -248,7 +248,7 @@ python -m merit_cxr train stage2 \
   --runtime-dir /path/to/runtime
 ```
 
-Detailed training instructions and legacy command equivalents: [`docs/guides/TRAINING.md`](docs/guides/TRAINING.md) and [`docs/migrations/PATH_MAPPING.md`](docs/migrations/PATH_MAPPING.md).
+Detailed training instructions and legacy command equivalents: [`docs/guides/training.md`](docs/guides/training.md) and [`docs/migrations/path_mapping.md`](docs/migrations/path_mapping.md).
 
 ---
 
@@ -269,7 +269,7 @@ python -m merit_cxr generate \
   --output-dir /path/to/runtime/predictions/stage2
 ```
 
-See [`docs/guides/INFERENCE.md`](docs/guides/INFERENCE.md).
+See [`docs/guides/inference.md`](docs/guides/inference.md).
 
 ---
 
@@ -292,7 +292,7 @@ python -m merit_cxr evaluate reporting -- \
 python -m merit_cxr evaluate chexbert -- --predictions /path/to/generated_test.jsonl
 ```
 
-See [`docs/guides/EVALUATION.md`](docs/guides/EVALUATION.md).
+See [`docs/guides/evaluation.md`](docs/guides/evaluation.md).
 
 ---
 
@@ -327,7 +327,7 @@ MERIT-CXR/
 └── docs/                      # architecture/, guides/, experiments/, results/, migrations/, handoff/
 ```
 
-Full map: [`docs/architecture/CODE_MAP.md`](docs/architecture/CODE_MAP.md).
+Full map: [`docs/architecture/code_map.md`](docs/architecture/code_map.md).
 
 ---
 
@@ -338,7 +338,7 @@ Every run initialized with `--runtime-dir` creates `<runtime_dir>/runs/<experime
 - `manifest.json`: Git commit hash, random seed, dataset/split metadata, checkpoint references, prompt version, calibration references, Python/PyTorch/Transformers versions.
 - Subdirectories for `checkpoints/`, `adapters/`, `calibration/`, `predictions/`, `metrics/`, and `logs/`.
 
-See [`docs/guides/REPRODUCIBILITY.md`](docs/guides/REPRODUCIBILITY.md).
+See [`docs/guides/reproducibility.md`](docs/guides/reproducibility.md).
 
 ---
 

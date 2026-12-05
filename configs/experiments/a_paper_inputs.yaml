@@ -1,5 +1,5 @@
 # Experiment (A): Paper input configuration on OFF (no clinical context, no R1).
-# Reproduces the exact 2026-11-30 PAPER run (docs/handoff/PLAN-2026-11-30-stage2-paper-repro.md):
+# Reproduces the exact 2026-11-30 PAPER run (docs/handoff/plan-2026-11-30-stage2-paper-repro.md):
 #   - Stage 1: OFF (`multi_view: false`)
 #   - Stage 2: MedGemma 1.5 4B QLoRA, paper prompt, Eq. 22 thresholds, predicted train cues,
 #              LoRA r=8/a=16, lr=1e-4, 2 epochs, no R1 cue override.
