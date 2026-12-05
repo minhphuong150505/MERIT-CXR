@@ -53,12 +53,6 @@ wandb/
 
 # MIMIC-CXR derived data (PhysioNet credentialed — do NOT redistribute)
 /data/
-!src/merit_cxr/data/
-!src/merit_cxr/data/**
-!configs/data/
-!configs/data/**
-!third_party/lavis/data/
-!third_party/lavis/data/**
 Report/
 reports/
 processed/
