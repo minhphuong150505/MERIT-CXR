@@ -1,6 +1,9 @@
 # Virtual environment
+.venv/
 venv/
 env/
+dist/
+build/
 *.egg-info/
 
 # Compiled Python files
@@ -23,7 +26,13 @@ Thumbs.db
 # Sensitive configuration files
 .envdata/
 configs/env_config.yaml
+configs/paths.yaml
 **/.ipynb_checkpoints/
+
+# Runtime experiment workspace (if ever created inside the repo; prefer external path)
+runtime/data/
+runtime/cache/
+runtime/runs/
 
 # Credentials. Nothing here is ever a Git payload, on a public remote least of all.
 .env
