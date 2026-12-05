@@ -38,9 +38,14 @@ STUBBED_ROOTS = (
 # them under the guard below is the failure this test exists to catch.
 FORBIDDEN_ROOTS = (
     "model.lavis",
+    "third_party.lavis",
     "mhcac",
     "biovil_t",
     "vision_encoders",
+    "merit_cxr.models.stage1",
+    "merit_cxr.models.mhcac",
+    "merit_cxr.models.encoders",
+    "merit_cxr.runtime.lavis_bridge",
 )
 
 
@@ -207,9 +212,15 @@ def test_lavis_loader_is_the_only_stage1_import_site():
         REPO_ROOT / "training" / "train_eval_figure9_llm_variants_200.py",
         REPO_ROOT / "training" / "stage2_utils.py",
         REPO_ROOT / "training" / "dataio" / "manifest.py",
+        REPO_ROOT / "src" / "merit_cxr" / "training" / "stage2" / "trainer.py",
+        REPO_ROOT / "src" / "merit_cxr" / "training" / "stage2" / "engine.py",
+        REPO_ROOT / "src" / "merit_cxr" / "training" / "stage2" / "utils.py",
+        REPO_ROOT / "src" / "merit_cxr" / "models" / "reporting" / "medgemma.py",
+        REPO_ROOT / "src" / "merit_cxr" / "data" / "manifest.py",
     ]
     for path in stage2_files:
         source = path.read_text(encoding="utf-8")
-        assert "model.lavis" not in source.replace(
-            "training/stage1/lavis_loader.py", ""
-        ), f"{path.name} references model.lavis outside the lazy Stage-1 loader"
+        cleaned = source.replace("training/stage1/lavis_loader.py", "")
+        assert "model.lavis" not in cleaned and "third_party.lavis" not in cleaned, (
+            f"{path.name} references LAVIS outside the lazy Stage-1 loader"
+        )

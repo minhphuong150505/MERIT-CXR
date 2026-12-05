@@ -77,6 +77,9 @@ def test_eval_cache_invalidates_when_stop_ids_or_prompt_change(monkeypatch, tmp_
     llm.prompt_config = replace(llm.prompt_config, max_sentences=llm.prompt_config.max_sentences + 1)
     third = evaluate()
     assert third["EvalId"] != second["EvalId"] and len(calls) == 3
+    from merit_cxr.models.reporting import medgemma as medgemma_mod
+
+    monkeypatch.setattr(medgemma_mod, "_prompt_template_hash", lambda *args: "synthetic-new-template")
     monkeypatch.setattr(fig9, "_prompt_template_hash", lambda *args: "synthetic-new-template")
     fourth = evaluate()
     assert fourth["EvalId"] != third["EvalId"] and len(calls) == 4

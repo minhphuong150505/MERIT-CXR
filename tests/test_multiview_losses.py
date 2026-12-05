@@ -11,7 +11,6 @@ from vision_encoders.stream_adapter import (
     pool_stream,
 )
 
-
 B, N, P, D = 4, 2, 5, 16
 
 

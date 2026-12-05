@@ -121,6 +121,9 @@ def test_beam_repeats_soft_tokens_per_beam(monkeypatch):
         def __init__(self, base, token_id, projected, count):
             seen["rows"] = projected.shape[0]
 
+    from merit_cxr.models.reporting import medgemma as medgemma_mod
+
+    monkeypatch.setattr(medgemma_mod, "SoftTokenEmbeddingWrapper", Wrapper)
     monkeypatch.setattr(fig9, "SoftTokenEmbeddingWrapper", Wrapper)
     llm.generate({"qformer_embs": torch.zeros(32, 8)}, "paper", 20, num_beams=4)
     assert seen["rows"] == 4

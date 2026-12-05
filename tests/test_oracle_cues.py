@@ -24,7 +24,11 @@ FINDINGS = ("No Finding", "Edema", "Cardiomegaly", "Fracture")
 
 
 def test_mapping_matches_the_stage1_rule():
-    from model.lavis.data.chexpert_labels import BLANK_AS_NEGATIVE, IGNORE_LABEL, map_chexpert_labels
+    from model.lavis.data.chexpert_labels import (
+        BLANK_AS_NEGATIVE,
+        IGNORE_LABEL,
+        map_chexpert_labels,
+    )
 
     frame = pd.DataFrame({
         "No Finding": [1.0, np.nan, np.nan],

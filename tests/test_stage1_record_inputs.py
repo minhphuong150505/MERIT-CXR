@@ -10,8 +10,8 @@ import ast
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-FIG9 = REPO / "training" / "train_eval_figure9_llm_variants_200.py"
-QFORMER = REPO / "model" / "lavis" / "models" / "blip2_models" / "blip2_qformer.py"
+FIG9 = REPO / "src" / "merit_cxr" / "training" / "stage2" / "engine.py"
+QFORMER = REPO / "third_party" / "lavis" / "models" / "blip2_models" / "blip2_qformer.py"
 
 
 def _record_keys() -> set[str]:

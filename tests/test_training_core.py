@@ -2,7 +2,6 @@ import math
 
 import pytest
 import torch
-
 from model.lavis.common.optims import LinearWarmupCosineLRScheduler
 from model.lavis.tasks.base_task import BaseTask, resolve_amp_dtype
 

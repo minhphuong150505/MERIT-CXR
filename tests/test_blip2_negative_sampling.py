@@ -1,5 +1,4 @@
 import torch
-
 from model.lavis.models.blip2_models.blip2_qformer import (
     _hard_negative_sampling_weights,
 )

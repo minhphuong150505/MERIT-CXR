@@ -89,7 +89,7 @@ def test_shipped_config_uses_native_preprocessing():
 
 def test_model_never_hands_the_biovil_tensor_to_native_pubmedclip():
     """blip2_qformer cannot be imported on the CPU box; read its source."""
-    source = (REPO / "model/lavis/models/blip2_models/blip2_qformer.py").read_text()
+    source = (REPO / "third_party/lavis/models/blip2_models/blip2_qformer.py").read_text()
     # Every PubMedCLIP forward goes through the one helper that checks the mode.
     calls = [line for line in source.splitlines() if "self.pubmedclip(" in line]
     assert len(calls) == 2, calls

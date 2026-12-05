@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-_RUNNER = Path(__file__).resolve().parents[1] / "model" / "lavis" / "runners" / "runner_base.py"
+_RUNNER = Path(__file__).resolve().parents[1] / "third_party" / "lavis" / "runners" / "runner_base.py"
 
 
 @pytest.fixture(scope="module")

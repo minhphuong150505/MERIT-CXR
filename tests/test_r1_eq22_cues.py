@@ -9,7 +9,11 @@ import numpy as np
 import pytest
 
 from training.dataio import cue_override as co
-from training.evaluation.threshold_calibration import ThresholdFile, fit_class_thresholds, fit_severity_cutpoints
+from training.evaluation.threshold_calibration import (
+    ThresholdFile,
+    fit_class_thresholds,
+    fit_severity_cutpoints,
+)
 
 _spec = importlib.util.spec_from_file_location(
     "r1_eq22_cues", Path(__file__).resolve().parents[1] / "scripts" / "r1_eq22_cues.py")

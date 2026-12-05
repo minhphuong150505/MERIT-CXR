@@ -95,7 +95,7 @@ def test_eq22_codes_match_threshold_calibration():
     rng = np.random.default_rng(2)
     p, thr = rng.dirichlet(np.ones(3), (500, 3)), rng.uniform(0.2, 0.8, (3, 3))
     thr[1, 2] = np.nan
-    table = {n: dict(zip(("negative", "positive", "uncertain"), thr[j])) for j, n in enumerate(NAMES)}
+    table = {n: dict(zip(("negative", "positive", "uncertain"), thr[j], strict=False)) for j, n in enumerate(NAMES)}
     got = co.eq22_codes(p, thr)
     assert np.array_equal(got, apply_thresholds(p, table, tuple(NAMES)))
     assert set(got.ravel()) == {-1, 0, 1, 2}

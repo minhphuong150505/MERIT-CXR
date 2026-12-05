@@ -15,8 +15,8 @@ import pytest
 import yaml
 
 _ROOT = Path(__file__).resolve().parents[1]
-_QFORMER = _ROOT / "model" / "lavis" / "models" / "blip2_models" / "blip2_qformer.py"
-_RUNNER = _ROOT / "model" / "lavis" / "runners" / "runner_base.py"
+_QFORMER = _ROOT / "third_party" / "lavis" / "models" / "blip2_models" / "blip2_qformer.py"
+_RUNNER = _ROOT / "third_party" / "lavis" / "runners" / "runner_base.py"
 _CONFIG = _ROOT / "pretraining" / "configs" / "mimic_cxr_full.yaml"
 
 

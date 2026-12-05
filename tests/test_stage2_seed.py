@@ -69,7 +69,7 @@ def test_seed_reaches_the_rng_the_train_records_and_the_manifests(monkeypatch, t
 
 def test_seed_reaches_the_oracle_mix_draw(monkeypatch):
     train = pytest.importorskip("training.run_medgemma_qlora")
-    from dataio import oracle_cues
+    from training.dataio import oracle_cues
 
     draws = []
     monkeypatch.setitem(sys.modules, "local_config", types.SimpleNamespace(CHEXPERT_CSV="unused"))

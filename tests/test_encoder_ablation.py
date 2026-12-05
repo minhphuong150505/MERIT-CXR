@@ -4,13 +4,12 @@ from types import SimpleNamespace
 
 import pytest
 import torch
-
 from model.lavis.models.blip2_models.blip2_qformer import (
     Blip2Qformer,
     _resolve_encoder_ablation,
 )
-from vision_encoders.shared_visual_tokens import SharedVisualTokenProjector
 
+from vision_encoders.shared_visual_tokens import SharedVisualTokenProjector
 
 STREAM_DIMS = {"biovil": 8, "pubmedclip": 4, "swin": 6}
 

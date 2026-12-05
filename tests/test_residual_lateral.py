@@ -11,8 +11,8 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 import pytest
-
 from model.lavis.data.mimic_cxr_utils import build_study_index
+
 from training.evaluation.schemas import ClassificationPredictions, build_sample_keys
 from training.evaluation.threshold_calibration import CutpointFile
 from training.evaluation.view_keys import (
@@ -42,7 +42,7 @@ def _module(name):
     return mod
 
 
-rs = _module("residual_stack")
+from scripts import residual_stack as rs
 
 
 @pytest.fixture(autouse=True)

@@ -18,14 +18,20 @@ from pathlib import Path
 import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
+_SRC_ROOT = _REPO_ROOT / "src"
+for _p in (_SRC_ROOT, _REPO_ROOT):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
-for _name in ("model", "model.lavis"):
-    if _name not in sys.modules:
-        _pkg = types.ModuleType(_name)
-        _pkg.__path__ = [str(_REPO_ROOT / Path(*_name.split(".")))]
-        sys.modules[_name] = _pkg
+_LAVIS_ROOT = _REPO_ROOT / "third_party" / "lavis"
+if "model" not in sys.modules:
+    _model_pkg = types.ModuleType("model")
+    _model_pkg.__path__ = [str(_REPO_ROOT / "model")]
+    sys.modules["model"] = _model_pkg
+if "model.lavis" not in sys.modules:
+    _lavis_pkg = types.ModuleType("model.lavis")
+    _lavis_pkg.__path__ = [str(_LAVIS_ROOT)]
+    sys.modules["model.lavis"] = _lavis_pkg
 
 try:  # pragma: no cover - exercised only on machines without timm
     import timm.models.hub  # noqa: F401
@@ -298,7 +304,7 @@ def report_dataset_module(monkeypatch):
 
     module_name = "_report_dataset_explanation_test"
     spec = importlib.util.spec_from_file_location(
-        module_name, _REPO_ROOT / "model/lavis/data/ReportDataset.py"
+        module_name, _LAVIS_ROOT / "data" / "ReportDataset.py"
     )
     module = importlib.util.module_from_spec(spec)
     monkeypatch.setitem(sys.modules, module_name, module)

@@ -293,9 +293,11 @@ def test_negatives_are_truncated_before_metadata_and_positives():
             anchor_view="PA",
         ),
     )
-    words = lambda s: len(s.split())
+    def words(s):
+        return len(s.split())
     # Count exactly as fit_to_budget does (soft-token parts contribute their count).
-    part_cost = lambda p: words(p.text) if p.text else (p.count or 0)
+    def part_cost(p):
+        return words(p.text) if p.text else (p.count or 0)
     total = sum(part_cost(p) for p in rendered.parts)
     # Budget that forces dropping the absent line but keeps context + present.
     absent_words = part_cost(
