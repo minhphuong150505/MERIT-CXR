@@ -1,0 +1,19 @@
+# Canonical MIMIC-CXR-JPG dataset configuration for MERIT-CXR.
+# Research invariants: study-level splits, 14 CheXpert findings, 3 classes (N/P/U), never binary.
+
+data:
+  dataset: mimic_cxr_jpg
+  study_level: true
+  num_findings: 14
+  num_classes: 3
+  class_names: [negative, positive, uncertain]
+  blank_label_policy: negative
+  excluded_labels: []
+  anchor_priority: [PA, AP, LATERAL, LL]
+  max_aux_views: 1
+  section_mode: findings_only
+  splits:
+    train_studies: 222758
+    val_studies: 1808
+    test_studies: 3269
+    stage2_test_studies: 2800
