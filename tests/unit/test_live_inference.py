@@ -74,3 +74,16 @@ def test_multiple_claims_in_one_sentence_do_not_inflate_report_coverage():
     assert audit.parse_coverage == 0.5
     with pytest.raises(GuardrailError, match="report_rejected"):
         service.analyze(image)
+
+
+@pytest.mark.parametrize("uncertain", [False, True])
+def test_report_with_mixed_polarity_for_the_same_finding_is_rejected(uncertain):
+    image = Image.new("RGB", (10, 20))
+    probabilities = {finding: {"negative": 0.98, "positive": 0.01, "uncertain": 0.01}
+                     for finding in CHEXPERT_FINDINGS}
+    if uncertain:
+        probabilities["Pleural Effusion"] = {"negative": 0.33, "positive": 0.33, "uncertain": 0.34}
+    draft = "No pleural effusion, but a small right pleural effusion is present."
+    service = LiveInference(lambda _: "frontal", lambda *_: (probabilities, draft), "synthetic")
+    with pytest.raises(GuardrailError, match="report_rejected"):
+        service.analyze(image)

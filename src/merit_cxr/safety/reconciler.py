@@ -24,6 +24,7 @@ stdlib only.
 from __future__ import annotations
 
 import re
+from collections import defaultdict
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
@@ -144,8 +145,15 @@ class RuleBasedClaimReconciler:
         measurement: Mapping[int, VerificationResult],
     ) -> ReconciliationOutcome:
         edits: list[ClaimEdit] = []
-        reasons: list[str] = []
-        requires_review = False
+        by_sentence = defaultdict(set)
+        for claim in claims:
+            by_sentence[claim.sentence_index, claim.finding].add(claim.polarity)
+        reasons = [
+            f"{finding}: the same sentence asserts and denies this finding"
+            for (_, finding), polarities in by_sentence.items()
+            if {POSITIVE, NEGATIVE} <= polarities
+        ]
+        requires_review = bool(reasons)
 
         for index, claim in enumerate(claims):
             cls = classifier.get(index)

@@ -11,6 +11,8 @@ Trong nghiệm thu đầu ra, tính độ bao phủ theo số câu khác nhau c�
 
 Tách phạm vi của cụm chỉ sự không chắc chắn ở cuối mệnh đề. Cụm này có thể áp dụng cho một chủ ngữ ghép trong cùng mệnh đề. Test hồi quy giữ trạng thái phủ định của nhận định ở mệnh đề đứng trước.
 
+Kiểm tra từng lần xuất hiện có nghĩa khẳng định, phủ định hoặc không chắc chắn của cùng một dấu hiệu trong câu. Những lần lặp cùng nghĩa giữ một nhận định. Khi câu vừa khẳng định vừa phủ định cùng một nhãn CheXpert, yêu cầu xem lại vì bộ phân loại cấp nghiên cứu không thể xác nhận riêng từng vị trí hoặc từng mệnh đề. Test hồi quy kiểm tra cả khi classifier nghiêng về phủ định và khi classifier chưa chắc chắn.
+
 PNG xám 16 bit cần ánh xạ dải sáng trước khi chuyển RGB. Test hồi quy kiểm tra thứ tự sáng tối qua một lần xoay 90°. Bắt đầu lại bước hiệu chỉnh ngưỡng và đánh giá holdout khi thay cách giải mã ảnh.
 
 ## Kết quả hiện tại
