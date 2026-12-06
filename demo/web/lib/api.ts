@@ -30,6 +30,9 @@ export type CaseDetail = CaseSummary & {
   note: string;
 };
 
+export type UploadView = { file: File; rotation: number };
+export type UploadStudy = { frontal: UploadView; lateral?: UploadView };
+
 export type AnalyzeResult = {
   findings: Finding[];
   report_findings: string;
@@ -79,9 +82,14 @@ export const api = {
   cases: (signal?: AbortSignal) => request<CaseSummary[]>("/api/cases", { signal }),
   case: (id: string, signal?: AbortSignal) =>
     request<CaseDetail>(`/api/cases/${encodeURIComponent(id)}`, { signal }),
-  analyze: (file: File, signal?: AbortSignal) => {
+  analyze: (study: UploadStudy, signal?: AbortSignal) => {
     const body = new FormData();
-    body.append("file", file);
+    body.append("file", study.frontal.file);
+    body.append("file_rotation", String(study.frontal.rotation));
+    if (study.lateral) {
+      body.append("lateral", study.lateral.file);
+      body.append("lateral_rotation", String(study.lateral.rotation));
+    }
     return request<AnalyzeResult>("/api/analyze", { method: "POST", body, signal });
   },
 };

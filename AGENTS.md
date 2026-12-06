@@ -26,7 +26,7 @@ For full experiment history and host-specific run notes, see `CLAUDE.md` (histor
 | `src/merit_cxr/training/` | Stage-1 3-phase trainer & losses (`stage1/`, `losses/`, `grad_cache.py`), R1 expert & residual stacker (`r1/`), Stage-2 MedGemma QLoRA trainer & oracle-mix cue sampling (`stage2/`). |
 | `src/merit_cxr/cues/` | Validation threshold/cutpoint calibration (`calibrate.py`), leaf 3-class cue rules (`rules.py`), R1 cue override recipes (`build.py`). |
 | `src/merit_cxr/prompts/` | Stdlib-only prompt schemas, policies, v2 `PromptBuilder`, and paper/context templates (`paper_templates.py`). |
-| `src/merit_cxr/inference/` | Feature precompute & Stage-1 record extraction (`extract_features.py`), Stage-1/R1 classification (`classify.py`), Stage-2 report generation (`generate.py`). |
+| `src/merit_cxr/inference/` | Feature precompute & Stage-1 record extraction (`extract_features.py`), Stage-1/R1 classification (`classify.py`), Stage-2 report generation (`generate.py`) and authenticated single-study GPU inference (`live*.py`, `view_guard.py`). |
 | `src/merit_cxr/evaluation/` | 3-class paper-protocol metrics (`classification.py`), Table 3/4 helpers (`paper_protocol.py`), NLG (`nlg.py`), CheXbert CE (`chexbert.py`), bootstrap, error/subgroup analysis, tables. |
 | `src/merit_cxr/explainability/` | Attention capture, rollout, coordinate projection, sentence attribution. |
 | `src/merit_cxr/safety/` | Stdlib-only claim parsing, verification, reconciliation. |

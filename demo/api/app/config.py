@@ -28,6 +28,10 @@ class Settings:
     mode: DemoMode = "illustrative"
     inference_url: str | None = None
     inference_timeout: float = 60.0
+    inference_token: str | None = None
+    monitor_token: str | None = None
+    redis_url: str | None = None
+    trust_railway_ip: bool = False
     allowed_origins: tuple[str, ...] = field(default=DEFAULT_ORIGINS)
     max_upload_bytes: int = 10 * 1024 * 1024
 
@@ -40,9 +44,19 @@ class Settings:
     @classmethod
     def from_env(cls) -> Settings:
         mode = os.environ.get("MERIT_DEMO_MODE", "illustrative").strip().lower() or "illustrative"
-        return cls(
+        settings = cls(
             mode=mode,  # type: ignore[arg-type]  # validated in __post_init__
             inference_url=os.environ.get("MERIT_INFERENCE_URL") or None,
             inference_timeout=float(os.environ.get("MERIT_INFERENCE_TIMEOUT", "60")),
+            inference_token=os.environ.get("MERIT_INFERENCE_TOKEN"),
+            monitor_token=os.environ.get("MERIT_MONITOR_TOKEN"),
+            redis_url=os.environ.get("REDIS_URL"),
+            trust_railway_ip=os.environ.get("MERIT_TRUST_RAILWAY_IP") == "1",
             allowed_origins=_split_origins(os.environ.get("ALLOWED_ORIGINS")),
         )
+        if settings.mode == "remote" and os.environ.get("RAILWAY_PROJECT_ID"):
+            if not (settings.inference_token and settings.redis_url and settings.trust_railway_ip):
+                raise ValueError("Railway remote mode requires a GPU token, Redis and trusted edge IP")
+            if not settings.inference_url.startswith("https://"):
+                raise ValueError("Railway remote mode requires an HTTPS GPU URL")
+        return settings

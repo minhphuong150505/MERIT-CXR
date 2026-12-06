@@ -150,7 +150,7 @@ export default function Home() {
             See what a three-class reading looks like.
           </h2>
           <p className="mt-4 max-w-xl text-paper/85">
-            The public demo shows illustrative cases. Live inference needs a GPU and is not deployed here.
+            Browse illustrative cases or upload chest X-rays when the inference service is available.
           </p>
           <Link
             href="/demo"

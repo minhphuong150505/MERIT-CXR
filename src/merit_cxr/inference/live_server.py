@@ -1,0 +1,171 @@
+"""Loopback-only inference API for deployment behind Tailscale Funnel."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import os
+from contextlib import asynccontextmanager, suppress
+from secrets import compare_digest
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from starlette.datastructures import UploadFile
+from starlette.formparsers import MultiPartException, MultiPartParser
+
+from .live import MAX_BYTES, GuardrailError, decode_image
+
+logger = logging.getLogger(__name__)
+UPLOAD_ERRORS = {"file_too_large": 413, "unsupported_type": 415}
+
+
+def reject(status: int, error: str) -> JSONResponse:
+    return JSONResponse({"error": error}, status_code=status)
+
+
+async def bounded_input(request: Request):
+    total = 0
+    async for chunk in request.stream():
+        total += len(chunk)
+        if total > 2 * MAX_BYTES + 16384:
+            raise MultiPartException("file_too_large")
+        yield chunk
+
+
+async def read_view(form, field: str):
+    upload = form.get(field)
+    if not isinstance(upload, UploadFile):
+        raise GuardrailError("invalid_image")
+    rotation = form.get(f"{field}_rotation", "0")
+    if rotation not in ("0", "90", "180", "270"):
+        raise GuardrailError("invalid_rotation")
+    data = await upload.read(MAX_BYTES + 1)
+    return data, upload.content_type or "", int(rotation)
+
+
+def run_views(model, frontal, lateral):
+    return model.analyze(decode_image(*frontal), decode_image(*lateral) if lateral else None)
+
+
+def create_app(token: str, load_model, telemetry) -> FastAPI:
+    if not token:
+        raise ValueError("MERIT_GPU_TOKEN is required")
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        async def load() -> None:
+            app.state.model = None
+            app.state.state = "warming"
+            try:
+                app.state.model = await asyncio.to_thread(load_model)
+            except Exception as exc:
+                app.state.state = "error"
+                logger.error("GPU model initialization failed (%s)", type(exc).__name__)
+            else:
+                app.state.state = "ready"
+
+        job = asyncio.create_task(load()) if load_model is not None else None
+        if job is None:
+            app.state.state = "paused"
+        try:
+            yield
+        finally:
+            if job is not None:
+                job.cancel()
+                with suppress(asyncio.CancelledError):
+                    await job
+
+    app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.state = "warming"
+    app.state.model = None
+    lock = asyncio.Lock()
+
+    @app.middleware("http")
+    async def authenticate(request: Request, call_next):
+        actual = request.headers.get("authorization", "").encode()
+        if not compare_digest(actual, f"Bearer {token}".encode()):
+            return reject(401, "unauthorized")
+        return await call_next(request)
+
+    @app.get("/readyz")
+    async def readiness():
+        state = app.state.state
+        return JSONResponse({"status": state}, status_code=200 if state == "ready" else 503)
+
+    @app.get("/telemetry")
+    async def hardware():
+        sample = await asyncio.to_thread(telemetry)
+        state = "busy" if lock.locked() else app.state.state
+        return {**sample, "state": state}
+
+    @app.post("/analyze")
+    async def analyze(request: Request):
+        if app.state.state != "ready":
+            return reject(503, "live_inference_unavailable")
+        if lock.locked():
+            return reject(503, "gpu_busy")
+        async with lock:
+            if not request.headers.get("content-type", "").lower().startswith("multipart/form-data"):
+                return reject(422, "invalid_image")
+            try:
+                parser = MultiPartParser(request.headers, bounded_input(request),
+                                         max_files=2, max_fields=2, max_part_size=128)
+                form = await parser.parse()
+            except MultiPartException as exc:
+                if exc.message == "file_too_large":
+                    return reject(413, "file_too_large")
+                return reject(422, "invalid_image")
+            try:
+                if len(form.getlist("file")) != 1 or len(form.getlist("lateral")) > 1:
+                    return reject(422, "invalid_image")
+                frontal = await read_view(form, "file")
+                lateral = await read_view(form, "lateral") if "lateral" in form else None
+                job = asyncio.create_task(asyncio.to_thread(run_views, app.state.model, frontal, lateral))
+                try:
+                    return await asyncio.shield(job)
+                except asyncio.CancelledError:
+                    # Keep the GPU slot until the worker actually finishes.
+                    await job
+                    raise
+            except GuardrailError as exc:
+                return reject(UPLOAD_ERRORS.get(str(exc), 422), str(exc))
+            except Exception as exc:
+                logger.error("GPU inference failed (%s)", type(exc).__name__)
+                return reject(500, "inference_error")
+            finally:
+                await form.close()
+    return app
+
+
+def sample_hardware() -> dict:
+    import psutil
+    import pynvml
+
+    sample = {"cpu_percent": psutil.cpu_percent(), "ram_percent": psutil.virtual_memory().percent, "gpus": []}
+    try:
+        pynvml.nvmlInit()
+    except pynvml.NVMLError:
+        return sample
+    try:
+        for index in range(pynvml.nvmlDeviceGetCount()):
+            handle = pynvml.nvmlDeviceGetHandleByIndex(index)
+            memory = pynvml.nvmlDeviceGetMemoryInfo(handle)
+            gpu = {
+                "index": index, "utilization_percent": pynvml.nvmlDeviceGetUtilizationRates(handle).gpu,
+                "vram_used_mb": round(memory.used / 2**20), "vram_total_mb": round(memory.total / 2**20),
+            }
+            with suppress(pynvml.NVMLError):
+                gpu["temperature_c"] = pynvml.nvmlDeviceGetTemperature(handle, pynvml.NVML_TEMPERATURE_GPU)
+            sample["gpus"].append(gpu)
+    except pynvml.NVMLError:
+        logger.warning("GPU telemetry could not be sampled")
+    finally:
+        pynvml.nvmlShutdown()
+    return sample
+
+
+def app_from_env() -> FastAPI:
+    from .live_model import load_live_model
+
+    loader = None if os.environ.get("MERIT_INFERENCE_PAUSED") == "1" else load_live_model
+    return create_app(os.environ["MERIT_GPU_TOKEN"], loader, sample_hardware)

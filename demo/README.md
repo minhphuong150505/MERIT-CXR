@@ -7,17 +7,16 @@ A public demo of MERIT-CXR: a Next.js frontend (`web/`, for Vercel) and a small 
 
 ## What it does, and what it does not
 
-- **Illustrative mode (default, what Railway runs).** The API serves six illustrative cases paired
-  with de-identified, open-licensed educational chest radiographs from Wikimedia Commons (CC0 1.0
-  and CC BY-SA 3.0 / 4.0; see `THIRD_PARTY_NOTICES.md`), generic textbook findings text, and chosen
-  three-class labels. They are **not model output and not MIMIC-CXR.** `POST /api/analyze` answers
-  **HTTP 503**, because MERIT-CXR needs a GPU (MedGemma 1.5 4B and three vision encoders) and
-  Railway has none. The repository also has no single-image inference entry point yet.
-- **Remote mode.** With `MERIT_DEMO_MODE=remote`, `POST /api/analyze` checks the upload (PNG or
-  JPEG, at most 10 MB, type checked by magic bytes) and forwards it to `MERIT_INFERENCE_URL`. The
-  answer must match the `AnalyzeResult` schema: 14 findings, each `positive`, `negative` or
-  `uncertain`. Anything else returns 502, a timeout returns 504. **The GPU service itself is not
-  part of this repository.**
+- **Illustrative mode (default).** The API serves six illustrative cases with de-identified,
+  open-licensed educational radiographs from Wikimedia Commons (see `THIRD_PARTY_NOTICES.md`),
+  generic findings text and chosen three-class labels. Uploads return HTTP 503.
+- **Remote mode.** The GPU service on the training machine processes one frontal AP/PA image and an
+  optional LL/LATERAL image. PNG/JPEG uploads are limited to 10 MB each. Uploads require model
+  readiness, pass the view guard before inference and return a report after output verification.
+  Railway applies the three-uploads-per-IP limit over a rolling minute using Redis.
+- **Monitoring.** A separate deployment of `web/` exposes `/monitor` with Vercel Authentication.
+  The dashboard uses private Railway telemetry and retains access to upload statistics while the
+  training machine is offline.
 - **Three classes, never binary.** Every CheXpert finding is shown as Positive, Negative or
   Uncertain, with an icon and the word, so the label does not depend on colour.
 - **No MIMIC-CXR data.** No radiograph, report text or identifier from MIMIC-CXR may be added to
@@ -42,8 +41,9 @@ pnpm install
 pnpm dev
 ```
 
-Open <http://localhost:3000/demo> and pick a case, or deep-link one:
-`/demo?case=effusion-basal`.
+Open <http://localhost:3000/demo> to choose a demo. Use `/demo/cases?case=effusion-basal`
+to share a specific illustrative case. `/demo/live` has the upload form and GPU status.
+Existing `/demo?case=...` links continue to open the corresponding case.
 
 Checks:
 
@@ -64,7 +64,8 @@ matching. Change a number in both places, and only after the source record chang
 | GET | `/api/cases` | the 6 illustrative case summaries (with open-licensed image paths & credits) |
 | GET | `/api/cases/{id}` | one case: 14 three-class findings + FINDINGS text; 404 if unknown |
 | GET | `/api/metrics` | the Stage-1 and Stage-2 tables with their caveats |
-| POST | `/api/analyze` | multipart `file`; 503 in illustrative mode, see remote mode above |
+| POST | `/api/analyze` | Multipart `file`, optional `lateral`, and optional `file_rotation` and `lateral_rotation` (0/90/180/270). |
+| GET | `/api/monitor` | Bearer-authenticated aggregate request and hardware telemetry. |
 
 Interactive docs: <http://localhost:8000/docs>.
 
@@ -81,30 +82,19 @@ Interactive docs: <http://localhost:8000/docs>.
 
 ## Deploy
 
-Neither service has been deployed from this repository yet. These are the steps.
+See [the GPU service instructions](gpu/README.md) for running the model and configuring Funnel.
+Deploy `api/` to Railway and `web/` to Vercel using their existing project roots.
 
-### API on Railway
-
-1. Create a Railway project and add a service from this GitHub repository.
-2. In the service settings set **Root Directory** to `demo/api`. Railway then reads
-   `demo/api/railway.json` (Dockerfile build, health check on `/healthz`).
-3. Variables: `MERIT_DEMO_MODE=illustrative` and `ALLOWED_ORIGINS=https://<your-app>.vercel.app`.
-4. Under Networking, generate a public domain and note the URL.
-
-With the CLI instead: `cd demo/api && railway init && railway up`, then set the same variables
-with `railway variables --set KEY=VALUE`.
-
-### Web on Vercel
-
-1. Import the repository in Vercel and set **Root Directory** to `demo/web`. The framework preset
-   is detected as Next.js.
-2. Environment variable: `NEXT_PUBLIC_API_BASE_URL=https://<your-api>.up.railway.app` (no trailing
-   slash). It is inlined at build time, so redeploy after changing it.
-3. `package.json` pins `pnpm@12.11.2` in `packageManager`. If the build cannot find that pnpm
-   version, set `ENABLE_EXPERIMENTAL_COREPACK=1` in the Vercel project.
-4. Deploy, then put the final Vercel URL into the API's `ALLOWED_ORIGINS`.
-
-With the CLI instead: `cd demo/web && vercel link && vercel env add NEXT_PUBLIC_API_BASE_URL && vercel --prod`.
+- On Railway, configure `REDIS_URL` from the private Redis service, `MERIT_INFERENCE_URL` ending
+  in `/analyze`, `MERIT_INFERENCE_TOKEN`, and `MERIT_MONITOR_TOKEN`. Confirm that Railway's edge
+  replaces the client-IP header before enabling `MERIT_TRUST_RAILWAY_IP=1`. Set
+  `MERIT_DEMO_MODE=remote` to allow uploads when the GPU is ready.
+- On the public Vercel project, configure `NEXT_PUBLIC_API_BASE_URL` to the Railway API and add
+  the public Vercel origin to `ALLOWED_ORIGINS` on Railway.
+- Create a separate Vercel project from `web/` and set Vercel Authentication to **All
+  Deployments** before deploying with `MERIT_DASHBOARD_ENABLED=1`. Configure
+  `MERIT_MONITOR_API_URL` to the Railway base URL and `MERIT_MONITOR_TOKEN` to the matching
+  Railway secret. Open `/monitor` after signing in.
 
 ## Design notes
 

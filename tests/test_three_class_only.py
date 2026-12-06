@@ -170,13 +170,13 @@ def test_no_shipped_yaml_names_a_retired_binary_key_or_value():
     yaml = pytest.importorskip("yaml")
     hits = []
     for path in sorted(REPO.rglob("*.yaml")):
-        if any(part in {"struct", "docs", ".git"} for part in path.parts):
+        if any(part in {"struct", "docs", ".git", "node_modules", ".next"} for part in path.parts):
             continue
-        payload = yaml.safe_load(path.read_text(encoding="utf-8"))
-        for trail, text in _yaml_items(payload):
-            for word in FORBIDDEN:
-                if word in text:
-                    hits.append(f"{path.relative_to(REPO)} {trail}: {word}")
+        for payload in yaml.safe_load_all(path.read_text(encoding="utf-8")):
+            for trail, text in _yaml_items(payload):
+                for word in FORBIDDEN:
+                    if word in text:
+                        hits.append(f"{path.relative_to(REPO)} {trail}: {word}")
     assert not hits, "\n".join(hits)
 
 

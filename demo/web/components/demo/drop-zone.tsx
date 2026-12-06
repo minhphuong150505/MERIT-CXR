@@ -1,9 +1,9 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
-import type { DemoStatus } from "@/lib/api";
-import { Lock, Upload } from "../icons";
+import type { DemoStatus, UploadStudy, UploadView } from "@/lib/api";
+import { Lock, Refresh, Upload } from "../icons";
 
 const ACCEPT = ["image/png", "image/jpeg"];
 
@@ -12,123 +12,113 @@ export type DropZoneState =
   | { kind: "unreachable" }
   | { kind: "ready"; status: DemoStatus };
 
-export function DropZone({
-  state,
-  busy,
-  onFile,
+function ViewInput({
+  label, view, disabled, maxMb, onChange,
 }: {
-  state: DropZoneState;
-  busy: boolean;
-  onFile: (file: File) => void;
+  label: string;
+  view?: UploadView;
+  disabled: boolean;
+  maxMb: number;
+  onChange: (view?: UploadView) => void;
 }) {
   const inputId = useId();
-  const consentId = useId();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [dragging, setDragging] = useState(false);
-  const [consent, setConsent] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string>();
+  const [problem, setProblem] = useState<string>();
+  useEffect(() => () => {
+    if (preview) URL.revokeObjectURL(preview);
+  }, [preview]);
 
-  const live = state.kind === "ready" && state.status.live_inference;
-  const maxMb = state.kind === "ready" ? state.status.max_upload_mb : 10;
-  const enabled = live && consent && !busy;
-
-  function accept(file: File | undefined) {
-    if (!file) return;
-    if (!ACCEPT.includes(file.type)) {
-      setProblem("Only PNG and JPEG images are accepted.");
+  function select(file?: File) {
+    if (!file || disabled) return;
+    if (!ACCEPT.includes(file.type) || file.size > maxMb * 1024 * 1024) {
+      setProblem(`Choose a PNG or JPEG up to ${maxMb} MB.`);
       return;
     }
-    if (file.size > maxMb * 1024 * 1024) {
-      setProblem(`The upload limit is ${maxMb} MB.`);
-      return;
-    }
-    setProblem(null);
-    onFile(file);
-  }
-
-  if (!live) {
-    const message =
-      state.kind === "loading"
-        ? "Checking whether live inference is available…"
-        : state.kind === "unreachable"
-          ? "The demo API could not be reached, so uploads are unavailable."
-          : state.status.message;
-    return (
-      <div
-        className="rounded-xl border-2 border-dashed border-line-strong bg-paper-2/50 p-6 text-center"
-        aria-disabled="true"
-      >
-        <span className="mx-auto grid size-11 place-items-center rounded-full bg-surface text-muted ring-1 ring-line">
-          <Lock className="size-5" />
-        </span>
-        <p className="mt-3 text-sm font-semibold text-ink">Upload is turned off</p>
-        <p className="mx-auto mt-1.5 max-w-sm text-sm leading-6 text-ink-2" aria-live="polite">
-          {message}
-        </p>
-      </div>
-    );
+    setProblem(undefined);
+    setPreview(URL.createObjectURL(file));
+    onChange({ file, rotation: 0 });
   }
 
   return (
-    <div>
-      <label
-        htmlFor={inputId}
-        onDragOver={(e) => {
-          e.preventDefault();
-          if (enabled) setDragging(true);
+    <div className="rounded-xl border border-line bg-surface p-3">
+      <label htmlFor={inputId} className="block text-sm font-semibold text-ink">{label}</label>
+      <label htmlFor={inputId} onDragOver={(event) => event.preventDefault()}
+        onDrop={(event) => {
+          event.preventDefault();
+          select(event.dataTransfer.files[0]);
         }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragging(false);
-          if (enabled) accept(e.dataTransfer.files?.[0]);
-        }}
-        className={`block rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
-          !enabled
-            ? "cursor-not-allowed border-line-strong bg-paper-2/50 opacity-70"
-            : dragging
-              ? "cursor-copy border-accent bg-accent-soft"
-              : "cursor-pointer border-line-strong bg-surface hover:border-accent"
-        }`}
-      >
-        <span className="mx-auto grid size-11 place-items-center rounded-full bg-accent-soft text-accent">
-          <Upload className="size-5" />
-        </span>
-        <span className="mt-3 block text-sm font-semibold text-ink">
-          {busy ? "Analysing…" : "Drop a de-identified chest X-ray, or click to choose"}
-        </span>
-        <span className="mt-1 block text-xs text-muted">PNG or JPEG, up to {maxMb} MB</span>
-        <input
-          ref={inputRef}
-          id={inputId}
-          type="file"
-          accept={ACCEPT.join(",")}
-          className="sr-only"
-          disabled={!enabled}
-          onChange={(e) => {
-            accept(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
+        className="mt-2 grid min-h-24 cursor-pointer place-items-center overflow-hidden rounded-lg border border-dashed border-line-strong bg-paper-2 text-xs text-ink-2">
+        {preview && view ? (
+          // eslint-disable-next-line @next/next/no-img-element -- preview uses a local object URL
+          <img src={preview} alt={label} className="size-24 object-contain"
+            style={{ transform: `rotate(${view.rotation}deg)` }} />
+        ) : <span className="flex items-center gap-2"><Upload className="size-4" /> Choose or drop an image</span>}
       </label>
-      <div className="mt-3 flex items-start gap-2.5">
-        <input
-          id={consentId}
-          type="checkbox"
-          checked={consent}
-          onChange={(e) => setConsent(e.target.checked)}
-          className="mt-0.5 size-4 accent-[#0f5257]"
-        />
+      <input id={inputId} type="file" accept={ACCEPT.join(",")} className="sr-only" disabled={disabled}
+        onChange={(event) => {
+          select(event.target.files?.[0]);
+          event.target.value = "";
+        }} />
+      {view ? (
+        <div className="mt-2 flex justify-between gap-2 text-xs font-medium text-accent">
+          <button type="button" disabled={disabled}
+            onClick={() => onChange({ ...view, rotation: (view.rotation + 90) % 360 })}
+            className="inline-flex items-center gap-1">
+            <Refresh className="size-3" /> Rotate 90°
+          </button>
+          <button type="button" disabled={disabled} onClick={() => { setPreview(undefined); onChange(); }}>Remove</button>
+        </div>
+      ) : null}
+      {problem ? <p role="alert" className="mt-2 text-xs text-pos">{problem}</p> : null}
+    </div>
+  );
+}
+
+export function DropZone({
+  state, busy, onFile,
+}: {
+  state: DropZoneState;
+  busy: boolean;
+  onFile: (study: UploadStudy) => void;
+}) {
+  const consentId = useId();
+  const [frontal, setFrontal] = useState<UploadView>();
+  const [lateral, setLateral] = useState<UploadView>();
+  const [consent, setConsent] = useState(false);
+  const live = state.kind === "ready" && state.status.live_inference;
+  const maxMb = state.kind === "ready" ? state.status.max_upload_mb : 10;
+  const message = state.kind === "ready" ? state.status.message
+    : state.kind === "loading" ? "Checking whether live inference is available…"
+    : "The demo API could not be reached, so uploads are unavailable.";
+
+  return (
+    <form onSubmit={(event) => {
+      event.preventDefault();
+      if (live && consent && frontal && !busy) onFile({ frontal, lateral });
+    }} className="space-y-3">
+      {live ? null : (
+        <p className="flex gap-2 rounded-xl bg-paper-2 p-3 text-sm text-ink-2" aria-live="polite">
+          <Lock className="mt-0.5 size-4 shrink-0" /> {message}
+        </p>
+      )}
+      <p className="text-xs text-muted">PNG or JPEG, up to {maxMb} MB per image.</p>
+      <ViewInput label="Frontal chest X-ray (required)" view={frontal} onChange={(view) => { setFrontal(view); setConsent(false); }}
+        maxMb={maxMb} disabled={!live || busy} />
+      <ViewInput label="Lateral chest X-ray (optional)" view={lateral} onChange={(view) => { setLateral(view); setConsent(false); }}
+        maxMb={maxMb} disabled={!live || busy} />
+      <div className="flex items-start gap-2.5">
+        <input id={consentId} type="checkbox" checked={consent}
+          onChange={(event) => setConsent(event.target.checked)} disabled={!live || busy}
+          className="mt-0.5 size-4 shrink-0 accent-[#0f5257]" />
         <label htmlFor={consentId} className="text-xs leading-5 text-ink-2">
-          I confirm the image contains no identifiable patient information and I understand the
-          output is not for clinical use.
+          I confirm the images contain no identifiable patient information
+          {lateral ? " and come from the same exam" : ""}. The output is for research only.
         </label>
       </div>
-      {problem ? (
-        <p role="alert" className="mt-2 text-sm font-medium text-pos">
-          {problem}
-        </p>
-      ) : null}
-    </div>
+      <button type="submit" disabled={!live || !consent || !frontal || busy}
+        className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+        {busy ? "Analysing…" : "Generate report"}
+      </button>
+    </form>
   );
 }
