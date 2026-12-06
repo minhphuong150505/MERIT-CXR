@@ -106,7 +106,7 @@ MIMIC-CXR is PhysioNet credentialed data and this repository remote is public. *
 
 ---
 
-For public uploads, local modality, view and orientation checks run before the consented Sonnet review. Keep credentialed datasets on approved infrastructure. Exercise the external review using synthetic HTTP fixtures or reproducible smoke tests with publicly shareable inputs.
+For public uploads, local modality, view and orientation checks run before the consented Sonnet review. Live inference returns the model draft after validating the response structure. Keep credentialed datasets on approved infrastructure. Exercise the external review using synthetic HTTP fixtures or reproducible smoke tests with publicly shareable inputs.
 
 ## 8. Git Workflow & Definition of Done
 

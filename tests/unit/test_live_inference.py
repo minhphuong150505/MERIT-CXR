@@ -5,6 +5,7 @@ import pytest
 from PIL import Image
 
 from merit_cxr.inference.live import GuardrailError, LiveInference, decode_image
+from merit_cxr.safety.pipeline import SafetyPipeline
 from merit_cxr.schemas import CHEXPERT_FINDINGS
 
 
@@ -82,18 +83,25 @@ def test_rotation_correction_reaches_both_guards_without_mirroring():
     assert service.analyze(corrected)["report_findings"] == "Pleural effusion is present."
 
 
-def test_finding_schema_and_report_guardrail():
+@pytest.mark.parametrize("draft", ["Unrecognized free text.", "Pleural effusion is present."])
+def test_live_returns_draft_and_fourteen_findings(draft):
     image = Image.new("RGB", (10, 20))
     probabilities = {finding: {"negative": 0.01, "positive": 0.98, "uncertain": 0.01}
                      for finding in CHEXPERT_FINDINGS}
-    probabilities["No Finding"] = {"negative": 0.98, "positive": 0.01, "uncertain": 0.01}
-    passed = LiveInference(lambda _: "frontal", lambda *_: (probabilities, "Pleural effusion is present."), "v1")
-    result = passed.analyze(image)
+    service = LiveInference(lambda _: "frontal", lambda *_: (probabilities, draft), "v1")
+    result = service.analyze(image)
     assert len(result["findings"]) == 14
-    assert result["report_findings"] == "Pleural effusion is present."
-    refused = LiveInference(lambda _: "frontal", lambda *_: (probabilities, "Unrecognized free text."), "v1")
+    assert result["report_findings"] == draft
+
+
+@pytest.mark.parametrize(("valid_scores", "draft"), [(True, " "), (False, "A model draft.")])
+def test_live_rejects_an_incomplete_model_response(valid_scores, draft):
+    image = Image.new("RGB", (10, 20))
+    probabilities = {finding: {"negative": 0.01, "positive": 0.98, "uncertain": 0.01}
+                     for finding in CHEXPERT_FINDINGS} if valid_scores else {}
+    service = LiveInference(lambda _: "frontal", lambda *_: (probabilities, draft), "v1")
     with pytest.raises(GuardrailError, match="report_rejected"):
-        refused.analyze(image)
+        service.analyze(image)
 
 
 def test_local_checks_reject_the_pair_before_either_image_leaves_the_machine():
@@ -122,22 +130,17 @@ def test_external_veto_can_reject_lateral_after_local_approval():
 
 
 def test_multiple_claims_in_one_sentence_do_not_inflate_report_coverage():
-    image = Image.new("RGB", (10, 20))
     probabilities = {finding: {"negative": 0.01, "positive": 0.98, "uncertain": 0.01}
                      for finding in CHEXPERT_FINDINGS}
     draft = "Pleural effusion, pneumothorax and pulmonary edema are present. Unrecognized free text."
-    service = LiveInference(lambda _: "frontal", lambda *_: (probabilities, draft), "synthetic")
-
-    audit = service.safety.run(draft, classifier_probabilities=probabilities)
+    audit = SafetyPipeline().run(draft, classifier_probabilities=probabilities)
     assert len(audit.outcome.claims) >= 3
     assert not audit.outcome.requires_review
     assert audit.parse_coverage == 0.5
-    with pytest.raises(GuardrailError, match="report_rejected"):
-        service.analyze(image)
 
 
 @pytest.mark.parametrize("uncertain", [False, True])
-def test_report_with_mixed_polarity_for_the_same_finding_is_rejected(uncertain):
+def test_live_returns_draft_without_reconciling_conflicting_claims(uncertain):
     image = Image.new("RGB", (10, 20))
     probabilities = {finding: {"negative": 0.98, "positive": 0.01, "uncertain": 0.01}
                      for finding in CHEXPERT_FINDINGS}
@@ -145,5 +148,5 @@ def test_report_with_mixed_polarity_for_the_same_finding_is_rejected(uncertain):
         probabilities["Pleural Effusion"] = {"negative": 0.33, "positive": 0.33, "uncertain": 0.34}
     draft = "No pleural effusion, but a small right pleural effusion is present."
     service = LiveInference(lambda _: "frontal", lambda *_: (probabilities, draft), "synthetic")
-    with pytest.raises(GuardrailError, match="report_rejected"):
-        service.analyze(image)
+    assert service.analyze(image)["report_findings"] == draft
+    assert SafetyPipeline().run(draft, classifier_probabilities=probabilities).outcome.requires_review
