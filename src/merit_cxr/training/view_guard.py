@@ -29,9 +29,10 @@ class Example:
     path: Path
     view: str
     label: str
+    group: str
 
 
-def read_manifest(path: Path) -> dict[str, list[Example]]:
+def read_manifest(path: Path, required_splits=("train", "val", "test")) -> dict[str, list[Example]]:
     splits = defaultdict(list)
     groups, files = {}, set()
     with path.open(newline="", encoding="utf-8") as handle:
@@ -45,8 +46,8 @@ def read_manifest(path: Path) -> dict[str, list[Example]]:
             if image in files:
                 raise ValueError("An image path is duplicated in the guard manifest")
             files.add(image)
-            splits[split].append(Example(image, view, VIEW_LABELS[view]))
-    for split in ("train", "val", "test"):
+            splits[split].append(Example(image, view, VIEW_LABELS[view], group))
+    for split in required_splits:
         required = {"AP", "PA", "OBLIQUE", "NON_CXR", "OTHER_RADIOGRAPH"}
         views = {record.view for record in splits[split]}
         if not required <= views or not views.intersection({"LL", "LATERAL"}):

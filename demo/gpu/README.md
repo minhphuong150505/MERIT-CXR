@@ -2,7 +2,24 @@
 
 The demo API on Railway forwards the request to a loopback FastAPI process on the training machine via Tailscale Funnel. The inference API requires the same server-to-server bearer token configured on Railway. The frontend receives public readiness only. Keep the admin dashboard protected by Vercel Authentication.
 
-## View guard checkpoint
+## Pretrained view guard
+
+The pretrained option uses BiomedCLIP to score chest X-ray modality and CXR-View to decide frontal or lateral geometry. Both run on CPU. CXR-View has three projection outputs, so an oblique example can still receive a frontal or lateral score. Include a separate oblique evaluation group when calibrating. CXR-View is released for non-commercial research use.
+
+- Use [BiomedCLIP revision 9f341de](https://huggingface.co/microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224/tree/9f341de24bfb00180f1b847274256e9b65a3a32e) for the checkpoint, OpenCLIP config and tokenizer files. Under its local `biomedclip/text/` directory, use `config.json` from [BiomedBERT revision d673b88](https://huggingface.co/microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract/tree/d673b8835373c6fa116d6d8006b33d48734e305d). The BiomedCLIP checkpoint contains the text weights.
+- Put [CXR-View revision 89d936f](https://github.com/circ-ml/CXR-View/tree/89d936f9dfb8ddc6cece2f9a765d9b434d5c4400) `models/CXR_View_Predictor.pth` next to the local `biomedclip/` directory. The inference path loads local weights and does not download on startup.
+- Install the OpenCLIP adapter into the prepared GPU environment with `.venv/bin/python -m pip install --no-deps open_clip_torch==3.2.0`. The existing CUDA environment provides Torch, Transformers, torchvision, timm and the other shared dependencies.
+
+Reuse the manifest format below with independent `val` and `test` groups. Use a holdout source independent of checkpoint training for the release decision. A pilot on MIMIC-CXR can check integration and known-view coverage because CXR-View was developed using MIMIC-CXR among its source datasets. The evaluator selects thresholds on validation and reports one-sided 95% upper bounds for wrong accepts by source group on test. To pass, every view group must meet the 1% wrong-accept upper bound and the 10% missed-source limit.
+
+```bash
+OMP_NUM_THREADS=4 python -m merit_cxr.training.pretrained_view_guard \
+  --manifest "$VIEW_MANIFEST" --assets "$PRETRAINED_GUARD_DIR" --report "$GUARD_REPORT"
+```
+
+Set `MERIT_PRETRAINED_GUARD_DIR` and `MERIT_PRETRAINED_GUARD_REPORT` after reviewing the report. The service requires a passing report and checks that its hashes match the installed weights and tokenizer. Keep inference paused through calibration and public upload verification.
+
+## Locally trained view guard
 
 Use a credentialed local CSV with header `path,view,group,split`. Supported view codes are `AP`, `PA`, `LL`, `LATERAL`, `OBLIQUE`, `NON_CXR`, and `OTHER_RADIOGRAPH`. Each split needs frontal, lateral and all three types of negatives. Group records by patient or original source before splitting. Select the operating thresholds on validation and review the held-out counts grouped by view before setting `MERIT_VIEW_GUARD`. Keep the CSV, checkpoint and input files on approved storage.
 

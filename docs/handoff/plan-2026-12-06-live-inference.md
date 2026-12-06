@@ -113,3 +113,13 @@ Nguồn tham khảo gồm [metadata MIMIC-CXR-JPG](https://physionet.org/content
 - [Demo](https://merit-cxr.vercel.app/demo) và [dashboard](https://merit-cxr-monitor.vercel.app/monitor) đã lên Vercel. Browser test qua demo xác nhận hai ô upload, góc xoay gửi riêng, thông báo ảnh nghiêng sai và trạng thái offline tự cập nhật với API mô phỏng. Dashboard dùng Vercel Authentication. Khi dừng GPU service, telemetry chuyển Offline, giữ thời điểm đo cuối và tiếp tục trả lịch sử Railway.
 - Test mới, API với Redis thật, build và lint frontend đều qua. `make check` còn một lỗi dung sai số học ở `test_gradcache_chunks_give_the_full_batch_gradient[softmax]`, tái hiện độc lập trên commit nền với cùng môi trường CPU.
 - Huấn luyện và kiểm định MobileNetV3-Small theo phần kế hoạch phía trên, sau đó mới thử upload bằng ảnh hợp lệ qua Funnel và mở upload.
+
+## Thử nghiệm guardrail với checkpoint có sẵn — 2026-12-06
+
+BiomedCLIP kiểm tra loại ảnh, rồi CXR-View kiểm tra góc AP/PA/lateral trên CPU. Đã ghim revision của hai nguồn, tải trọng số về máy train và kiểm tra chế độ tải offline. Lệnh hiệu chỉnh và các biến cấu hình nằm trong [hướng dẫn GPU](../../demo/gpu/README.md). Ngưỡng được chọn từ validation. File hiệu chỉnh chỉ dùng được với đúng bộ trọng số và tokenizer đã đánh giá, và chỉ khi báo cáo holdout đạt đích.
+
+- Với hai ngưỡng tạm cùng bằng 0,90, smoke test nhận đúng sáu mẫu chính diện và một mẫu lateral. Mẫu bàn tay, mẫu oblique, ảnh thường và ảnh trống đều bị chặn. Trung vị là 123 ms mỗi ảnh trên CPU với bốn luồng. Đây là nhóm mẫu để kiểm luồng, không dùng để chốt ngưỡng.
+- Pilot cục bộ lấy tối đa một ảnh mỗi bệnh nhân theo từng nhóm từ tập validation của MIMIC. Kết quả ở ngưỡng tạm là AP 64/64 chính diện, PA 62/64 chính diện với hai ảnh bị phân loại lateral, và lateral 62/64 đúng với hai ảnh bị từ chối. CXR-View dùng MIMIC trong quá trình phát triển, vì vậy pilot này chỉ kiểm khả năng tích hợp và độ bao phủ ban đầu.
+- Metadata cục bộ ghi nhận 7 ảnh có mã oblique rõ và không có ảnh nào trong validation chính thức. Cần bộ kiểm định độc lập, đặc biệt là oblique có nhãn, để ước lượng giới hạn chấp nhận nhầm đã đề xuất. Upload tiếp tục ở chế độ tạm dừng và chưa có file hiệu chỉnh đạt chuẩn.
+
+Ảnh smoke test bên ngoài repo gồm [lateral của Mikael Häggström](https://commons.wikimedia.org/wiki/File:Normal_lateral_chest_radiograph_(X-ray).jpg), [X-quang bàn tay trên Wikimedia Commons](https://commons.wikimedia.org/wiki/File:X-ray_of_hand.jpg) và hình 1 của [Assi và Nazal, Polish Journal of Radiology, 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3529706/), dùng theo điều khoản nghiên cứu phi thương mại của bài.

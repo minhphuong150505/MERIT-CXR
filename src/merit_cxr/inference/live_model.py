@@ -202,5 +202,12 @@ def load_predictor() -> UploadedStudyModel:
 
 
 def load_live_model() -> LiveInference:
-    guard = load_view_guard(Path(os.environ["MERIT_VIEW_GUARD"]))
+    if pretrained_assets := os.environ.get("MERIT_PRETRAINED_GUARD_DIR"):
+        from .pretrained_view_guard import load_pretrained_view_guard
+
+        guard = load_pretrained_view_guard(
+            Path(pretrained_assets), Path(os.environ["MERIT_PRETRAINED_GUARD_REPORT"])
+        )
+    else:
+        guard = load_view_guard(Path(os.environ["MERIT_VIEW_GUARD"]))
     return LiveInference(guard, load_predictor(), os.environ["MERIT_MODEL_VERSION"])
