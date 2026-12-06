@@ -47,6 +47,41 @@ def test_wrong_second_view_stops_before_model(view):
         service.analyze(image, image.copy())
 
 
+@pytest.mark.parametrize(("expected", "checks"), [
+    ("invalid_frontal_orientation", [False]),
+    ("invalid_lateral_orientation", [True, False]),
+])
+def test_upright_guard_rejects_the_correct_slot_before_prediction(expected, checks):
+    image = Image.new("RGB", (10, 20))
+    views = iter(["frontal", "lateral"])
+    orientations = iter(checks)
+
+    def predict(*args):
+        pytest.fail("Prediction must not run if image orientation is unconfirmed")
+
+    service = LiveInference(lambda _: next(views), predict, "synthetic", is_upright=lambda _: next(orientations))
+    with pytest.raises(GuardrailError, match=expected):
+        service.analyze(image, image.copy())
+
+
+def test_rotation_correction_reaches_both_guards_without_mirroring():
+    raw = Image.new("RGB", (15, 10))
+    raw.putpixel((0, 9), (255, 0, 0))
+    buf = BytesIO()
+    raw.save(buf, format="PNG")
+    corrected = decode_image(buf.getvalue(), "image/png", 90)
+    probabilities = {finding: {"negative": 0.01, "positive": 0.98, "uncertain": 0.01}
+                     for finding in CHEXPERT_FINDINGS}
+    probabilities["No Finding"] = {"negative": 0.98, "positive": 0.01, "uncertain": 0.01}
+
+    def upright(image):
+        return image.size == (10, 15) and image.getpixel((0, 0)) == (255, 0, 0)
+
+    service = LiveInference(lambda _: "frontal", lambda *_: (probabilities, "Pleural effusion is present."),
+                            "synthetic", is_upright=upright)
+    assert service.analyze(corrected)["report_findings"] == "Pleural effusion is present."
+
+
 def test_finding_schema_and_report_guardrail():
     image = Image.new("RGB", (10, 20))
     probabilities = {finding: {"negative": 0.01, "positive": 0.98, "uncertain": 0.01}

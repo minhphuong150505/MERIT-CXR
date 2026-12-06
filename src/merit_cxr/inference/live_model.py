@@ -202,6 +202,8 @@ def load_predictor() -> UploadedStudyModel:
 
 
 def load_live_model() -> LiveInference:
+    from .orientation_guard import load_orientation_guard
+
     if pretrained_assets := os.environ.get("MERIT_PRETRAINED_GUARD_DIR"):
         from .pretrained_view_guard import load_pretrained_view_guard
 
@@ -210,4 +212,7 @@ def load_live_model() -> LiveInference:
         )
     else:
         guard = load_view_guard(Path(os.environ["MERIT_VIEW_GUARD"]))
-    return LiveInference(guard, load_predictor(), os.environ["MERIT_MODEL_VERSION"])
+    is_upright = load_orientation_guard(
+        Path(os.environ["MERIT_ORIENTATION_GUARD"]), Path(os.environ["MERIT_ORIENTATION_GUARD_REPORT"])
+    )
+    return LiveInference(guard, load_predictor(), os.environ["MERIT_MODEL_VERSION"], is_upright=is_upright)

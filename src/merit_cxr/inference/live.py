@@ -63,13 +63,14 @@ def decode_image(data: bytes, content_type: str, rotation: int = 0) -> Image.Ima
 
 
 class LiveInference:
-    """Run both input checks before invoking the single-study prediction pipeline."""
+    """Check the views and orientation before invoking the report pipeline."""
 
-    def __init__(self, classify_view, predict, model_version: str, min_coverage: float = 0.75):
+    def __init__(self, classify_view, predict, model_version: str, min_coverage: float = 0.75, *, is_upright=None):
         self.classify_view = classify_view
         self.predict = predict
         self.model_version = model_version
         self.min_coverage = min_coverage
+        self.is_upright = is_upright
         self.safety = SafetyPipeline()
 
     def analyze(self, frontal: Image.Image, lateral: Image.Image | None = None) -> dict:
@@ -77,6 +78,11 @@ class LiveInference:
             raise GuardrailError("invalid_frontal_view")
         if lateral is not None and self.classify_view(lateral) != "lateral":
             raise GuardrailError("invalid_lateral_view")
+        if self.is_upright is not None:
+            if not self.is_upright(frontal):
+                raise GuardrailError("invalid_frontal_orientation")
+            if lateral is not None and not self.is_upright(lateral):
+                raise GuardrailError("invalid_lateral_orientation")
 
         probabilities, draft = self.predict(frontal, lateral)
         findings = []

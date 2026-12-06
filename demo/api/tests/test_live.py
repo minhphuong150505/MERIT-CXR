@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import httpx
+import pytest
 
 from .conftest import JPEG_BYTES, PNG_BYTES
 from .test_api import _valid_result
@@ -41,6 +42,16 @@ def test_safe_upstream_rejections_are_exposed_without_upstream_text(remote_clien
     assert response.status_code == 422
     assert response.json()["error"] == "invalid_lateral_view"
     assert "private" not in response.text
+
+
+@pytest.mark.parametrize("slot", ["frontal", "lateral"])
+def test_orientation_rejection_tells_user_which_image_to_rotate(remote_client, slot):
+    code = f"invalid_{slot}_orientation"
+    client = remote_client(httpx.MockTransport(lambda _: httpx.Response(422, json={"error": code})))
+    response = client.post("/api/analyze", files={"file": ("test.png", PNG_BYTES, "image/png")})
+    assert response.status_code == 422
+    assert response.json()["error"] == code
+    assert f"Rotate the {slot} image" in response.text
 
 
 def test_rate_limit_counts_uploads_and_invalid_files(remote_client):

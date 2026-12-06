@@ -13,6 +13,8 @@ Tách phạm vi của cụm chỉ sự không chắc chắn ở cuối mệnh đ
 
 PNG xám 16 bit cần ánh xạ dải sáng trước khi chuyển RGB. Test hồi quy kiểm tra thứ tự sáng tối qua một lần xoay 90°. Bắt đầu lại bước hiệu chỉnh ngưỡng và đánh giá holdout khi thay cách giải mã ảnh.
 
+Bước kiểm tra chiều đã duyệt dùng MobileNet CPU sau khi áp dụng EXIF và góc xoay người dùng chọn. So điểm của ảnh nhận được với ba bản xoay 90°, 180° và 270°. Chọn khoảng chênh lệch tối thiểu trên validation, kiểm lại độc lập theo bệnh nhân, rồi mới nạp báo cáo đã khớp hash checkpoint. Khi đã nhận được đúng góc chụp nhưng chưa xác định được chiều đứng, trả lỗi đúng ô để người dùng xoay lại. Guardrail đầu ra tiếp tục kiểm báo cáo sau khi hai ảnh vượt các bước đầu vào. [Lệnh hiệu chỉnh và biến cấu hình](../../demo/gpu/README.md#upright-orientation)
+
 ## Kết quả hiện tại
 
 - Guard pretrained ở ngưỡng tạm 0,90 cho lọt 8/22 ảnh IRMA. Hai ảnh BRAX cùng một bệnh nhân đều bị chặn. Đây là kết quả kiểm tra lỗi.

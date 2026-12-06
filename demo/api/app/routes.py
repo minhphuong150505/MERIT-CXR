@@ -99,6 +99,8 @@ def _sniff_type(head: bytes) -> str | None:
 _REJECTIONS = {
     "invalid_image": (422, "The uploaded image could not be decoded."),
     "invalid_orientation": (422, "Upload an upright image with its original left/right orientation."),
+    "invalid_frontal_orientation": (422, "Rotate the frontal image upright and try again."),
+    "invalid_lateral_orientation": (422, "Rotate the lateral image upright and try again."),
     "invalid_frontal_view": (422, "Use an upright frontal chest X-ray in the frontal field."),
     "invalid_lateral_view": (422, "Use an upright lateral chest X-ray in the lateral field."),
     "report_rejected": (422, "The generated report could not be verified."),

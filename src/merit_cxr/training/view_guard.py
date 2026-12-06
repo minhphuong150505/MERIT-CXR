@@ -9,7 +9,12 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
-from merit_cxr.inference.guard_release import file_sha256, passes_holdout, summarize_holdout
+from merit_cxr.inference.guard_release import (
+    HOLDOUT_VIEWS,
+    file_sha256,
+    passes_holdout,
+    summarize_holdout,
+)
 from merit_cxr.inference.live import decode_image
 from merit_cxr.inference.view_guard import (
     SCHEMA_VERSION,
@@ -34,7 +39,9 @@ class Example:
     group: str
 
 
-def read_manifest(path: Path, required_splits=("train", "val", "test")) -> dict[str, list[Example]]:
+def read_manifest(
+    path: Path, required_splits=("train", "val", "test"), *, required_views=HOLDOUT_VIEWS,
+) -> dict[str, list[Example]]:
     splits = defaultdict(list)
     groups, files = {}, set()
     with path.open(newline="", encoding="utf-8") as handle:
@@ -50,10 +57,9 @@ def read_manifest(path: Path, required_splits=("train", "val", "test")) -> dict[
             files.add(image)
             splits[split].append(Example(image, view, VIEW_LABELS[view], group))
     for split in required_splits:
-        required = {"AP", "PA", "OBLIQUE", "NON_CXR", "OTHER_RADIOGRAPH"}
-        views = {record.view for record in splits[split]}
-        if not required <= views or not views.intersection({"LL", "LATERAL"}):
-            raise ValueError("Each split needs AP/PA, lateral, oblique, non-CXR and other radiographs")
+        views = {"LATERAL" if record.view == "LL" else record.view for record in splits[split]}
+        if missing := required_views - views:
+            raise ValueError(f"Guard manifest {split} split lacks required views: {', '.join(sorted(missing))}")
     return dict(splits)
 
 

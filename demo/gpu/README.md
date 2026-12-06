@@ -29,6 +29,17 @@ Both guard options require all six holdout groups. Each group needs an exact one
 python -m merit_cxr.training.view_guard --manifest "$VIEW_MANIFEST" --output "$VIEW_OUTPUT"
 ```
 
+## Upright orientation
+
+For either view guard, set `MERIT_ORIENTATION_GUARD` to the orientation MobileNet checkpoint and `MERIT_ORIENTATION_GUARD_REPORT` to its passing report. Use the same private CSV format with correctly oriented frontal and lateral images grouped by patient in `val` and `test`. The evaluator scores the original and three right-angle rotations, chooses the margin on validation, and checks the test data for upright AP, PA and lateral recall and wrong acceptance of rotations. It counts a patient once in the rotated group across angles and views.
+
+```bash
+OMP_NUM_THREADS=4 python -m merit_cxr.training.orientation_guard \
+  --manifest "$ORIENTATION_MANIFEST" --checkpoint "$ORIENTATION_CHECKPOINT" --report "$ORIENTATION_REPORT"
+```
+
+EXIF and the uploader's selected rotation are applied before the model checks. When the view passes but the supplied orientation fails, the API asks the uploader to rotate that image in the corresponding slot. The test report binds the orientation checkpoint by SHA-256. Orientation and projection reports are both required before the service can accept uploads.
+
 ## Model artifacts
 
 Use an OFF Stage-1 config and checkpoint and the matching Stage-2 adapter with `img_proj.pt`. Set the prompt style that the adapter used for training. The R1 recipe is the validation artifact with the `names`, `A`, `B`, `off_cut`, and `r1_cut` arrays. The service reads only those arrays. The private folds JSON contains an array of two-path arrays in the same seed order as the R1 recipe. Each pair contains the two `L_lora` folds for one seed. Checkpoint selection and calibration follow the repository's validation protocol.
