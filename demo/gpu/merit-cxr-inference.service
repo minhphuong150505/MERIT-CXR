@@ -1,0 +1,19 @@
+[Unit]
+Description=MERIT-CXR GPU inference
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/merit-cxr-live
+EnvironmentFile=%h/.config/merit-cxr/gpu.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=%h/merit-cxr-live/src
+ExecStart=%h/merit-cxr-live/.venv/bin/python -m uvicorn merit_cxr.inference.live_server:app_from_env --factory --host 127.0.0.1 --port 8011 --workers 1 --no-access-log
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

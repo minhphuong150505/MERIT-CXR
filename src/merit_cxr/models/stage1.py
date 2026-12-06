@@ -22,7 +22,7 @@ from merit_cxr.runtime.config import find_repo_root
 from merit_cxr.runtime.lavis_bridge import ensure_lavis_on_path
 
 PROJECT_DIR = find_repo_root()
-ensure_lavis_on_path(PROJECT_DIR)
+LAVIS_DIR = ensure_lavis_on_path(PROJECT_DIR)
 
 import model.lavis.tasks as tasks  # noqa: E402
 from model.lavis.common.config import Config  # noqa: E402
@@ -32,6 +32,8 @@ from model.lavis.data.ReportDataset import MIMIC_CXR_Dataset  # noqa: E402
 from local_config import VIS_ROOT  # noqa: E402
 from merit_cxr.runtime.checkpoints import load_torch_checkpoint  # noqa: E402
 
+registry.mapping["paths"].setdefault("library_root", str(LAVIS_DIR))
+registry.mapping["paths"].setdefault("repo_root", str(LAVIS_DIR.parent))
 registry.mapping["paths"]["cache_root"] = "."
 
 __all__ = [
@@ -52,6 +54,8 @@ def default_stage1_config_path(run_name: str) -> Path:
 
 
 def build_cfg(context) -> Config:
+    import model.lavis.models  # noqa: F401  - Registers architectures before config resolution.
+
     cfg_path = context.resolve_config_path(default_stage1_config_path(context.run_name))
     options = list(getattr(context, "config_options", ()) or ()) or None
     return Config(SimpleNamespace(cfg_path=str(cfg_path), options=options))

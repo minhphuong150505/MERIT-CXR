@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+from secrets import compare_digest
+
 import httpx
-from fastapi import APIRouter, File, HTTPException, Request, UploadFile
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
+from starlette.datastructures import UploadFile
+from starlette.formparsers import MultiPartException, MultiPartParser
 
 from .cases import get_case, list_cases
 from .config import Settings
+from .live import gpu_request
 from .metrics import METRICS
 from .schemas import AnalyzeResult, CaseDetail, CaseSummary, StatusResponse
 
@@ -36,17 +41,31 @@ def _error(status: int, error: str, detail: str) -> JSONResponse:
 
 
 @router.get("/status", response_model=StatusResponse)
-def status(request: Request) -> StatusResponse:
+async def status(request: Request) -> StatusResponse:
     settings = _settings(request)
     live = settings.mode == "remote"
+    message = ILLUSTRATIVE_MESSAGE
+    if live:
+        message = "Live inference is ready."
+        if settings.inference_token:
+            live = False
+            message = "The GPU service is offline."
+            try:
+                response = await gpu_request(request, "GET", "/readyz", timeout=2.0)
+                if response.status_code == 200 and response.json().get("status") == "ready":
+                    live, message = True, "Live inference is ready."
+                elif response.status_code == 503:
+                    message = {
+                        "warming": "The GPU service is loading models.",
+                        "paused": "Live inference is paused on the training machine.",
+                        "error": "The GPU service could not load its models.",
+                    }.get(response.json().get("status"), message)
+            except (httpx.HTTPError, ValueError, AttributeError):
+                pass
     return StatusResponse(
         mode=settings.mode,
         live_inference=live,
-        message=(
-            "Uploads are forwarded to the configured inference service."
-            if live
-            else ILLUSTRATIVE_MESSAGE
-        ),
+        message=message,
         max_upload_mb=settings.max_upload_bytes // (1024 * 1024),
         accepted_types=list(ACCEPTED_TYPES),
     )
@@ -77,51 +96,110 @@ def _sniff_type(head: bytes) -> str | None:
     return None
 
 
-@router.post(
-    "/analyze",
-    response_model=AnalyzeResult,
-    responses={
-        413: {"description": "File larger than the upload limit"},
-        415: {"description": "Not a PNG or JPEG image"},
-        502: {"description": "Inference service returned an invalid response"},
-        503: {"description": "Live inference is not deployed (illustrative mode)"},
-        504: {"description": "Inference service timed out"},
-    },
-)
-async def analyze(request: Request, file: UploadFile = File(...)) -> JSONResponse | AnalyzeResult:
+_REJECTIONS = {
+    "invalid_image": (422, "The uploaded image could not be decoded."),
+    "invalid_orientation": (422, "Upload an upright image with its original left/right orientation."),
+    "invalid_frontal_view": (422, "Use an upright frontal chest X-ray in the frontal field."),
+    "invalid_lateral_view": (422, "Use an upright lateral chest X-ray in the lateral field."),
+    "report_rejected": (422, "The generated report could not be verified."),
+    "file_too_large": (413, "The image exceeds the file or pixel limit."),
+    "unsupported_type": (415, "Only PNG and JPEG images are accepted."),
+    "invalid_rotation": (422, "The image rotation is invalid."),
+    "gpu_busy": (503, "The GPU is processing another upload. Try again shortly."),
+    "live_inference_unavailable": (503, "The GPU service is unavailable."),
+}
+
+
+async def _bounded_stream(request: Request, limit: int):
+    total = 0
+    async for chunk in request.stream():
+        total += len(chunk)
+        if total > limit:
+            raise MultiPartException("payload_too_large")
+        yield chunk
+
+
+@router.get("/monitor")
+async def monitor(request: Request):
+    token = _settings(request).monitor_token
+    if not token or not compare_digest(
+        request.headers.get("authorization", "").encode(), f"Bearer {token}".encode()
+    ):
+        return _error(401, "unauthorized", "Authentication required.")
+    store = getattr(request.app.state, "metrics", None)
+    if store is None:
+        return _error(503, "metrics_unavailable", "Monitoring is unavailable.")
+    return JSONResponse(await store.snapshot(), headers={"Cache-Control": "no-store"})
+
+
+@router.post("/analyze", response_model=AnalyzeResult)
+async def analyze(request: Request) -> JSONResponse | AnalyzeResult:
     settings = _settings(request)
     if settings.mode != "remote":
-        # Do not read, keep or forward anything in illustrative mode.
         return _error(503, "live_inference_unavailable", ILLUSTRATIVE_MESSAGE)
-
-    data = await file.read(settings.max_upload_bytes + 1)
-    if len(data) > settings.max_upload_bytes:
-        limit_mb = settings.max_upload_bytes // (1024 * 1024)
-        return _error(413, "file_too_large", f"The upload limit is {limit_mb} MB.")
-    if not data:
-        return _error(400, "empty_file", "The uploaded file is empty.")
-    declared = (file.content_type or "").lower()
-    sniffed = _sniff_type(data[:16])
-    if declared not in ACCEPTED_TYPES or sniffed is None or sniffed != declared:
-        return _error(415, "unsupported_type", "Only PNG and JPEG images are accepted.")
-
-    transport = getattr(request.app.state, "inference_transport", None)
+    if not request.headers.get("content-type", "").lower().startswith("multipart/form-data"):
+        return _error(422, "missing_file", "A frontal chest X-ray is required.")
+    parser = MultiPartParser(
+        request.headers, _bounded_stream(request, 2 * settings.max_upload_bytes + 16384),
+        max_files=2, max_fields=2, max_part_size=128,
+    )
     try:
-        async with httpx.AsyncClient(timeout=settings.inference_timeout, transport=transport) as client:
-            upstream = await client.post(
-                settings.inference_url,  # type: ignore[arg-type]  # checked by Settings
-                files={"file": (file.filename or "upload", data, declared)},
-            )
+        form = await parser.parse()
+    except MultiPartException as exc:
+        if exc.message == "payload_too_large":
+            return _error(413, "file_too_large", "The upload exceeds the size limit.")
+        return _error(422, "invalid_upload", "The image upload is invalid.")
+    try:
+        if len(form.getlist("file")) != 1 or len(form.getlist("lateral")) > 1:
+            return _error(422, "missing_file", "Exactly one frontal chest X-ray is required.")
+        files = {}
+        rotations = {}
+        for field in ("file", "lateral"):
+            upload = form.get(field)
+            if upload is None:
+                continue
+            if not isinstance(upload, UploadFile):
+                return _error(422, "invalid_upload", "The image upload is invalid.")
+            data = await upload.read(settings.max_upload_bytes + 1)
+            if len(data) > settings.max_upload_bytes:
+                return _error(413, "file_too_large", "The upload limit is 10 MB per image.")
+            if not data:
+                return _error(400, "empty_file", "The uploaded file is empty.")
+            content_type = (upload.content_type or "").lower()
+            if content_type not in ACCEPTED_TYPES or _sniff_type(data[:16]) != content_type:
+                return _error(415, "unsupported_type", "Only PNG and JPEG images are accepted.")
+            files[field] = (field, data, content_type)
+            rotation = form.get(f"{field}_rotation", "0")
+            if rotation not in ("0", "90", "180", "270"):
+                return _error(422, "invalid_rotation", "The image rotation is invalid.")
+            rotations[f"{field}_rotation"] = rotation
+    finally:
+        await form.close()
+
+    try:
+        upstream = await gpu_request(request, "POST", "", timeout=settings.inference_timeout,
+                                     files=files, data=rotations)
     except httpx.TimeoutException:
         return _error(504, "inference_timeout", "The inference service did not answer in time.")
     except httpx.HTTPError:
-        return _error(502, "inference_unreachable", "The inference service could not be reached.")
+        return _error(503, "live_inference_unavailable", "The GPU service is offline.")
 
     if upstream.status_code != 200:
-        return _error(
-            502, "inference_error", f"The inference service answered HTTP {upstream.status_code}."
-        )
+        try:
+            code = upstream.json().get("error")
+        except (ValueError, AttributeError):
+            code = None
+        if isinstance(code, str) and code in _REJECTIONS:
+            status_code, message = _REJECTIONS[code]
+            if status_code == upstream.status_code:
+                return _error(status_code, code, message)
+        if upstream.status_code == 503:
+            return _error(503, "live_inference_unavailable", "The GPU service is unavailable.")
+        return _error(502, "inference_error", "The inference service returned an unexpected error.")
     try:
-        return AnalyzeResult.model_validate(upstream.json())
+        result = AnalyzeResult.model_validate(upstream.json())
+        if result.illustrative or not result.report_findings.strip():
+            raise ValueError("invalid report")
+        return result
     except (ValueError, ValidationError):
         return _error(502, "invalid_inference_response", "The inference service answered with an invalid payload.")

@@ -13,7 +13,7 @@
 [![Dataset](https://img.shields.io/badge/Dataset-MIMIC--CXR--JPG-2E7D32)](docs/guides/installation.md)
 [![CI](https://img.shields.io/badge/CI-CPU%20Quality%20Gates-2E7D32)](.github/workflows/ci.yml)
 
-**Live demo: [merit-cxr.vercel.app](https://merit-cxr.vercel.app/)** (illustrative cases only, no live inference)
+**Live demo: [merit-cxr.vercel.app](https://merit-cxr.vercel.app/)** (illustrative cases and GPU-backed upload when available)
 
 [![Demo](https://img.shields.io/badge/Demo-merit--cxr.vercel.app-0F5257?logo=vercel&logoColor=white)](https://merit-cxr.vercel.app/)
 
@@ -340,9 +340,8 @@ Full map: [`docs/architecture/code_map.md`](docs/architecture/code_map.md).
 ### Demo website
 
 Live at **https://merit-cxr.vercel.app/**. [`demo/`](demo/README.md) holds the demo site: a Next.js frontend for Vercel and a FastAPI backend for Railway.
-It runs in **illustrative mode**: three hand-written example cases (drawn images, not model output, no MIMIC-CXR data),
-the reported benchmark tables with their caveats, and an upload endpoint that answers 503 because live inference needs
-a GPU that is not deployed. Run it locally and deploy it with the steps in [`demo/README.md`](demo/README.md).
+The site serves six illustrative cases and benchmark tables. Uploads become available when the training-machine
+GPU service and validated guardrails are ready. See [the demo guide](demo/README.md).
 
 ---
 

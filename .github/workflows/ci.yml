@@ -32,6 +32,7 @@ jobs:
             timm==0.9.16 peft==0.15.2 accelerate==1.8.1 \
             einops iopath ftfy regex tqdm packaging nltk matplotlib scikit-image \
             pytest ruff
+          pip install -r demo/api/requirements.txt
           pip install --no-deps --no-build-isolation -e .
 
       - name: Ruff lint check
@@ -51,3 +52,7 @@ jobs:
         env:
           CUDA_VISIBLE_DEVICES: ""
         run: pytest tests/ -q
+
+      - name: Run demo API tests
+        working-directory: demo/api
+        run: pytest -q

@@ -1,0 +1,6 @@
+# Install into the existing CUDA environment that supports Stage 1 and Stage 2.
+fastapi>=0.115.6,<1
+uvicorn[standard]>=0.30
+python-multipart>=0.0.18
+psutil>=6
+nvidia-ml-py>=12

@@ -10,6 +10,7 @@ import {
   type CaseDetail,
   type CaseSummary,
   type DemoStatus,
+  type UploadStudy,
 } from "@/lib/api";
 import { resolveCaseDetail, resolveCaseSummaries, staticCaseDetail } from "@/lib/cases";
 import { FindingsTable, FindingsTableSkeleton } from "../findings-table";
@@ -27,7 +28,7 @@ type Boot =
 type Selection =
   | { kind: "none" }
   | { kind: "case"; id: string; detail?: CaseDetail; error?: string }
-  | { kind: "upload"; name: string; url: string; result?: AnalyzeResult; error?: string };
+  | { kind: "upload"; name: string; url: string; rotation: number; result?: AnalyzeResult; error?: string };
 
 function messageOf(err: unknown): string {
   if (err instanceof ApiError) return err.message;
@@ -49,7 +50,7 @@ export function DemoWorkbench() {
     const controller = new AbortController();
     Promise.all([
       api.cases(controller.signal).catch(() => null),
-      api.status(controller.signal).catch(() => null), // the cases are what matter; status is optional
+      api.status(AbortSignal.any([controller.signal, AbortSignal.timeout(4000)])).catch(() => null),
     ])
       .then(([cases, status]) => {
         if (!controller.signal.aborted) {
@@ -60,6 +61,24 @@ export function DemoWorkbench() {
         if (!controller.signal.aborted) setBoot({ kind: "error", message: messageOf(err) });
       });
     return () => controller.abort();
+  }, [reloadKey]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    const refresh = async () => {
+      const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(4000)]);
+      const status = await api.status(signal).catch(() => null);
+      if (!controller.signal.aborted) {
+        setBoot((current) => current.kind === "ready" ? { ...current, status } : current);
+        timer = setTimeout(refresh, 5000);
+      }
+    };
+    timer = setTimeout(refresh, 5000);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
   }, [reloadKey]);
 
   useEffect(() => {
@@ -129,22 +148,23 @@ export function DemoWorkbench() {
       });
   }
 
-  function analyze(file: File) {
+  function analyze(study: UploadStudy) {
+    const { file, rotation } = study.frontal;
     const ticket = ++requestRef.current;
     const url = URL.createObjectURL(file);
     swapUploadUrl(url);
     window.history.replaceState(null, "", window.location.pathname);
-    setSelection({ kind: "upload", name: file.name, url });
+    setSelection({ kind: "upload", name: file.name, url, rotation });
     api
-      .analyze(file)
+      .analyze(study)
       .then((result) => {
         if (ticket !== requestRef.current) return;
-        setSelection({ kind: "upload", name: file.name, url, result });
+        setSelection({ kind: "upload", name: file.name, url, rotation, result });
         revealResult();
       })
       .catch((err) => {
         if (ticket === requestRef.current)
-          setSelection({ kind: "upload", name: file.name, url, error: messageOf(err) });
+          setSelection({ kind: "upload", name: file.name, url, rotation, error: messageOf(err) });
       });
   }
 
@@ -267,8 +287,11 @@ function ResultPanel({
     <div className="space-y-6" aria-busy={!data}>
       <div className="grid gap-6 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
         {selection.kind === "upload" ? (
-          // eslint-disable-next-line @next/next/no-img-element -- local blob URL, never leaves the browser
-          <img src={selection.url} alt="Your uploaded image" className="aspect-square w-full rounded-xl bg-black object-contain" />
+          <div className="aspect-square overflow-hidden rounded-xl bg-black">
+            {/* eslint-disable-next-line @next/next/no-img-element -- local object URL for the preview */}
+            <img src={selection.url} alt="Uploaded frontal view" className="size-full object-contain"
+              style={{ transform: `rotate(${selection.rotation}deg)` }} />
+          </div>
         ) : selection.detail?.image_url ? (
           <figure className="overflow-hidden rounded-xl border border-line bg-[#14191a]">
             {/* eslint-disable-next-line @next/next/no-img-element -- static open-license radiograph in public/cases */}
