@@ -206,11 +206,15 @@ def load_live_model() -> LiveInference:
     from .sonnet_review import SonnetReviewer
 
     review_image = SonnetReviewer(os.environ["MERIT_SONNET_REVIEW_URL"], os.environ["MERIT_SONNET_REVIEW_API_KEY"])
+    research_pilot = os.environ.get("MERIT_PUBLIC_RESEARCH_PILOT") == "1"
+    if research_pilot:
+        logger.warning("Research pilot enabled with provisional projection thresholds")
     if pretrained_assets := os.environ.get("MERIT_PRETRAINED_GUARD_DIR"):
         from .pretrained_view_guard import load_pretrained_view_guard
 
+        report = os.environ.get("MERIT_PRETRAINED_GUARD_REPORT")
         guard = load_pretrained_view_guard(
-            Path(pretrained_assets), Path(os.environ["MERIT_PRETRAINED_GUARD_REPORT"])
+            Path(pretrained_assets), Path(report) if report else None, research_pilot=research_pilot
         )
     else:
         guard = load_view_guard(Path(os.environ["MERIT_VIEW_GUARD"]))

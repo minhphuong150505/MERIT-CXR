@@ -46,3 +46,9 @@ Bước kiểm tra chiều đã duyệt dùng MobileNet CPU sau khi áp dụng E
 - Chạy các lớp kiểm tra đầu vào trên máy train với 15 ảnh thử công khai. Bản đầu nhận đúng 7/8 ca hợp lệ và chặn 7/7 ca ngoài phạm vi. Gateway trả kết quả bị cắt cho một ca hợp lệ và một ca chếch. Tăng ngân sách phản hồi và yêu cầu Sonnet xem xét hình chiếu chếch trước khi chấp nhận AP, PA hoặc lateral. Bản mới nhận đúng 8/8 ca hợp lệ và chặn 7/7 ca ngoài phạm vi. Một ca chếch bị chặn tại Sonnet, ca chếch còn lại bị chặn trên máy train. Bộ thử dùng hàm báo cáo giả để kiểm tra ca nào đi tới bước tạo báo cáo.
 - Kết quả Sonnet trên ảnh công khai là smoke test. Giữ dịch vụ ở trạng thái paused cho đến khi có báo cáo góc chụp đạt yêu cầu trên tập giữ riêng, gồm ảnh chụp chếch thật và đủ nhóm bệnh nhân hoặc nguồn.
 - Lặp lại riêng ca chếch khó với phiên bản đã mở rộng ngân sách phản hồi. Cả hai lớp vẫn nhận nhầm ảnh vào ô frontal ở 2/5 lượt. Kết quả lặp lại chưa đạt điều kiện mở upload. Đã cập nhật mã dịch vụ trên máy train, xác nhận telemetry hoạt động và trạng thái public vẫn là paused.
+
+## Mở bản thử nghiệm công khai
+
+Người quản lý dự án chấp nhận kết quả của ca chếch khó để mở bản demo nghiên cứu. Viết test cho cờ thử nghiệm rõ ràng ở máy train. Khi bật cờ, dùng ngưỡng 0,90 đã thử cho BiomedCLIP và CXR-View. Vẫn kiểm tra chiều, yêu cầu đồng ý gửi ảnh tới Sonnet, chặn lỗi gateway và kiểm tra báo cáo sau khi sinh. Chế độ mặc định vẫn cần báo cáo kiểm định góc chụp đạt.
+
+Triển khai giao diện và Railway trước khi mở GPU. Xác minh rằng trang công khai yêu cầu đồng ý, lượt gửi thiếu xác nhận bị chặn, ảnh ngoài phạm vi bị chặn và ít nhất một ảnh ngực thử nghiệm đi qua toàn bộ luồng. Kiểm tra giới hạn theo IP và trạng thái telemetry. Tạm dừng nếu luồng triển khai lỗi.
