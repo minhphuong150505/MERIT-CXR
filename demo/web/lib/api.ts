@@ -31,7 +31,7 @@ export type CaseDetail = CaseSummary & {
 };
 
 export type UploadView = { file: File; rotation: number };
-export type UploadStudy = { frontal: UploadView; lateral?: UploadView };
+export type UploadStudy = { frontal: UploadView; lateral?: UploadView; externalReviewConsent: boolean };
 
 export type AnalyzeResult = {
   findings: Finding[];
@@ -90,6 +90,7 @@ export const api = {
       body.append("lateral", study.lateral.file);
       body.append("lateral_rotation", String(study.lateral.rotation));
     }
-    return request<AnalyzeResult>("/api/analyze", { method: "POST", body, signal });
+    const headers = study.externalReviewConsent ? { "X-External-Review-Consent": "1" } : undefined;
+    return request<AnalyzeResult>("/api/analyze", { method: "POST", body, headers, signal });
   },
 };

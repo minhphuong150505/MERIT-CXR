@@ -54,6 +54,19 @@ def test_orientation_rejection_tells_user_which_image_to_rotate(remote_client, s
     assert f"Rotate the {slot} image" in response.text
 
 
+def test_external_review_consent_is_forwarded_and_gateway_error_is_safe(remote_client):
+    def gpu(request):
+        assert request.headers["X-External-Review-Consent"] == "1"
+        return httpx.Response(503, json={"error": "input_review_unavailable", "detail": "private upstream detail"})
+
+    client = remote_client(httpx.MockTransport(gpu))
+    response = client.post("/api/analyze", headers={"X-External-Review-Consent": "1"},
+                           files={"file": ("test.png", PNG_BYTES, "image/png")})
+    assert response.status_code == 503
+    assert response.json()["error"] == "input_review_unavailable"
+    assert "private" not in response.text
+
+
 def test_rate_limit_counts_uploads_and_invalid_files(remote_client):
     class Quota:
         count = 0

@@ -96,6 +96,31 @@ def test_finding_schema_and_report_guardrail():
         refused.analyze(image)
 
 
+def test_local_checks_reject_the_pair_before_either_image_leaves_the_machine():
+    image = Image.new("RGB", (10, 20))
+    service = LiveInference(lambda _: "frontal", lambda *_: pytest.fail("report ran"), "test",
+                            review_image=lambda *_: pytest.fail("local rejection sent an image externally"))
+    with pytest.raises(GuardrailError, match="invalid_lateral_view"):
+        service.analyze(image, image.copy())
+
+
+def test_external_veto_can_reject_lateral_after_local_approval():
+    frontal = Image.new("RGB", (14, 20))
+    lateral = Image.new("RGB", (10, 20))
+    reviewed = []
+
+    def review(image, slot):
+        reviewed.append((image.size, slot))
+        if slot == "lateral":
+            raise GuardrailError("invalid_lateral_view")
+
+    service = LiveInference(lambda image: "frontal" if image is frontal else "lateral",
+                            lambda *_: pytest.fail("report ran"), "test", review_image=review)
+    with pytest.raises(GuardrailError, match="invalid_lateral_view"):
+        service.analyze(frontal, lateral)
+    assert reviewed == [((14, 20), "frontal"), ((10, 20), "lateral")]
+
+
 def test_multiple_claims_in_one_sentence_do_not_inflate_report_coverage():
     image = Image.new("RGB", (10, 20))
     probabilities = {finding: {"negative": 0.01, "positive": 0.98, "uncertain": 0.01}
