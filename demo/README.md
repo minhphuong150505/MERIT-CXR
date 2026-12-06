@@ -41,8 +41,9 @@ pnpm install
 pnpm dev
 ```
 
-Open <http://localhost:3000/demo> and pick a case, or deep-link one:
-`/demo?case=effusion-basal`.
+Open <http://localhost:3000/demo> to choose a demo. Use `/demo/cases?case=effusion-basal`
+to share a specific illustrative case. `/demo/live` has the upload form and GPU status.
+Existing `/demo?case=...` links continue to open the corresponding case.
 
 Checks:
 
