@@ -240,11 +240,25 @@ class LexiconClaimParser:
 
     def __init__(self, synonyms: dict[str, tuple[str, ...]] | None = None):
         self.synonyms = synonyms or ABNORMALITY_SYNONYMS
+        terms = {term for finding, values in self.synonyms.items() if finding != "No Finding"
+                 for term in values}
+        findings = "|".join(re.escape(term) for term in sorted(terms, key=lambda text: (-len(text), text)))
+        modifiers = "|".join(re.escape(term) for term in (*SEVERITY_TERMS, *LOCATION_TERMS,
+                                                         "focal", "acute", "new", "residual"))
+        item = rf"(?:(?:{modifiers})\s+)*(?:{findings})"
+        # Share a denial only across a complete list of finding phrases. A
+        # comma before a new assertion must keep the original clause boundary.
+        self._negative_list = re.compile(
+            rf"(?:(?:there (?:is|are) )?no(?: (?:radiographic )?evidence (?:of|for))?"
+            rf"|without(?: evidence of)?)\s+{item}(?:(?:\s*,\s*(?:(?:and|or)\s+)?"
+            rf"|\s+(?:and|or)\s+){item})+[.;]?"
+        ) if findings else None
 
     def parse(self, report: str) -> list[Claim]:
         claims: list[Claim] = []
         for index, sentence in enumerate(split_sentences(report)):
             lowered = sentence.lower()
+            list_is_negative = self._negative_list is not None and self._negative_list.fullmatch(lowered) is not None
             for finding, terms in self.synonyms.items():
                 match = self._match(lowered, terms)
                 if match is None:
@@ -253,7 +267,7 @@ class LexiconClaimParser:
                     Claim(
                         text=sentence,
                         finding=finding,
-                        polarity=detect_polarity(sentence, match),
+                        polarity=NEGATIVE if list_is_negative else detect_polarity(sentence, match),
                         location=_first_term(lowered, LOCATION_TERMS),
                         severity=_first_term(lowered, SEVERITY_TERMS),
                         sentence_index=index,

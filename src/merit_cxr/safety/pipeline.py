@@ -57,10 +57,11 @@ class SafetyReport:
         Surfaced because a pipeline that parsed two of twelve sentences has not
         checked the report, however clean its claim-level numbers look.
         """
-        total = len(self.outcome.claims) + len(self.unparsed)
+        parsed_sentences = len({claim.sentence_index for claim in self.outcome.claims})
+        total = parsed_sentences + len(self.unparsed)
         if total == 0:
             return 0.0
-        return len(self.outcome.claims) / total
+        return parsed_sentences / total
 
     def to_dict(self) -> dict[str, Any]:
         return {

@@ -10,7 +10,7 @@ from PIL import Image, ImageOps
 from .guard_release import file_sha256, read_release_report
 
 VIEWS = ("frontal", "lateral", "other")
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 def decide(scores, thresholds) -> str:

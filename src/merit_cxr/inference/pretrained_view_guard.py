@@ -12,7 +12,7 @@ from PIL import Image
 from .guard_release import file_sha256, read_release_report
 
 # Changes to preprocessing, prompts, or score semantics require a new calibration schema.
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 PROMPTS = (
     ("a chest x-ray", "a chest radiograph of the thorax, showing lungs and ribs"),
     ("a hand x-ray", "a musculoskeletal radiograph of a limb or spine"),

@@ -80,6 +80,25 @@ class TestParserPolarity(unittest.TestCase):
         self.assertEqual(self._polarity(sentence, "Pleural Effusion"), POSITIVE)
         self.assertEqual(self._polarity(sentence, "Pneumothorax"), NEGATIVE)
 
+    def test_negation_reaches_each_finding_in_a_coordinated_list(self):
+        for sentence in (
+            "No focal consolidation, pleural effusion or pneumothorax.",
+            "There is no focal consolidation, pleural effusion, or pneumothorax.",
+        ):
+            with self.subTest(sentence=sentence):
+                claims = self.parser.parse(sentence)
+                self.assertEqual({c.finding for c in claims}, {"Consolidation", "Pleural Effusion", "Pneumothorax"})
+                self.assertEqual({c.polarity for c in claims}, {NEGATIVE})
+
+    def test_separate_affirmative_finding_does_not_inherit_negation(self):
+        for sentence in (
+            "No pneumothorax, but there is a small pleural effusion.",
+            "No pneumothorax, small pleural effusion is present.",
+        ):
+            with self.subTest(sentence=sentence):
+                self.assertEqual(self._polarity(sentence, "Pneumothorax"), NEGATIVE)
+                self.assertEqual(self._polarity(sentence, "Pleural Effusion"), POSITIVE)
+
     def test_location_and_severity_extracted(self):
         claim = self.parser.parse("Large right pleural effusion.")[0]
         self.assertEqual(claim.severity, "large")
