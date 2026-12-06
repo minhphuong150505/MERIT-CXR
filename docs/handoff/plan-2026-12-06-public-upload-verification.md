@@ -70,3 +70,8 @@ Triển khai giao diện và Railway trước khi mở GPU. Xác minh rằng tra
 ## Dữ liệu cần để tiếp tục nghiệm thu góc chếch
 
 Tập nghiệm thu cần ảnh ngực chụp chếch thật với nhãn từng ảnh và mã nhóm bệnh nhân ẩn danh. Nếu không có nhóm nào bị chấp nhận nhầm, cần ít nhất 299 nhóm bệnh nhân độc lập cho tiêu chí cận trên một phía 95% không vượt 1%. Nếu một bệnh nhân có nhiều ảnh, xếp tất cả ảnh của người đó vào cùng một split và đếm một nhóm. Tách nguồn dùng để huấn luyện và hiệu chỉnh ngưỡng khỏi tập nghiệm thu. Kiểm tra số bệnh nhân có ảnh chếch ngay sau khi được duyệt quyền truy cập EDARib-CXR hoặc dữ liệu hợp lệ từ bệnh viện đối tác.
+
+
+## Trả bản nháp báo cáo trong Live
+
+Viết test trước cho báo cáo có câu ngoài từ điển và báo cáo có nhận định mâu thuẫn. Live trả nguyên bản nháp sau khi ảnh vượt kiểm tra đầu vào. Giữ kiểm tra dữ liệu trả về để web nhận được đủ 14 kết quả phân loại và bản nháp có nội dung. Các luồng nghiên cứu tiếp tục dùng bộ kiểm định khi cần. Kiểm tra lại ảnh X-quang công khai từng trả lỗi và ảnh thường qua tuyến public.

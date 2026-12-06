@@ -12,7 +12,7 @@ A public demo of MERIT-CXR: a Next.js frontend (`web/`, for Vercel) and a small 
   generic findings text and chosen three-class labels. Uploads return HTTP 503.
 - **Remote mode.** The GPU service on the training machine processes one frontal AP/PA image and an
   optional LL/LATERAL image. PNG/JPEG uploads are limited to 10 MB each. Uploads require model
-  readiness, pass the view guard before inference and return a report after output verification.
+  readiness and local and Sonnet image review before inference. The demo returns the model draft as research output.
   Railway applies the three-uploads-per-IP limit over a rolling minute using Redis.
 - **Monitoring.** A separate deployment of `web/` exposes `/monitor` with Vercel Authentication.
   The dashboard uses private Railway telemetry and retains access to upload statistics while the

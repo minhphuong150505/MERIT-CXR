@@ -1,4 +1,4 @@
-"""Single-request image and report guardrails, independent of CUDA."""
+"""Live image validation and response construction, independent of CUDA."""
 
 from __future__ import annotations
 
@@ -8,7 +8,6 @@ from io import BytesIO
 import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from merit_cxr.safety.pipeline import SafetyPipeline
 from merit_cxr.schemas import CHEXPERT_FINDINGS, CLASS_NAMES
 
 MAX_BYTES = 10 * 1024 * 1024
@@ -65,17 +64,12 @@ def decode_image(data: bytes, content_type: str, rotation: int = 0) -> Image.Ima
 class LiveInference:
     """Check the views and orientation before invoking the report pipeline."""
 
-    def __init__(
-        self, classify_view, predict, model_version: str, min_coverage: float = 0.75, *,
-        is_upright=None, review_image=None,
-    ):
+    def __init__(self, classify_view, predict, model_version: str, *, is_upright=None, review_image=None):
         self.classify_view = classify_view
         self.predict = predict
         self.model_version = model_version
-        self.min_coverage = min_coverage
         self.is_upright = is_upright
         self.review_image = review_image
-        self.safety = SafetyPipeline()
 
     def analyze(self, frontal: Image.Image, lateral: Image.Image | None = None) -> dict:
         if self.classify_view(frontal) != "frontal":
@@ -107,15 +101,9 @@ class LiveInference:
 
         if not isinstance(draft, str) or not draft.strip():
             raise GuardrailError("report_rejected")
-        report = self.safety.run(draft, classifier_probabilities=probabilities)
-        if (
-            report.outcome.abstained or report.outcome.requires_review
-            or report.parse_coverage < self.min_coverage or not report.final_report.strip()
-        ):
-            raise GuardrailError("report_rejected")
         return {
             "findings": findings,
-            "report_findings": report.final_report,
+            "report_findings": draft,
             "illustrative": False,
             "model_version": self.model_version,
         }

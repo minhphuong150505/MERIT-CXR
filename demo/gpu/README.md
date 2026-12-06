@@ -44,11 +44,11 @@ EXIF and the uploader's selected rotation are applied before the model checks. W
 
 Set `MERIT_SONNET_REVIEW_URL` to the HTTPS base URL of the approved OpenAI-compatible gateway. Set `MERIT_SONNET_REVIEW_API_KEY` in the private service environment file. Both values are required for active inference. Keep the credential out of the frontend and Railway, which forwards only the upload and the consent header to the training machine.
 
-The upload form requests consent for external review. Both images must pass the local view and orientation checks before the service sends each normalized image, encoded without metadata, to `claude-sonnet-5-5`. Remove visible identifiers before upload. The model must confirm the requested view and upright orientation. A gateway error or invalid response stops report generation. The service applies its output guard after report generation.
+The upload form requests consent for external review. Both images must pass the local view and orientation checks before the service sends each normalized image, encoded without metadata, to `claude-sonnet-5-5`. Remove visible identifiers before upload. The model must confirm the requested view and upright orientation. A gateway error or invalid response stops report generation. The public demo returns the generated draft directly as research output.
 
 ## Public research pilot
 
-Set `MERIT_PUBLIC_RESEARCH_PILOT=1` only for the approved research demo using the pretrained guard. It uses the provisional BiomedCLIP and CXR-View thresholds of 0.90, which can admit oblique views. Keep the orientation report, Sonnet review, consent and output checks configured. Deploy the consent-enabled frontend and API before unpausing the GPU service. Set the pilot variable to 0 to restore the projection holdout requirement.
+Set `MERIT_PUBLIC_RESEARCH_PILOT=1` only for the approved research demo using the pretrained guard. It uses the provisional BiomedCLIP and CXR-View thresholds of 0.90, which can admit oblique views. Keep the orientation report, Sonnet review and consent configured. Deploy the consent-enabled frontend and API before unpausing the GPU service. Set the pilot variable to 0 to restore the projection holdout requirement.
 
 ## Model artifacts
 
