@@ -113,6 +113,16 @@ class TestParserPolarity(unittest.TestCase):
                 self.assertEqual(self._polarity(sentence, "Pneumothorax"), NEGATIVE)
                 self.assertEqual(self._polarity(sentence, "Pleural Effusion"), POSITIVE)
 
+    def test_each_polarity_of_a_repeated_finding_is_parsed(self):
+        sentence = "No pleural effusion, but a small right pleural effusion is present."
+        claims = self.parser.parse(sentence)
+        self.assertEqual([(claim.finding, claim.polarity) for claim in claims],
+                         [("Pleural Effusion", NEGATIVE), ("Pleural Effusion", POSITIVE)])
+
+    def test_repeated_same_polarity_still_produces_one_claim(self):
+        claims = self.parser.parse("There is pulmonary edema, with persistent interstitial edema.")
+        self.assertEqual([(claim.finding, claim.polarity) for claim in claims], [("Edema", POSITIVE)])
+
     def test_location_and_severity_extracted(self):
         claim = self.parser.parse("Large right pleural effusion.")[0]
         self.assertEqual(claim.severity, "large")

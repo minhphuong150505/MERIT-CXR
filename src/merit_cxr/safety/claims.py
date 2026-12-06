@@ -233,6 +233,12 @@ class LexiconClaimParser:
 
     def __init__(self, synonyms: dict[str, tuple[str, ...]] | None = None):
         self.synonyms = synonyms or ABNORMALITY_SYNONYMS
+        self._patterns = {
+            finding: re.compile(
+                r"\b(?:" + "|".join(re.escape(term) for term in sorted(values, key=len, reverse=True)) + r")\b"
+            )
+            for finding, values in self.synonyms.items() if values
+        }
         terms = {term for finding, values in self.synonyms.items() if finding != "No Finding"
                  for term in values}
         findings = "|".join(re.escape(term) for term in sorted(terms, key=lambda text: (-len(text), text)))
@@ -252,31 +258,23 @@ class LexiconClaimParser:
         for index, sentence in enumerate(split_sentences(report)):
             lowered = sentence.lower()
             list_is_negative = self._negative_list is not None and self._negative_list.fullmatch(lowered) is not None
-            for finding, terms in self.synonyms.items():
-                match = self._match(lowered, terms)
-                if match is None:
-                    continue
-                claims.append(
-                    Claim(
+            location = _first_term(lowered, LOCATION_TERMS)
+            severity = _first_term(lowered, SEVERITY_TERMS)
+            for finding, pattern in self._patterns.items():
+                polarities = dict.fromkeys(
+                    NEGATIVE if list_is_negative else detect_polarity(sentence, match.start())
+                    for match in pattern.finditer(lowered)
+                )
+                for polarity in polarities:
+                    claims.append(Claim(
                         text=sentence,
                         finding=finding,
-                        polarity=NEGATIVE if list_is_negative else detect_polarity(sentence, match),
-                        location=_first_term(lowered, LOCATION_TERMS),
-                        severity=_first_term(lowered, SEVERITY_TERMS),
+                        polarity=polarity,
+                        location=location,
+                        severity=severity,
                         sentence_index=index,
-                    )
-                )
+                    ))
         return claims
-
-    @staticmethod
-    def _match(lowered: str, terms: Sequence[str]) -> int | None:
-        """Start offset of the earliest whole-word synonym hit, if any."""
-        earliest = None
-        for term in terms:
-            found = re.search(rf"\b{re.escape(term)}\b", lowered)
-            if found and (earliest is None or found.start() < earliest):
-                earliest = found.start()
-        return earliest
 
 
 def unparsed_sentences(report: str, claims: Sequence[Claim]) -> list[str]:
