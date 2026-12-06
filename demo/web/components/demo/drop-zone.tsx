@@ -94,7 +94,7 @@ export function DropZone({
   return (
     <form onSubmit={(event) => {
       event.preventDefault();
-      if (live && consent && frontal && !busy) onFile({ frontal, lateral });
+      if (live && consent && frontal && !busy) onFile({ frontal, lateral, externalReviewConsent: consent });
     }} className="space-y-3">
       {live ? null : (
         <p className="flex gap-2 rounded-xl bg-paper-2 p-3 text-sm text-ink-2" aria-live="polite">
@@ -112,7 +112,8 @@ export function DropZone({
           className="mt-0.5 size-4 shrink-0 accent-[#0f5257]" />
         <label htmlFor={consentId} className="text-xs leading-5 text-ink-2">
           I confirm the images contain no identifiable patient information
-          {lateral ? " and come from the same exam" : ""}. The output is for research only.
+          {lateral ? " and come from the same exam" : ""}. I agree that the images may be sent to an external AI
+          service to check the view and orientation. The output is for research only.
         </label>
       </div>
       <button type="submit" disabled={!live || !consent || !frontal || busy}

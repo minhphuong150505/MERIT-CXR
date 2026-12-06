@@ -40,6 +40,12 @@ OMP_NUM_THREADS=4 python -m merit_cxr.training.orientation_guard \
 
 EXIF and the uploader's selected rotation are applied before the model checks. When the view passes but the supplied orientation fails, the API asks the uploader to rotate that image in the corresponding slot. The test report binds the orientation checkpoint by SHA-256. Orientation and projection reports are both required before the service can accept uploads.
 
+## Sonnet review
+
+Set `MERIT_SONNET_REVIEW_URL` to the HTTPS base URL of the approved OpenAI-compatible gateway. Set `MERIT_SONNET_REVIEW_API_KEY` in the private service environment file. Both values are required for active inference. Keep the credential out of the frontend and Railway, which forwards only the upload and the consent header to the training machine.
+
+The upload form requests consent for external review. Both images must pass the local view and orientation checks before the service sends each normalized image, encoded without metadata, to `claude-sonnet-5-5`. Remove visible identifiers before upload. The model must confirm the requested view and upright orientation. A gateway error or invalid response stops report generation. The service applies its output guard after report generation.
+
 ## Model artifacts
 
 Use an OFF Stage-1 config and checkpoint and the matching Stage-2 adapter with `img_proj.pt`. Set the prompt style that the adapter used for training. The R1 recipe is the validation artifact with the `names`, `A`, `B`, `off_cut`, and `r1_cut` arrays. The service reads only those arrays. The private folds JSON contains an array of two-path arrays in the same seed order as the R1 recipe. Each pair contains the two `L_lora` folds for one seed. Checkpoint selection and calibration follow the repository's validation protocol.
