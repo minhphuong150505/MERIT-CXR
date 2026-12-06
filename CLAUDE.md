@@ -130,8 +130,13 @@ every CI excludes 0 and both exceed the Stage-2 NB many times over -- but the pa
 lr 3e-4, cutpoint cues) are NOT separated. **R1's share (MAIN - OFFCTX, beam): indistinguishable** -- BERTScore +0.0019
 [-0.0014, +0.0050], CheXbert micro F1-14 +0.0083 [+0.0010, +0.0156] (CI excludes 0 but below NB 0.0192, one seed). Do not claim R1
 improves the reports. D-031 unchanged. Plan + report: `docs/handoff/plan-2026-12-01-stage2-off-context.md`.
-🧪 **Stage 2 with the PAPER's configuration on OFF + R1 ("PAPERR1", user-approved 2026-12-04, launched that day,
-`~/s2paperr1_20261204/`):** every flag of the 2026-11-30 PAPER run, only the PL studies' cues change (Eq. 22 on OFF + R1), so
+✅ **Stage 2 with the PAPER's configuration on OFF + R1 ("PAPERR1", user-approved 2026-12-04, DONE 2026-12-06,
+`~/s2paperr1_20261204/`, every guard passed, epoch 2 kept, val loss 1.03128):** test n=2,800 beam: BLEU-1 0.371 / BLEU-4 0.104 /
+METEOR 0.145 / ROUGE-L 0.269 / CIDEr 0.146 / BERTScore 0.375, CheXbert micro F1-14 0.4995, macro 0.3240. **R1's share without
+context (PAPERR1 - PAPER, beam): indistinguishable** -- BERTScore +0.0038 [+0.0005, +0.0072] (CI excludes 0 but below NB 0.0054),
+CheXbert micro F1-14 +0.0064 [-0.0009, +0.0137]; CIDEr -0.0140 [-0.0293, +0.0004]; 419/2,800 reports identical. PL subset (n=1,088,
+descriptive): CheXbert micro F1-14 +0.0193 [+0.0059, +0.0335], CIDEr -0.0256*. Same verdict as MAIN - OFFCTX; do not claim R1
+improves the reports. D-031 unchanged. Details: every flag of the 2026-11-30 PAPER run, only the PL studies' cues change (Eq. 22 on OFF + R1), so
 PAPERR1 - PAPER isolates R1 without context. New opt-in: `--cue-override*` also accepts `--cue-rule paper_thresholds` with an npz
 from `scripts/r1_eq22_cues.py` (copies the R1 recipe bit for bit, refits Eq. 22 on val PL; `load_override` refuses an npz built for
 the other rule). Rule fixed beforehand, results: `docs/handoff/plan-2026-12-04-stage2-paper-r1.md`.

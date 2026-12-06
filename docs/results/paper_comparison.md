@@ -30,6 +30,11 @@
 > BERTScore 0,469, CheXbert micro F1-14 0,556, macro F1-14 0,427. So với lượt cấu hình bài báo ở trên: BERTScore +0,098, CheXbert
 > micro F1-14 +0,063 (cả gói, chưa tách từng phần). Thêm R1: không phân biệt được với nhiễu. Chi tiết:
 > [`handoff/plan-2026-12-01-stage2-off-context.md`](../handoff/plan-2026-12-01-stage2-off-context.md).
+>
+> **R1 dưới cấu hình bài báo (2026-12-06)** — như lượt tái hiện ở trên, chỉ cue của study có ảnh nghiêng lấy từ OFF + R1:
+> BLEU-1 0,371 / BLEU-4 0,104 / METEOR 0,145 / ROUGE-L 0,269 / CIDEr 0,146 / BERTScore 0,375, CheXbert micro F1-14 0,499,
+> macro F1-14 0,324. So với lượt không R1: BERTScore +0,004, CheXbert micro F1-14 +0,006, cả hai trong mức nhiễu seed. Chi tiết:
+> [`handoff/plan-2026-12-04-stage2-paper-r1.md`](../handoff/plan-2026-12-04-stage2-paper-r1.md).
 
 Cập nhật 2026-10-15 (thêm giải mã MBR ở mục 2.2). Hai checkpoint được báo cáo, cấu hình huấn
 luyện, kết quả theo các phép đo của bài báo và nguyên nhân sai khác. Chỉ số tổng hợp, không có

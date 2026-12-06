@@ -87,6 +87,21 @@ METRICS: dict = {
                 },
             },
             {
+                "model": "(A+R1) Paper Inputs + R1 Cues (a_paper_r1)",
+                "values": {
+                    "BLEU-1": 0.371,
+                    "BLEU-4": 0.104,
+                    "METEOR": 0.145,
+                    "ROUGE-L": 0.269,
+                    "CIDEr": 0.146,
+                    "BERTScore": 0.375,
+                    "CheXbert Micro F1-14": 0.499,
+                    "CheXbert Macro F1-14*": 0.324,
+                    "CheXbert Micro F1-5": 0.548,
+                    "CheXbert Macro F1-5": 0.480,
+                },
+            },
+            {
                 "model": "(B) OFF + Context (b_off_context)",
                 "values": {
                     "BLEU-1": 0.441,
@@ -120,7 +135,7 @@ METRICS: dict = {
         "caveat": (
             "Non-equivalent comparison with META-CXR: (B) and (C) condition Stage 2 on clinical "
             "indication and prior study FINDINGS, whereas META-CXR does not. Under the paper's "
-            "input configuration (A) without clinical context, our MedGemma 4B run scores lower "
+            "input configuration (A, A+R1) without clinical context, our MedGemma 4B run scores lower "
             "than the published META-CXR numbers. Do not interpret (C) vs. META-CXR as proof of a "
             "stronger visual channel. One seed each."
         ),
@@ -143,6 +158,12 @@ METRICS: dict = {
                 "comparison": "Adding R1 cues (C − B)",
                 "bertscore_delta": "+0.002 [-0.001, +0.005]",
                 "chexbert_micro_f1_14_delta": "+0.008 [+0.001, +0.016]",
+                "conclusion": "Within single-seed noise band; not claimed as an NLG improvement",
+            },
+            {
+                "comparison": "Adding R1 cues without context (A+R1 − A)",
+                "bertscore_delta": "+0.004 [+0.001, +0.007]",
+                "chexbert_micro_f1_14_delta": "+0.006 [-0.001, +0.014]",
                 "conclusion": "Within single-seed noise band; not claimed as an NLG improvement",
             },
         ],

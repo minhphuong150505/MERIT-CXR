@@ -1478,6 +1478,11 @@ thay đổi Stage 2 (OFFCTX − cấu hình bài báo): BERTScore +0,0978 [+0,09
 +0,0083 [+0,0010; +0,0156], dưới NB 0,0192, nên không phân biệt được. Lượt mô tả; không đổi D-031. Số:
 `docs/handoff/plan-2026-12-01-stage2-off-context.md`.
 
+**Bổ sung 2026-12-06 — Stage 2 cấu hình bài báo trên OFF + R1 (PAPERR1).** Giống lượt PAPER từng cờ, chỉ cue của study PL lấy
+từ OFF + R1 (Eq. 22). Test n = 2.800, beam, PAPERR1 − PAPER: BERTScore +0,0038 [+0,0005; +0,0072] (dưới NB 0,0054), CheXbert
+micro F1-14 +0,0064 [−0,0009; +0,0137]; cả hai không phân biệt được. Lượt thứ ba có R1 trong Stage 2 cho cùng kết luận. Không đổi
+D-031. Số: `docs/handoff/plan-2026-12-04-stage2-paper-r1.md`.
+
 ## D-032 — Tái cấu trúc thành gói `src/merit_cxr` (2026-12-05)
 
 **Việc đã làm (merge `977229f`, 0.2.0):** code chuyển vào gói `src/merit_cxr/`, fork LAVIS từ `model/lavis/` sang

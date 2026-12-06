@@ -150,7 +150,7 @@ export default function ResultsPage() {
           id="stage2"
           table={METRICS.stage2}
           highlight="(C) MERIT-CXR Full (c_r1_context)"
-          intro="Generated FINDINGS sections compared across all four configurations from the README: the published META-CXR paper, (A) paper inputs without clinical context, (B) OFF with clinical indication, prior FINDINGS and the Stage-2 training bundle, and (C) adding R1 lateral-expert cues on top."
+          intro="Generated FINDINGS sections compared across the configurations from the README: the published META-CXR paper, (A) paper inputs without clinical context, (A+R1) the same paper inputs with R1 lateral-expert cues, (B) OFF with clinical indication, prior FINDINGS and the Stage-2 training bundle, and (C) adding R1 lateral-expert cues on top."
         >
           <AblationTable ablation={METRICS.stage2_ablation} />
         </Block>

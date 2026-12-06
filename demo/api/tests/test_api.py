@@ -94,6 +94,7 @@ def test_metrics_shape(client):
     assert row_names == [
         "META-CXR (Paper)",
         "(A) Paper Inputs (a_paper_inputs)",
+        "(A+R1) Paper Inputs + R1 Cues (a_paper_r1)",
         "(B) OFF + Context (b_off_context)",
         "(C) MERIT-CXR Full (c_r1_context)",
     ]
@@ -117,6 +118,8 @@ def test_metrics_shape(client):
     assert by_model["META-CXR (Paper)"]["CheXbert Macro F1-14*"] == 0.428
     assert by_model["(A) Paper Inputs (a_paper_inputs)"]["BERTScore"] == 0.371
     assert by_model["(A) Paper Inputs (a_paper_inputs)"]["CheXbert Micro F1-14"] == 0.493
+    assert by_model["(A+R1) Paper Inputs + R1 Cues (a_paper_r1)"]["BERTScore"] == 0.375
+    assert by_model["(A+R1) Paper Inputs + R1 Cues (a_paper_r1)"]["CheXbert Micro F1-14"] == 0.499
     assert by_model["(B) OFF + Context (b_off_context)"]["BERTScore"] == 0.469
     assert by_model["(B) OFF + Context (b_off_context)"]["CheXbert Micro F1-14"] == 0.556
     assert by_model["(C) MERIT-CXR Full (c_r1_context)"]["BERTScore"] == 0.471
@@ -125,9 +128,10 @@ def test_metrics_shape(client):
     assert stage2["footnote"]
 
     ablation = body["stage2_ablation"]
-    assert len(ablation["rows"]) == 2
+    assert len(ablation["rows"]) == 3
     assert "B − A" in ablation["rows"][0]["comparison"]
     assert "C − B" in ablation["rows"][1]["comparison"]
+    assert "A+R1 − A" in ablation["rows"][2]["comparison"]
 
 
 def test_analyze_is_503_in_illustrative_mode(client):

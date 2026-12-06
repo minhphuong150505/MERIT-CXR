@@ -141,20 +141,20 @@ All numbers below are evaluated on the official **MIMIC-CXR-JPG test split**. Br
 ### 5.2 Stage 2 — Report Generation (Test `n = 2,800` valid `FINDINGS`, Beam Search 4 / lp 2.0)
 
 > [!WARNING]
-> **Non-equivalent comparison with META-CXR.** MERIT-CXR (B and C) conditions Stage 2 on clinical indication and prior study `FINDINGS`, whereas META-CXR does not. Under the paper's input configuration **(A)** without clinical context, our MedGemma 4B run scores **lower** than the published META-CXR numbers. Do not interpret (C) vs. META-CXR as proof of a stronger visual channel.
+> **Non-equivalent comparison with META-CXR.** MERIT-CXR (B and C) conditions Stage 2 on clinical indication and prior study `FINDINGS`, whereas META-CXR does not. Under the paper's input configuration **(A, A+R1)** without clinical context, our MedGemma 4B run scores **lower** than the published META-CXR numbers. Do not interpret (C) vs. META-CXR as proof of a stronger visual channel.
 
-| Metric | META-CXR (Paper) | (A) Paper Inputs (`a_paper_inputs`) | (B) OFF + Context (`b_off_context`) | **(C) MERIT-CXR Full (`c_r1_context`)** |
-|---|:---:|:---:|:---:|:---:|
-| BLEU-1 | 0.390 | 0.363 | 0.441 | **0.442** |
-| BLEU-4 | 0.102 | 0.100 | 0.195 | **0.196** |
-| METEOR | 0.173 | 0.143 | 0.193 | **0.194** |
-| ROUGE-L | 0.280 | 0.268 | 0.357 | **0.358** |
-| CIDEr | 0.291 | 0.160 | 0.431 | **0.437** |
-| BERTScore (`distilroberta-base`, rescaled) | 0.426 | 0.371 | 0.469 | **0.471** |
-| CheXbert Micro F1-14 | — | 0.493 | 0.556 | **0.565** |
-| CheXbert Macro F1-14 | 0.428\* | 0.318 | 0.427 | 0.427 |
-| CheXbert Micro F1-5 | — | 0.543 | 0.599 | **0.607** |
-| CheXbert Macro F1-5 | — | 0.475 | 0.536 | 0.536 |
+| Metric | META-CXR (Paper) | (A) Paper Inputs (`a_paper_inputs`) | (A+R1) Paper Inputs + R1 Cues (`a_paper_r1`) | (B) OFF + Context (`b_off_context`) | **(C) MERIT-CXR Full (`c_r1_context`)** |
+|---|:---:|:---:|:---:|:---:|:---:|
+| BLEU-1 | 0.390 | 0.363 | 0.371 | 0.441 | **0.442** |
+| BLEU-4 | 0.102 | 0.100 | 0.104 | 0.195 | **0.196** |
+| METEOR | 0.173 | 0.143 | 0.145 | 0.193 | **0.194** |
+| ROUGE-L | 0.280 | 0.268 | 0.269 | 0.357 | **0.358** |
+| CIDEr | 0.291 | 0.160 | 0.146 | 0.431 | **0.437** |
+| BERTScore (`distilroberta-base`, rescaled) | 0.426 | 0.371 | 0.375 | 0.469 | **0.471** |
+| CheXbert Micro F1-14 | — | 0.493 | 0.499 | 0.556 | **0.565** |
+| CheXbert Macro F1-14 | 0.428\* | 0.318 | 0.324 | 0.427 | 0.427 |
+| CheXbert Micro F1-5 | — | 0.543 | 0.548 | 0.599 | **0.607** |
+| CheXbert Macro F1-5 | — | 0.475 | 0.480 | 0.536 | 0.536 |
 
 <sub>\*Paper uses the CheXpert labeler; MERIT-CXR uses CheXbert (`f1chexbert`), so macro F1-14 is an approximate comparison.</sub>
 
@@ -164,6 +164,7 @@ All numbers below are evaluated on the official **MIMIC-CXR-JPG test split**. Br
 |---|:---:|:---:|---|
 | Stage-2 change bundle (`B − A`) | **+0.098** `[+0.092, +0.104]` | **+0.063** `[+0.052, +0.074]` | Clear gain, far above seed noise (measured as a bundle) |
 | Adding R1 cues (`C − B`) | +0.002 `[-0.001, +0.005]` | +0.008 `[+0.001, +0.016]` | Within single-seed noise band; not claimed as an NLG improvement |
+| Adding R1 cues without context (`A+R1 − A`) | +0.004 `[+0.001, +0.007]` | +0.006 `[-0.001, +0.014]` | Within single-seed noise band; not claimed as an NLG improvement |
 
 ### 5.3 Feature-Level View Fusion (Ablation)
 
@@ -359,7 +360,7 @@ See [`docs/guides/reproducibility.md`](docs/guides/reproducibility.md).
 ## 14. Known Limitations
 
 1. **Non-equivalent Stage-2 comparison**: Clinical indication and prior `FINDINGS` are provided to MERIT-CXR (B/C) but not to META-CXR; under matched inputs (A), MedGemma 4B scores below the published META-CXR results.
-2. **R1 vs. ensemble effect**: R1 improves Stage-1 weighted F1 (+0.019) and F1-5 (+0.037) primarily by shifting precision toward recall without increasing pooled positive AUROC; its downstream Stage-2 effect (`C − B`) lies within single-seed noise.
+2. **R1 vs. ensemble effect**: R1 improves Stage-1 weighted F1 (+0.019) and F1-5 (+0.037) primarily by shifting precision toward recall without increasing pooled positive AUROC; its downstream Stage-2 effect lies within single-seed noise both with context (`C − B`) and under the paper's inputs without context (`A+R1 − A`).
 3. **META-Former soft-token collapse**: Probing shows the 32 Q-Former visual tokens collapse toward high pairwise cosine similarity (`~0.9995`), though permutation probes confirm Stage 2 still relies on visual information carried by those tokens.
 4. **Feature-level View Fusion**: Early multi-view token fusion has not yet demonstrated reliable cross-seed gains over OFF.
 5. **Single-seed full runs**: Full MIMIC-CXR Stage-2 runs are single-seed due to 16 GB single-GPU compute constraints; seed-noise bands were measured separately on pilot/multi-seed checks.
