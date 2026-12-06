@@ -1,0 +1,802 @@
+{
+  "splits": {
+    "train": {
+      "images": 368960,
+      "ap_images": 143556,
+      "pa_images": 94416,
+      "frontal_images": 237972,
+      "lateral_images": 81317,
+      "ll_images": 34330,
+      "lateral_total_images": 115647,
+      "other_images": 15341,
+      "studies": 222758,
+      "labelled_studies": 220379,
+      "unlabelled_studies": 2379,
+      "pl_studies": 103239,
+      "frontal_only_studies": 110126,
+      "lateral_only_studies": 2332,
+      "other_studies": 7061,
+      "stage2_valid_studies": 170370
+    },
+    "val": {
+      "images": 2991,
+      "ap_images": 1212,
+      "pa_images": 747,
+      "frontal_images": 1959,
+      "lateral_images": 633,
+      "ll_images": 275,
+      "lateral_total_images": 908,
+      "other_images": 124,
+      "studies": 1808,
+      "labelled_studies": 1786,
+      "unlabelled_studies": 22,
+      "pl_studies": 800,
+      "frontal_only_studies": 933,
+      "lateral_only_studies": 19,
+      "other_studies": 56,
+      "stage2_valid_studies": 1360
+    },
+    "test": {
+      "images": 5159,
+      "ap_images": 2405,
+      "pa_images": 998,
+      "frontal_images": 3403,
+      "lateral_images": 903,
+      "ll_images": 528,
+      "lateral_total_images": 1431,
+      "other_images": 325,
+      "studies": 3269,
+      "labelled_studies": 3248,
+      "unlabelled_studies": 21,
+      "pl_studies": 1199,
+      "frontal_only_studies": 1842,
+      "lateral_only_studies": 50,
+      "other_studies": 178,
+      "stage2_valid_studies": 2800
+    }
+  },
+  "labels": {
+    "Atelectasis": {
+      "ignore": {
+        "train": {
+          "pos": 44718,
+          "neg": 1502,
+          "unc": 10041
+        },
+        "val": {
+          "pos": 359,
+          "neg": 9,
+          "unc": 95
+        },
+        "test": {
+          "pos": 731,
+          "neg": 20,
+          "unc": 191
+        }
+      },
+      "negative": {
+        "train": {
+          "pos": 44718,
+          "neg": 165620,
+          "unc": 10041
+        },
+        "val": {
+          "pos": 359,
+          "neg": 1332,
+          "unc": 95
+        },
+        "test": {
+          "pos": 731,
+          "neg": 2326,
+          "unc": 191
+        }
+      },
+      "image_ignore": {
+        "train": {
+          "pos": 63485,
+          "neg": 2207,
+          "unc": 15108
+        },
+        "val": {
+          "pos": 528,
+          "neg": 13,
+          "unc": 143
+        },
+        "test": {
+          "pos": 1034,
+          "neg": 27,
+          "unc": 285
+        }
+      }
+    },
+    "Cardiomegaly": {
+      "ignore": {
+        "train": {
+          "pos": 43602,
+          "neg": 15613,
+          "unc": 5869
+        },
+        "val": {
+          "pos": 377,
+          "neg": 124,
+          "unc": 59
+        },
+        "test": {
+          "pos": 866,
+          "neg": 174,
+          "unc": 115
+        }
+      },
+      "negative": {
+        "train": {
+          "pos": 43602,
+          "neg": 170908,
+          "unc": 5869
+        },
+        "val": {
+          "pos": 377,
+          "neg": 1350,
+          "unc": 59
+        },
+        "test": {
+          "pos": 866,
+          "neg": 2267,
+          "unc": 115
+        }
+      },
+      "image_ignore": {
+        "train": {
+          "pos": 62554,
+          "neg": 24501,
+          "unc": 8214
+        },
+        "val": {
+          "pos": 534,
+          "neg": 206,
+          "unc": 91
+        },
+        "test": {
+          "pos": 1258,
+          "neg": 259,
+          "unc": 164
+        }
+      }
+    },
+    "Consolidation": {
+      "ignore": {
+        "train": {
+          "pos": 10476,
+          "neg": 7817,
+          "unc": 4186
+        },
+        "val": {
+          "pos": 82,
+          "neg": 55,
+          "unc": 48
+        },
+        "test": {
+          "pos": 220,
+          "neg": 95,
+          "unc": 97
+        }
+      },
+      "negative": {
+        "train": {
+          "pos": 10476,
+          "neg": 205717,
+          "unc": 4186
+        },
+        "val": {
+          "pos": 82,
+          "neg": 1656,
+          "unc": 48
+        },
+        "test": {
+          "pos": 220,
+          "neg": 2931,
+          "unc": 97
+        }
+      },
+      "image_ignore": {
+        "train": {
+          "pos": 14236,
+          "neg": 13916,
+          "unc": 6285
+        },
+        "val": {
+          "pos": 113,
+          "neg": 97,
+          "unc": 71
+        },
+        "test": {
+          "pos": 326,
+          "neg": 186,
+          "unc": 147
+        }
+      }
+    },
+    "Edema": {
+      "ignore": {
+        "train": {
+          "pos": 26093,
+          "neg": 25133,
+          "unc": 12777
+        },
+        "val": {
+          "pos": 242,
+          "neg": 203,
+          "unc": 108
+        },
+        "test": {
+          "pos": 683,
+          "neg": 305,
+          "unc": 289
+        }
+      },
+      "negative": {
+        "train": {
+          "pos": 26093,
+          "neg": 181509,
+          "unc": 12777
+        },
+        "val": {
+          "pos": 242,
+          "neg": 1436,
+          "unc": 108
+        },
+        "test": {
+          "pos": 683,
+          "neg": 2276,
+          "unc": 289
+        }
+      },
+      "image_ignore": {
+        "train": {
+          "pos": 35279,
+          "neg": 40087,
+          "unc": 18821
+        },
+        "val": {
+          "pos": 326,
+          "neg": 322,
+          "unc": 152
+        },
+        "test": {
+          "pos": 959,
+          "neg": 510,
+          "unc": 436
+        }
+      }
+    },
+    "Enlarged Cardiomediastinum": {
+      "ignore": {
+        "train": {
+          "pos": 6968,
+          "neg": 5168,
+          "unc": 9083
+        },
+        "val": {
+          "pos": 60,
+          "neg": 51,
+          "unc": 88
+        },
+        "test": {
+          "pos": 151,
+          "neg": 64,
+          "unc": 204
+        }
+      },
+      "negative": {
+        "train": {
+          "pos": 6968,
+          "neg": 204328,
+          "unc": 9083
+        },
+        "val": {
+          "pos": 60,
+          "neg": 1638,
+          "unc": 88
+        },
+        "test": {
+          "pos": 151,
+          "neg": 2893,
+          "unc": 204
+        }
+      },
+      "image_ignore": {
+        "train": {
+          "pos": 9752,
+          "neg": 8510,
+          "unc": 12174
+        },
+        "val": {
+          "pos": 90,
+          "neg": 89,
+          "unc": 124
+        },
+        "test": {
+          "pos": 200,
+          "neg": 107,
+          "unc": 287
+        }
+      }
+    },
+    "Fracture": {
+      "ignore": {
+        "train": {
+          "pos": 4283,
+          "neg": 877,
+          "unc": 548
+        },
+        "val": {
+          "pos": 18,
+          "neg": 6,
+          "unc": 3
+        },
+        "test": {
+          "pos": 89,
+          "neg": 3,
+          "unc": 4
+        }
+      },
+      "negative": {
+        "train": {
+          "pos": 4283,
+          "neg": 215548,
+          "unc": 548
+        },
+        "val": {
+          "pos": 18,
+          "neg": 1765,
+          "unc": 3
+        },
+        "test": {
+          "pos": 89,
+          "neg": 3155,
+          "unc": 4
+        }
+      },
+      "image_ignore": {
+        "train": {
+          "pos": 7404,
+          "neg": 1738,
+          "unc": 1041
+        },
+        "val": {
+          "pos": 34,
+          "neg": 12,
+          "unc": 5
+        },
+        "test": {
+          "pos": 167,
+          "neg": 5,
+          "unc": 7
+        }
+      }
+    },
+    "Lung Lesion": {
+      "ignore": {
+        "train": {
+          "pos": 6091,
+          "neg": 841,
+          "unc": 1114
+        },
+        "val": {
+          "pos": 70,
+          "neg": 7,
+          "unc": 9
+        },
+        "test": {
+          "pos": 123,
+          "neg": 14,
+          "unc": 18
+        }
+      },
+      "negative": {
+        "train": {
+          "pos": 6091,
+          "neg": 213174,
+          "unc": 1114
+        },
+        "val": {
+          "pos": 70,
+          "neg": 1707,
+          "unc": 9
+        },
+        "test": {
+          "pos": 123,
+          "neg": 3107,
+          "unc": 18
+        }
+      },
+      "image_ignore": {
+        "train": {
+          "pos": 10490,
+          "neg": 1679,
+          "unc": 1978
+        },
+        "val": {
+          "pos": 109,
+          "neg": 13,
+          "unc": 14
+        },
+        "test": {
+          "pos": 202,
+          "neg": 27,
+          "unc": 35
+        }
+      }
+    },
+    "Lung Opacity": {
+      "ignore": {
+        "train": {
+          "pos": 50099,
+          "neg": 2993,
+          "unc": 3726
+        },
+        "val": {
+          "pos": 388,
+          "neg": 18,
+          "unc": 26
+        },
+        "test": {
+          "pos": 1038,
+          "neg": 58,
+          "unc": 79
+        }
+      },
+      "negative": {
+        "train": {
+          "pos": 50099,
+          "neg": 166554,
+          "unc": 3726
+        },
+        "val": {
+          "pos": 388,
+          "neg": 1372,
+          "unc": 26
+        },
+        "test": {
+          "pos": 1038,
+          "neg": 2131,
+          "unc": 79
+        }
+      },
+      "image_ignore": {
+        "train": {
+          "pos": 74302,
+          "neg": 4987,
+          "unc": 5757
+        },
+        "val": {
+          "pos": 560,
+          "neg": 30,
+          "unc": 36
+        },
+        "test": {
+          "pos": 1561,
+          "neg": 89,
+          "unc": 123
+        }
+      }
+    },
+    "No Finding": {
+      "ignore": {
+        "train": {
+          "pos": 74305,
+          "neg": 0,
+          "unc": 0
+        },
+        "val": {
+          "pos": 582,
+          "neg": 0,
+          "unc": 0
+        },
+        "test": {
+          "pos": 568,
+          "neg": 0,
+          "unc": 0
+        }
+      },
+      "negative": {
+        "train": {
+          "pos": 74305,
+          "neg": 146074,
+          "unc": 0
+        },
+        "val": {
+          "pos": 582,
+          "neg": 1204,
+          "unc": 0
+        },
+        "test": {
+          "pos": 568,
+          "neg": 2680,
+          "unc": 0
+        }
+      },
+      "image_ignore": {
+        "train": {
+          "pos": 141239,
+          "neg": 0,
+          "unc": 0
+        },
+        "val": {
+          "pos": 1129,
+          "neg": 0,
+          "unc": 0
+        },
+        "test": {
+          "pos": 984,
+          "neg": 0,
+          "unc": 0
+        }
+      }
+    },
+    "Pleural Effusion": {
+      "ignore": {
+        "train": {
+          "pos": 52759,
+          "neg": 26615,
+          "unc": 5639
+        },
+        "val": {
+          "pos": 467,
+          "neg": 203,
+          "unc": 45
+        },
+        "test": {
+          "pos": 1074,
+          "neg": 340,
+          "unc": 130
+        }
+      },
+      "negative": {
+        "train": {
+          "pos": 52759,
+          "neg": 161981,
+          "unc": 5639
+        },
+        "val": {
+          "pos": 467,
+          "neg": 1274,
+          "unc": 45
+        },
+        "test": {
+          "pos": 1074,
+          "neg": 2044,
+          "unc": 130
+        }
+      },
+      "image_ignore": {
+        "train": {
+          "pos": 74745,
+          "neg": 42455,
+          "unc": 8341
+        },
+        "val": {
+          "pos": 670,
+          "neg": 328,
+          "unc": 74
+        },
+        "test": {
+          "pos": 1542,
+          "neg": 563,
+          "unc": 172
+        }
+      }
+    },
+    "Pleural Other": {
+      "ignore": {
+        "train": {
+          "pos": 1933,
+          "neg": 126,
+          "unc": 743
+        },
+        "val": {
+          "pos": 15,
+          "neg": 0,
+          "unc": 6
+        },
+        "test": {
+          "pos": 63,
+          "neg": 0,
+          "unc": 16
+        }
+      },
+      "negative": {
+        "train": {
+          "pos": 1933,
+          "neg": 217703,
+          "unc": 743
+        },
+        "val": {
+          "pos": 15,
+          "neg": 1765,
+          "unc": 6
+        },
+        "test": {
+          "pos": 63,
+          "neg": 3169,
+          "unc": 16
+        }
+      },
+      "image_ignore": {
+        "train": {
+          "pos": 3319,
+          "neg": 249,
+          "unc": 1360
+        },
+        "val": {
+          "pos": 22,
+          "neg": 0,
+          "unc": 11
+        },
+        "test": {
+          "pos": 119,
+          "neg": 0,
+          "unc": 26
+        }
+      }
+    },
+    "Pneumonia": {
+      "ignore": {
+        "train": {
+          "pos": 16093,
+          "neg": 23904,
+          "unc": 17797
+        },
+        "val": {
+          "pos": 128,
+          "neg": 166,
+          "unc": 144
+        },
+        "test": {
+          "pos": 335,
+          "neg": 268,
+          "unc": 350
+        }
+      },
+      "negative": {
+        "train": {
+          "pos": 16093,
+          "neg": 186489,
+          "unc": 17797
+        },
+        "val": {
+          "pos": 128,
+          "neg": 1514,
+          "unc": 144
+        },
+        "test": {
+          "pos": 335,
+          "neg": 2563,
+          "unc": 350
+        }
+      },
+      "image_ignore": {
+        "train": {
+          "pos": 25489,
+          "neg": 42568,
+          "unc": 28369
+        },
+        "val": {
+          "pos": 194,
+          "neg": 301,
+          "unc": 216
+        },
+        "test": {
+          "pos": 539,
+          "neg": 489,
+          "unc": 565
+        }
+      }
+    },
+    "Pneumothorax": {
+      "ignore": {
+        "train": {
+          "pos": 10171,
+          "neg": 41271,
+          "unc": 1106
+        },
+        "val": {
+          "pos": 75,
+          "neg": 358,
+          "unc": 9
+        },
+        "test": {
+          "pos": 112,
+          "neg": 727,
+          "unc": 19
+        }
+      },
+      "negative": {
+        "train": {
+          "pos": 10171,
+          "neg": 209102,
+          "unc": 1106
+        },
+        "val": {
+          "pos": 75,
+          "neg": 1702,
+          "unc": 9
+        },
+        "test": {
+          "pos": 112,
+          "neg": 3117,
+          "unc": 19
+        }
+      },
+      "image_ignore": {
+        "train": {
+          "pos": 14001,
+          "neg": 56244,
+          "unc": 1523
+        },
+        "val": {
+          "pos": 112,
+          "neg": 485,
+          "unc": 12
+        },
+        "test": {
+          "pos": 144,
+          "neg": 990,
+          "unc": 27
+        }
+      }
+    },
+    "Support Devices": {
+      "ignore": {
+        "train": {
+          "pos": 64868,
+          "neg": 3422,
+          "unc": 230
+        },
+        "val": {
+          "pos": 565,
+          "neg": 30,
+          "unc": 3
+        },
+        "test": {
+          "pos": 1125,
+          "neg": 34,
+          "unc": 4
+        }
+      },
+      "negative": {
+        "train": {
+          "pos": 64868,
+          "neg": 155281,
+          "unc": 230
+        },
+        "val": {
+          "pos": 565,
+          "neg": 1218,
+          "unc": 3
+        },
+        "test": {
+          "pos": 1125,
+          "neg": 2119,
+          "unc": 4
+        }
+      },
+      "image_ignore": {
+        "train": {
+          "pos": 81890,
+          "neg": 5060,
+          "unc": 350
+        },
+        "val": {
+          "pos": 726,
+          "neg": 47,
+          "unc": 5
+        },
+        "test": {
+          "pos": 1457,
+          "neg": 52,
+          "unc": 6
+        }
+      }
+    }
+  }
+}

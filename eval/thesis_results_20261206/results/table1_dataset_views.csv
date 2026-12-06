@@ -1,0 +1,4 @@
+Split,Total Images,Frontal (PA+AP),Lateral (LAT+LL),Other Views,Total Studies,Labelled Studies,PL (Frontal+Lat),Frontal-Only,Stage-2 Valid FINDINGS
+Train,368960,237972,115647,15341,222758,220379,"103,239 (46.3%)",110126,170370
+Val,2991,1959,908,124,1808,1786,800 (44.2%),933,1360
+Test,5159,3403,1431,325,3269,3248,"1,199 (36.7%)",1842,2800

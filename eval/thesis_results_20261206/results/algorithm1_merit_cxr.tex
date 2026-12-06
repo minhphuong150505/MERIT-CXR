@@ -1,0 +1,33 @@
+\begin{algorithm}[t]
+\caption{Inference Process of MERIT-CXR}
+\label{alg:merit_cxr_inference}
+\begin{algorithmic}[1]
+\REQUIRE Frontal chest radiograph $\mathbf{X}_{\mathrm{front}}$, optional lateral radiograph $\mathbf{X}_{\mathrm{lat}}$, optional clinical indication $\mathbf{I}$ and prior \texttt{FINDINGS} $\mathbf{R}_{\mathrm{prior}}$
+\ENSURE Generated \texttt{FINDINGS} report $\mathbf{R}$, three-class abnormality predictions $\mathbf{F} \in \{\mathrm{N}, \mathrm{P}, \mathrm{U}\}^{14}$, attention maps $\mathbf{A}$
+\STATE \textbf{Step 1: Multi-Backbone Visual Feature Extraction (Frontal)}
+\STATE $\mathbf{V} \leftarrow$ Extract and project 296 shared visual tokens (1408-d) from $\mathbf{X}_{\mathrm{front}}$ via BioViL-T (448), PubMedCLIP (224), and MedCLIP-Swin (224)
+\STATE \textbf{Step 2: Visual Token Compression via META-Former}
+\STATE $\mathbf{Q}_M \leftarrow$ Cross-attend $\mathbf{V}$ with 32 learned query embeddings via META-Former (Q-Former)
+\STATE \textbf{Step 3: Frontal Three-Class Abnormality Classification via MHCAC (OFF)}
+\STATE $\mathbf{E}' \leftarrow$ Extract generalized abnormality features from $\mathbf{V}$ using 8 common expert tokens $\mathbf{E}_{\mathrm{common}}$
+\STATE $\mathbf{P} \leftarrow$ Extract 14 finding-specific representations from $\mathbf{E}'$ using specialized expert tokens $\mathbf{Q}$
+\STATE $\mathbf{p}^{\mathrm{OFF}} \leftarrow \mathrm{softmax}(\mathrm{MLP}(\mathbf{P})) \in \Delta_3^{14}$ \COMMENT{Negative / Positive / Uncertain probabilities}
+\STATE \textbf{Step 4: Output-Level R1 Lateral Expert Residual Stacking (PL Studies Only)}
+\IF{$\mathbf{X}_{\mathrm{lat}}$ is available (paired frontal+lateral study)}
+    \STATE $\mathbf{p}^{\mathrm{lat}} \leftarrow$ Predict 3-class probabilities from $\mathbf{X}_{\mathrm{lat}}$ using MedCLIP-Swin + LoRA lateral expert (mean over 3 seeds $\times$ 2 folds)
+    \STATE $\mathbf{z}_f \leftarrow \log \mathbf{p}_f^{\mathrm{OFF}} + a_f \log \mathbf{p}_f^{\mathrm{lat}} + \mathbf{b}_f,\quad 0 \le a_f \le 3,\; f \in \{1,\dots,14\}$
+    \STATE $\mathbf{p} \leftarrow \mathrm{softmax}(\mathbf{z})$
+\ELSE
+    \STATE $\mathbf{p} \leftarrow \mathbf{p}^{\mathrm{OFF}}$ \COMMENT{Non-PL studies remain bit-identical to OFF}
+\ENDIF
+\STATE $\mathbf{F}_{\mathrm{argmax}} \leftarrow \arg\max_c \mathbf{p}_{f,c}$ \COMMENT{Stage-1 evaluation under paper protocol}
+\STATE $\mathbf{F}_{\mathrm{cue}} \leftarrow$ Apply validation-fitted severity cutpoints $(t_{1,f}, t_{2,f})$ to $\mathbf{p}$ \COMMENT{Stage-2 P/N/U cues}
+\STATE \textbf{Step 5: Context- and Abnormality-Guided Soft Prompt Construction}
+\STATE $\mathbf{S} \leftarrow$ Concatenate linear-projected visual tokens $W_{\mathrm{proj}}\mathbf{Q}_M$ with structured prompt containing $\mathbf{F}_{\mathrm{cue}}$, indication $\mathbf{I}$, and prior \texttt{FINDINGS} $\mathbf{R}_{\mathrm{prior}}$
+\STATE \textbf{Step 6: Radiology Report Generation via MedGemma 1.5 4B (QLoRA)}
+\STATE $\mathbf{R} \leftarrow$ Generate \texttt{FINDINGS} report from $\mathbf{S}$ via 4-bit NF4 MedGemma 1.5 4B + LoRA (beam $= 4$, length penalty $= 2.0$, max 256 tokens)
+\STATE \textbf{Step 7: Attention Map Extraction}
+\STATE $\mathbf{A} \leftarrow$ Retrieve and stack 6-layer cross-attention maps from MHCAC for visual interpretability
+\RETURN $\mathbf{R}, \mathbf{F}_{\mathrm{argmax}}, \mathbf{A}$
+\end{algorithmic}
+\end{algorithm}
