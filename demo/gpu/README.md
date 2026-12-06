@@ -21,7 +21,9 @@ Set `MERIT_PRETRAINED_GUARD_DIR` and `MERIT_PRETRAINED_GUARD_REPORT` after revie
 
 ## Locally trained view guard
 
-Use a credentialed local CSV with header `path,view,group,split`. Supported view codes are `AP`, `PA`, `LL`, `LATERAL`, `OBLIQUE`, `NON_CXR`, and `OTHER_RADIOGRAPH`. Each split needs frontal, lateral and all three types of negatives. Group records by patient or original source before splitting. Select the operating thresholds on validation and review the held-out counts grouped by view before setting `MERIT_VIEW_GUARD`. Keep the CSV, checkpoint and input files on approved storage.
+Use a local CSV with header `path,view,group,split`. Supported view codes are `AP`, `PA`, `LL`, `LATERAL`, `OBLIQUE`, `NON_CXR`, and `OTHER_RADIOGRAPH`. Each split needs frontal, lateral and all three types of negatives. Group records by patient or original source before splitting. The service reads `validation-report.json` alongside the checkpoint set in `MERIT_VIEW_GUARD`. The report binds the tested checkpoint by SHA-256. Keep the CSV, checkpoint and input files on approved storage.
+
+Both guard options require all six holdout groups. Each group needs an exact one-sided 95% upper bound on wrong acceptance of at most 1%. Each supported view also needs a missed-source rate of at most 10%. A report with a failed gate can document a research comparison while upload stays paused.
 
 ```bash
 python -m merit_cxr.training.view_guard --manifest "$VIEW_MANIFEST" --output "$VIEW_OUTPUT"

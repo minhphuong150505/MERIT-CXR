@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from io import BytesIO
 
+import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from merit_cxr.safety.pipeline import SafetyPipeline
@@ -17,6 +18,19 @@ IMAGE_TYPES = {"image/png": "PNG", "image/jpeg": "JPEG"}
 
 class GuardrailError(ValueError):
     """A stable error code safe to return to uploaders."""
+
+
+def _window_high_bit_png(image: Image.Image) -> Image.Image:
+    pixels = np.array(image, dtype=np.float32)
+    low, high = np.percentile(pixels, (0.5, 99.5))
+    if low == high:
+        low, high = float(pixels.min()), float(pixels.max())
+    if low == high:
+        return Image.new("L", image.size)
+    pixels -= low
+    pixels *= 255 / (high - low)
+    np.clip(pixels, 0, 255, out=pixels)
+    return Image.fromarray(pixels.astype(np.uint8))
 
 
 def decode_image(data: bytes, content_type: str, rotation: int = 0) -> Image.Image:
@@ -39,6 +53,8 @@ def decode_image(data: bytes, content_type: str, rotation: int = 0) -> Image.Ima
             upright = ImageOps.exif_transpose(image)
             if rotation:
                 upright = upright.rotate(-rotation, expand=True)
+            if expected == "PNG" and (upright.mode == "I" or upright.mode.startswith("I;16")):
+                upright = _window_high_bit_png(upright)
             clean = upright.convert("RGB")
             clean.info.clear()
             return clean

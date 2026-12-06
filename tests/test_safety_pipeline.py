@@ -68,6 +68,20 @@ class TestParserPolarity(unittest.TestCase):
             self._polarity("Pneumonia cannot be excluded.", "Pneumonia"), UNCERTAIN
         )
 
+    def test_trailing_hedge_stays_in_its_clause(self):
+        for sentence in (
+            "No pneumothorax, pneumonia cannot be excluded.",
+            "No pneumothorax, but pneumonia cannot be excluded.",
+        ):
+            with self.subTest(sentence=sentence):
+                self.assertEqual(self._polarity(sentence, "Pneumothorax"), NEGATIVE)
+                self.assertEqual(self._polarity(sentence, "Pneumonia"), UNCERTAIN)
+
+    def test_trailing_hedge_applies_to_a_coordinated_subject(self):
+        sentence = "Pneumonia and edema cannot be excluded."
+        self.assertEqual(self._polarity(sentence, "Pneumonia"), UNCERTAIN)
+        self.assertEqual(self._polarity(sentence, "Edema"), UNCERTAIN)
+
     def test_plain_assertion_is_positive(self):
         self.assertEqual(
             self._polarity("There is a large pleural effusion.", "Pleural Effusion"),
@@ -79,6 +93,25 @@ class TestParserPolarity(unittest.TestCase):
         sentence = "There is a pleural effusion, no pneumothorax."
         self.assertEqual(self._polarity(sentence, "Pleural Effusion"), POSITIVE)
         self.assertEqual(self._polarity(sentence, "Pneumothorax"), NEGATIVE)
+
+    def test_negation_reaches_each_finding_in_a_coordinated_list(self):
+        for sentence in (
+            "No focal consolidation, pleural effusion or pneumothorax.",
+            "There is no focal consolidation, pleural effusion, or pneumothorax.",
+        ):
+            with self.subTest(sentence=sentence):
+                claims = self.parser.parse(sentence)
+                self.assertEqual({c.finding for c in claims}, {"Consolidation", "Pleural Effusion", "Pneumothorax"})
+                self.assertEqual({c.polarity for c in claims}, {NEGATIVE})
+
+    def test_separate_affirmative_finding_does_not_inherit_negation(self):
+        for sentence in (
+            "No pneumothorax, but there is a small pleural effusion.",
+            "No pneumothorax, small pleural effusion is present.",
+        ):
+            with self.subTest(sentence=sentence):
+                self.assertEqual(self._polarity(sentence, "Pneumothorax"), NEGATIVE)
+                self.assertEqual(self._polarity(sentence, "Pleural Effusion"), POSITIVE)
 
     def test_location_and_severity_extracted(self):
         claim = self.parser.parse("Large right pleural effusion.")[0]

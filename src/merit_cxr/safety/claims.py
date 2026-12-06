@@ -101,6 +101,7 @@ MEASUREMENT_PATTERN = re.compile(
 )
 
 _SENTENCE_SPLIT = re.compile(r"(?<=[.;])\s+")
+_CLAUSE_BOUNDARY = re.compile(r"[,;]|\s+(?:but|however|although|while)\s+")
 
 
 @dataclass(frozen=True)
@@ -192,25 +193,17 @@ def _first_term(haystack: str, terms: Sequence[str]) -> str | None:
 def detect_polarity(sentence: str, mention_start: int) -> str:
     """Classify the polarity of one finding mention within its sentence.
 
-    Only the text *before* the mention is considered, so "effusion resolved, no
-    pneumothorax" does not mark the effusion negative on account of a cue that
-    belongs to the later clause. Hedging is checked first because several
-    uncertainty cues contain a negation token.
+    Cues are scoped to the clause containing the mention. Hedging is checked
+    first because several uncertainty cues contain a negation token.
     """
     lowered = sentence.lower()
-    # Clause boundary: a cue in an earlier clause does not reach this mention.
-    clause_start = 0
-    for separator in (",", ";", " but ", " however ", " although ", " while "):
-        position = lowered.rfind(separator, 0, mention_start)
-        if position != -1:
-            clause_start = max(clause_start, position + len(separator))
-    prefix = lowered[clause_start:mention_start]
+    prefix = _CLAUSE_BOUNDARY.split(lowered[:mention_start])[-1]
 
     for cue in UNCERTAINTY_CUES:
         if cue in prefix:
             return UNCERTAIN
     # A trailing hedge ("... pneumonia cannot be excluded") still hedges.
-    tail = lowered[mention_start:]
+    tail = _CLAUSE_BOUNDARY.split(lowered[mention_start:], maxsplit=1)[0]
     for cue in ("cannot be excluded", "cannot be ruled out", "is possible", "not excluded"):
         if cue in tail:
             return UNCERTAIN
@@ -240,11 +233,25 @@ class LexiconClaimParser:
 
     def __init__(self, synonyms: dict[str, tuple[str, ...]] | None = None):
         self.synonyms = synonyms or ABNORMALITY_SYNONYMS
+        terms = {term for finding, values in self.synonyms.items() if finding != "No Finding"
+                 for term in values}
+        findings = "|".join(re.escape(term) for term in sorted(terms, key=lambda text: (-len(text), text)))
+        modifiers = "|".join(re.escape(term) for term in (*SEVERITY_TERMS, *LOCATION_TERMS,
+                                                         "focal", "acute", "new", "residual"))
+        item = rf"(?:(?:{modifiers})\s+)*(?:{findings})"
+        # Share a denial only across a complete list of finding phrases. A
+        # comma before a new assertion must keep the original clause boundary.
+        self._negative_list = re.compile(
+            rf"(?:(?:there (?:is|are) )?no(?: (?:radiographic )?evidence (?:of|for))?"
+            rf"|without(?: evidence of)?)\s+{item}(?:(?:\s*,\s*(?:(?:and|or)\s+)?"
+            rf"|\s+(?:and|or)\s+){item})+[.;]?"
+        ) if findings else None
 
     def parse(self, report: str) -> list[Claim]:
         claims: list[Claim] = []
         for index, sentence in enumerate(split_sentences(report)):
             lowered = sentence.lower()
+            list_is_negative = self._negative_list is not None and self._negative_list.fullmatch(lowered) is not None
             for finding, terms in self.synonyms.items():
                 match = self._match(lowered, terms)
                 if match is None:
@@ -253,7 +260,7 @@ class LexiconClaimParser:
                     Claim(
                         text=sentence,
                         finding=finding,
-                        polarity=detect_polarity(sentence, match),
+                        polarity=NEGATIVE if list_is_negative else detect_polarity(sentence, match),
                         location=_first_term(lowered, LOCATION_TERMS),
                         severity=_first_term(lowered, SEVERITY_TERMS),
                         sentence_index=index,

@@ -1,9 +1,15 @@
+import json
 from pathlib import Path
 
 import pytest
 from PIL import Image
 
-from merit_cxr.inference.pretrained_view_guard import GuardScores, PretrainedViewGuard, Thresholds
+from merit_cxr.inference.pretrained_view_guard import (
+    SCHEMA_VERSION,
+    GuardScores,
+    PretrainedViewGuard,
+    Thresholds,
+)
 from merit_cxr.training.pretrained_view_guard import ScoreRow, calibrate, summarize
 from merit_cxr.training.view_guard import Example
 
@@ -53,6 +59,7 @@ def test_approved_report_is_bound_to_pretrained_assets(tmp_path):
     from merit_cxr.inference.pretrained_view_guard import read_approved_thresholds
 
     report = tmp_path / "calibration.json"
-    report.write_text('{"schema_version":1,"passed":true,"thresholds":{"supported":0.8,"projection":0.9},"artifact_sha256":{"biomedclip":"old"}}')
+    report.write_text(json.dumps({"schema_version": SCHEMA_VERSION, "passed": True,
+                                  "artifact_sha256": {"biomedclip": "old"}}))
     with pytest.raises(ValueError, match="changed"):
         read_approved_thresholds(report, {"biomedclip": "new"})

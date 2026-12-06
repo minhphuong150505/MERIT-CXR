@@ -5,12 +5,14 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-from collections import Counter, defaultdict
+from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
+from merit_cxr.inference.guard_release import file_sha256, passes_holdout, summarize_holdout
 from merit_cxr.inference.live import decode_image
 from merit_cxr.inference.view_guard import (
+    SCHEMA_VERSION,
     VIEWS,
     build_classifier,
     choose_thresholds,
@@ -90,8 +92,8 @@ def main() -> int:
         def __getitem__(self, index):
             record, rotation = self.rows[index]
             label = record.label if rotation == 0 else "other"
-            group = record.view if rotation == 0 else f"ROTATED_{record.view}"
-            return load_sample(record, rotation), VIEWS.index(label), group
+            view = record.view if rotation == 0 else f"ROTATED_{record.view}"
+            return load_sample(record, rotation), VIEWS.index(label), view, record.group
 
     def batches(split, *, shuffle=False):
         return DataLoader(Samples(splits[split]), batch_size=args.batch_size, shuffle=shuffle)
@@ -99,7 +101,7 @@ def main() -> int:
     model = build_classifier(MobileNet_V3_Small_Weights.DEFAULT).to(args.device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)
     for _ in range(args.epochs):
-        for images, labels, _group in batches("train", shuffle=True):
+        for images, labels, _views, _groups in batches("train", shuffle=True):
             optimizer.zero_grad()
             loss = torch.nn.functional.cross_entropy(model(images.to(args.device)), labels.to(args.device))
             loss.backward()
@@ -108,14 +110,15 @@ def main() -> int:
     @torch.inference_mode()
     def evaluate(split):
         model.eval()
-        predictions, labels, groups = [], [], []
-        for images, expected, group in batches(split):
+        predictions, labels, views, groups = [], [], [], []
+        for images, expected, batch_views, batch_groups in batches(split):
             predictions.extend(model(images.to(args.device)).softmax(-1).cpu().tolist())
             labels.extend(VIEWS[index] for index in expected.tolist())
-            groups.extend(group)
-        return predictions, labels, groups
+            views.extend(batch_views)
+            groups.extend(batch_groups)
+        return predictions, labels, views, groups
 
-    scores, labels, _ = evaluate("val")
+    scores, labels, _, _ = evaluate("val")
     thresholds = choose_thresholds(scores, labels)
     if any(
         not any(label == category and decide(score, thresholds) == category
@@ -123,21 +126,21 @@ def main() -> int:
         for category in VIEWS[:2]
     ):
         raise ValueError("Validation threshold rejects every example in at least one eligible view")
-    audit = defaultdict(Counter)
-    for score, label, group in zip(*evaluate("test"), strict=True):
-        accepted = decide(score, thresholds)
-        audit[group]["total"] += 1
-        audit[group]["false_accept"] += int(accepted != "other" and accepted != label)
-        audit[group]["false_reject"] += int(label != "other" and accepted == "other")
+    holdout = summarize_holdout(
+        (view, group, label, decide(score, thresholds))
+        for score, label, view, group in zip(*evaluate("test"), strict=True)
+    )
 
     args.output.mkdir(parents=True)
+    checkpoint = args.output / "view-guard.pt"
+    torch.save({"classes": list(VIEWS), "thresholds": thresholds, "model": model.cpu().state_dict()}, checkpoint)
+    passed = passes_holdout(holdout)
     (args.output / "validation-report.json").write_text(json.dumps({
-        "thresholds": thresholds, "holdout_by_view": audit,
+        "schema_version": SCHEMA_VERSION, "artifact_sha256": {"view-guard.pt": file_sha256(checkpoint)},
+        "thresholds": thresholds, "holdout": holdout, "passed": passed,
     }, indent=2) + "\n")
-    torch.save({"classes": list(VIEWS), "thresholds": thresholds, "model": model.cpu().state_dict()},
-               args.output / "view-guard.pt")
-    print("View guard checkpoint and aggregate validation report written.")
-    return 0
+    print(f"View guard holdout result: {'passed' if passed else 'failed'}")
+    return 0 if passed else 1
 
 
 if __name__ == "__main__":

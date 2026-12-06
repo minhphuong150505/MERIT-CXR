@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import math
 from dataclasses import dataclass
@@ -10,8 +9,10 @@ from pathlib import Path
 
 from PIL import Image
 
+from .guard_release import file_sha256, read_release_report
+
 # Changes to preprocessing, prompts, or score semantics require a new calibration schema.
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 3
 PROMPTS = (
     ("a chest x-ray", "a chest radiograph of the thorax, showing lungs and ribs"),
     ("a hand x-ray", "a musculoskeletal radiograph of a limb or spine"),
@@ -71,22 +72,11 @@ def artifact_sha256(biomed: Path, cxr_weights: Path) -> dict[str, str]:
         )
     }
     paths["CXR_View_Predictor.pth"] = cxr_weights
-    result = {}
-    for name, path in paths.items():
-        with path.open("rb") as artifact:
-            checksum = hashlib.sha256()
-            for chunk in iter(lambda: artifact.read(1024 * 1024), b""):
-                checksum.update(chunk)
-            result[name] = checksum.hexdigest()
-    return result
+    return {name: file_sha256(path) for name, path in paths.items()}
 
 
 def read_approved_thresholds(path: Path, fingerprints: dict[str, str]) -> Thresholds:
-    report = json.loads(path.read_text())
-    if report["schema_version"] != SCHEMA_VERSION or report["passed"] is not True:
-        raise ValueError("Pretrained view guard requires a passing holdout report")
-    if report["artifact_sha256"] != fingerprints:
-        raise ValueError("A calibrated pretrained artifact changed")
+    report = read_release_report(path, schema_version=SCHEMA_VERSION, fingerprints=fingerprints)
     return Thresholds(**report["thresholds"])
 
 
