@@ -26,13 +26,15 @@ return 0
 """
 
 
-async def gpu_request(request, method: str, path: str, *, timeout: float, **kwargs):
+async def gpu_request(request, method: str, path: str, *, timeout: float, review_consent: bool = False, **kwargs):
     settings = request.app.state.settings
     url = httpx.URL(settings.inference_url)
     if path:
         url = url.copy_with(path=path, query=None)
     transport = getattr(request.app.state, "inference_transport", None)
     headers = {"Authorization": f"Bearer {settings.inference_token}"} if settings.inference_token else {}
+    if review_consent:
+        headers["X-External-Review-Consent"] = "1"
     async with httpx.AsyncClient(timeout=timeout, transport=transport, trust_env=False) as client:
         return await client.request(method, url, headers=headers, **kwargs)
 

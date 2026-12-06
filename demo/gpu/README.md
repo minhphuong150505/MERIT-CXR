@@ -29,6 +29,27 @@ Both guard options require all six holdout groups. Each group needs an exact one
 python -m merit_cxr.training.view_guard --manifest "$VIEW_MANIFEST" --output "$VIEW_OUTPUT"
 ```
 
+## Upright orientation
+
+For either view guard, set `MERIT_ORIENTATION_GUARD` to the orientation MobileNet checkpoint and `MERIT_ORIENTATION_GUARD_REPORT` to its passing report. Use the same private CSV format with correctly oriented frontal and lateral images grouped by patient in `val` and `test`. The evaluator scores the original and three right-angle rotations, chooses the margin on validation, and checks the test data for upright AP, PA and lateral recall and wrong acceptance of rotations. It counts a patient once in the rotated group across angles and views.
+
+```bash
+OMP_NUM_THREADS=4 python -m merit_cxr.training.orientation_guard \
+  --manifest "$ORIENTATION_MANIFEST" --checkpoint "$ORIENTATION_CHECKPOINT" --report "$ORIENTATION_REPORT"
+```
+
+EXIF and the uploader's selected rotation are applied before the model checks. When the view passes but the supplied orientation fails, the API asks the uploader to rotate that image in the corresponding slot. The test report binds the orientation checkpoint by SHA-256. Active inference always requires a passing orientation report. The default deployment also requires a passing projection report.
+
+## Sonnet review
+
+Set `MERIT_SONNET_REVIEW_URL` to the HTTPS base URL of the approved OpenAI-compatible gateway. Set `MERIT_SONNET_REVIEW_API_KEY` in the private service environment file. Both values are required for active inference. Keep the credential out of the frontend and Railway, which forwards only the upload and the consent header to the training machine.
+
+The upload form requests consent for external review. Both images must pass the local view and orientation checks before the service sends each normalized image, encoded without metadata, to `claude-sonnet-5-5`. Remove visible identifiers before upload. The model must confirm the requested view and upright orientation. A gateway error or invalid response stops report generation. The service applies its output guard after report generation.
+
+## Public research pilot
+
+Set `MERIT_PUBLIC_RESEARCH_PILOT=1` only for the approved research demo using the pretrained guard. It uses the provisional BiomedCLIP and CXR-View thresholds of 0.90, which can admit oblique views. Keep the orientation report, Sonnet review, consent and output checks configured. Deploy the consent-enabled frontend and API before unpausing the GPU service. Set the pilot variable to 0 to restore the projection holdout requirement.
+
 ## Model artifacts
 
 Use an OFF Stage-1 config and checkpoint and the matching Stage-2 adapter with `img_proj.pt`. Set the prompt style that the adapter used for training. The R1 recipe is the validation artifact with the `names`, `A`, `B`, `off_cut`, and `r1_cut` arrays. The service reads only those arrays. The private folds JSON contains an array of two-path arrays in the same seed order as the R1 recipe. Each pair contains the two `L_lora` folds for one seed. Checkpoint selection and calibration follow the repository's validation protocol.

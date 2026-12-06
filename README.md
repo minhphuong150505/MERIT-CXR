@@ -341,7 +341,7 @@ Full map: [`docs/architecture/code_map.md`](docs/architecture/code_map.md).
 
 Live at **https://merit-cxr.vercel.app/**. [`demo/`](demo/README.md) holds the demo site: a Next.js frontend for Vercel and a FastAPI backend for Railway.
 The site serves six illustrative cases and benchmark tables. Uploads become available when the training-machine
-GPU service and validated guardrails are ready. See [the demo guide](demo/README.md).
+The GPU service requires passing local view and orientation checks, plus Sonnet review with uploader consent before report generation. See [the demo guide](demo/README.md) and the [GPU setup](demo/gpu/README.md#sonnet-review).
 
 ---
 

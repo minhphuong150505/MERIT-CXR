@@ -16,7 +16,8 @@ from starlette.formparsers import MultiPartException, MultiPartParser
 from .live import MAX_BYTES, GuardrailError, decode_image
 
 logger = logging.getLogger(__name__)
-UPLOAD_ERRORS = {"file_too_large": 413, "unsupported_type": 415}
+CONSENT_HEADER = "X-External-Review-Consent"
+UPLOAD_ERRORS = {"file_too_large": 413, "unsupported_type": 415, "input_review_unavailable": 503}
 
 
 def reject(status: int, error: str) -> JSONResponse:
@@ -47,7 +48,7 @@ def run_views(model, frontal, lateral):
     return model.analyze(decode_image(*frontal), decode_image(*lateral) if lateral else None)
 
 
-def create_app(token: str, load_model, telemetry) -> FastAPI:
+def create_app(token: str, load_model, telemetry, *, require_review_consent: bool = False) -> FastAPI:
     if not token:
         raise ValueError("MERIT_GPU_TOKEN is required")
 
@@ -102,6 +103,8 @@ def create_app(token: str, load_model, telemetry) -> FastAPI:
     async def analyze(request: Request):
         if app.state.state != "ready":
             return reject(503, "live_inference_unavailable")
+        if require_review_consent and request.headers.get(CONSENT_HEADER) != "1":
+            return reject(422, "external_review_consent_required")
         if lock.locked():
             return reject(503, "gpu_busy")
         async with lock:
@@ -168,4 +171,5 @@ def app_from_env() -> FastAPI:
     from .live_model import load_live_model
 
     loader = None if os.environ.get("MERIT_INFERENCE_PAUSED") == "1" else load_live_model
-    return create_app(os.environ["MERIT_GPU_TOKEN"], loader, sample_hardware)
+    return create_app(os.environ["MERIT_GPU_TOKEN"], loader, sample_hardware,
+                      require_review_consent=True)

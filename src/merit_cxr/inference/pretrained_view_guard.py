@@ -160,7 +160,14 @@ def load_cxr_view_scorer(path: Path):
     return score
 
 
-def load_pretrained_view_guard(directory: Path, report: Path) -> PretrainedViewGuard:
+def load_pretrained_view_guard(
+    directory: Path, report: Path | None, *, research_pilot: bool = False
+) -> PretrainedViewGuard:
     biomed, cxr_weights = directory / "biomedclip", directory / "CXR_View_Predictor.pth"
-    thresholds = read_approved_thresholds(report, artifact_sha256(biomed, cxr_weights))
+    if research_pilot:
+        thresholds = Thresholds(supported=0.90, projection=0.90)
+    else:
+        if report is None:
+            raise ValueError("View guard requires a passing holdout report")
+        thresholds = read_approved_thresholds(report, artifact_sha256(biomed, cxr_weights))
     return PretrainedViewGuard(load_biomedclip_scorer(biomed), load_cxr_view_scorer(cxr_weights), thresholds)

@@ -55,10 +55,10 @@ def _meets_wrong_accept_bound(groups: int, wrong: int) -> bool:
     return tail <= 0.05
 
 
-def passes_holdout(holdout) -> bool:
-    if not isinstance(holdout, dict) or not HOLDOUT_VIEWS <= holdout.keys():
+def passes_holdout(holdout, *, views=HOLDOUT_VIEWS) -> bool:
+    if not isinstance(holdout, dict) or not views <= holdout.keys():
         return False
-    for view in HOLDOUT_VIEWS:
+    for view in views:
         row = holdout[view]
         if not isinstance(row, dict):
             return False
@@ -75,7 +75,7 @@ def passes_holdout(holdout) -> bool:
     return True
 
 
-def read_release_report(path: Path, *, schema_version: int, fingerprints: dict) -> dict:
+def read_release_report(path: Path, *, schema_version: int, fingerprints: dict, views=HOLDOUT_VIEWS) -> dict:
     try:
         report = json.loads(path.read_text())
     except (OSError, ValueError) as error:
@@ -84,6 +84,6 @@ def read_release_report(path: Path, *, schema_version: int, fingerprints: dict) 
         raise ValueError("View guard requires a passing holdout report")
     if report.get("artifact_sha256") != fingerprints:
         raise ValueError("A calibrated guard artifact changed")
-    if not passes_holdout(report.get("holdout")):
+    if not passes_holdout(report.get("holdout"), views=views):
         raise ValueError("View guard holdout evidence does not meet the release criteria")
     return report
