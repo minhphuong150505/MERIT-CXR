@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import math
+from pathlib import Path
 
 from PIL import Image, ImageOps
 
+from .guard_release import file_sha256, read_release_report
+
 VIEWS = ("frontal", "lateral", "other")
+SCHEMA_VERSION = 1
 
 
 def decide(scores, thresholds) -> str:
@@ -45,13 +49,20 @@ def build_classifier(weights=None):
     return model
 
 
-def load_view_guard(path):
+def load_view_guard(path: Path):
+    report = read_release_report(
+        path.with_name("validation-report.json"),
+        schema_version=SCHEMA_VERSION,
+        fingerprints={"view-guard.pt": file_sha256(path)},
+    )
     import torch
 
     checkpoint = torch.load(path, map_location="cpu", weights_only=True)
     if tuple(checkpoint["classes"]) != VIEWS:
         raise ValueError("Unexpected view guard class order")
     thresholds = checkpoint["thresholds"]
+    if thresholds != report.get("thresholds"):
+        raise ValueError("View guard holdout thresholds changed")
     if set(thresholds) != set(VIEWS[:2]) or any(not 0 < value <= 1 for value in thresholds.values()):
         raise ValueError("View guard has missing or invalid validation thresholds")
     model = build_classifier().eval()

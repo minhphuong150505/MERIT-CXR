@@ -8,6 +8,7 @@ from collections import defaultdict
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from merit_cxr.inference.guard_release import passes_holdout
 from merit_cxr.inference.live import MAX_BYTES, GuardrailError, decode_image
 from merit_cxr.inference.pretrained_view_guard import (
     SCHEMA_VERSION,
@@ -85,6 +86,8 @@ def summarize(rows: list[ScoreRow], thresholds: Thresholds) -> dict:
         results[view] = {
             "images": len(entries),
             "source_groups": size,
+            "wrong_accept_sources": count,
+            "missed_sources": len(missed_sources),
             "false_accept": wrong,
             "false_reject": missed,
             "wrong_accept_upper_95": float(beta.ppf(0.95, count + 1, size - count)) if count < size else 1.0,
@@ -121,8 +124,7 @@ def main() -> int:
     validation = score_split("val")
     selected = calibrate(validation)
     holdout = summarize(score_split("test"), selected)
-    passed = all(row["wrong_accept_upper_95"] <= 0.01 and row["missed_source_rate"] <= 0.10
-                 for row in holdout.values())
+    passed = passes_holdout(holdout)
     args.report.write_text(json.dumps({
         "schema_version": SCHEMA_VERSION,
         "artifact_sha256": fingerprints,
