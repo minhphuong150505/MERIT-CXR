@@ -99,9 +99,13 @@ def _sniff_type(head: bytes) -> str | None:
 _REJECTIONS = {
     "invalid_image": (422, "The uploaded image could not be decoded."),
     "invalid_orientation": (422, "Upload an upright image with its original left/right orientation."),
+    "invalid_frontal_orientation": (422, "Rotate the frontal image upright and try again."),
+    "invalid_lateral_orientation": (422, "Rotate the lateral image upright and try again."),
     "invalid_frontal_view": (422, "Use an upright frontal chest X-ray in the frontal field."),
     "invalid_lateral_view": (422, "Use an upright lateral chest X-ray in the lateral field."),
     "report_rejected": (422, "The generated report could not be verified."),
+    "external_review_consent_required": (422, "Confirm that your images can be sent to an external AI service."),
+    "input_review_unavailable": (503, "Image review is temporarily unavailable. Try again shortly."),
     "file_too_large": (413, "The image exceeds the file or pixel limit."),
     "unsupported_type": (415, "Only PNG and JPEG images are accepted."),
     "invalid_rotation": (422, "The image rotation is invalid."),
@@ -178,7 +182,8 @@ async def analyze(request: Request) -> JSONResponse | AnalyzeResult:
 
     try:
         upstream = await gpu_request(request, "POST", "", timeout=settings.inference_timeout,
-                                     files=files, data=rotations)
+                                     files=files, data=rotations,
+                                     review_consent=request.headers.get("X-External-Review-Consent") == "1")
     except httpx.TimeoutException:
         return _error(504, "inference_timeout", "The inference service did not answer in time.")
     except httpx.HTTPError:

@@ -47,6 +47,41 @@ def test_wrong_second_view_stops_before_model(view):
         service.analyze(image, image.copy())
 
 
+@pytest.mark.parametrize(("expected", "checks"), [
+    ("invalid_frontal_orientation", [False]),
+    ("invalid_lateral_orientation", [True, False]),
+])
+def test_upright_guard_rejects_the_correct_slot_before_prediction(expected, checks):
+    image = Image.new("RGB", (10, 20))
+    views = iter(["frontal", "lateral"])
+    orientations = iter(checks)
+
+    def predict(*args):
+        pytest.fail("Prediction must not run if image orientation is unconfirmed")
+
+    service = LiveInference(lambda _: next(views), predict, "synthetic", is_upright=lambda _: next(orientations))
+    with pytest.raises(GuardrailError, match=expected):
+        service.analyze(image, image.copy())
+
+
+def test_rotation_correction_reaches_both_guards_without_mirroring():
+    raw = Image.new("RGB", (15, 10))
+    raw.putpixel((0, 9), (255, 0, 0))
+    buf = BytesIO()
+    raw.save(buf, format="PNG")
+    corrected = decode_image(buf.getvalue(), "image/png", 90)
+    probabilities = {finding: {"negative": 0.01, "positive": 0.98, "uncertain": 0.01}
+                     for finding in CHEXPERT_FINDINGS}
+    probabilities["No Finding"] = {"negative": 0.98, "positive": 0.01, "uncertain": 0.01}
+
+    def upright(image):
+        return image.size == (10, 15) and image.getpixel((0, 0)) == (255, 0, 0)
+
+    service = LiveInference(lambda _: "frontal", lambda *_: (probabilities, "Pleural effusion is present."),
+                            "synthetic", is_upright=upright)
+    assert service.analyze(corrected)["report_findings"] == "Pleural effusion is present."
+
+
 def test_finding_schema_and_report_guardrail():
     image = Image.new("RGB", (10, 20))
     probabilities = {finding: {"negative": 0.01, "positive": 0.98, "uncertain": 0.01}
@@ -59,6 +94,31 @@ def test_finding_schema_and_report_guardrail():
     refused = LiveInference(lambda _: "frontal", lambda *_: (probabilities, "Unrecognized free text."), "v1")
     with pytest.raises(GuardrailError, match="report_rejected"):
         refused.analyze(image)
+
+
+def test_local_checks_reject_the_pair_before_either_image_leaves_the_machine():
+    image = Image.new("RGB", (10, 20))
+    service = LiveInference(lambda _: "frontal", lambda *_: pytest.fail("report ran"), "test",
+                            review_image=lambda *_: pytest.fail("local rejection sent an image externally"))
+    with pytest.raises(GuardrailError, match="invalid_lateral_view"):
+        service.analyze(image, image.copy())
+
+
+def test_external_veto_can_reject_lateral_after_local_approval():
+    frontal = Image.new("RGB", (14, 20))
+    lateral = Image.new("RGB", (10, 20))
+    reviewed = []
+
+    def review(image, slot):
+        reviewed.append((image.size, slot))
+        if slot == "lateral":
+            raise GuardrailError("invalid_lateral_view")
+
+    service = LiveInference(lambda image: "frontal" if image is frontal else "lateral",
+                            lambda *_: pytest.fail("report ran"), "test", review_image=review)
+    with pytest.raises(GuardrailError, match="invalid_lateral_view"):
+        service.analyze(frontal, lateral)
+    assert reviewed == [((14, 20), "frontal"), ((10, 20), "lateral")]
 
 
 def test_multiple_claims_in_one_sentence_do_not_inflate_report_coverage():

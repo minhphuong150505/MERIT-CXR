@@ -13,6 +13,14 @@ Tách phạm vi của cụm chỉ sự không chắc chắn ở cuối mệnh đ
 
 PNG xám 16 bit cần ánh xạ dải sáng trước khi chuyển RGB. Test hồi quy kiểm tra thứ tự sáng tối qua một lần xoay 90°. Bắt đầu lại bước hiệu chỉnh ngưỡng và đánh giá holdout khi thay cách giải mã ảnh.
 
+Bước kiểm tra chiều đã duyệt dùng MobileNet CPU sau khi áp dụng EXIF và góc xoay người dùng chọn. So điểm của ảnh nhận được với ba bản xoay 90°, 180° và 270°. Chọn khoảng chênh lệch tối thiểu trên validation, kiểm lại độc lập theo bệnh nhân, rồi mới nạp báo cáo đã khớp hash checkpoint. Khi đã nhận được đúng góc chụp nhưng chưa xác định được chiều đứng, trả lỗi đúng ô để người dùng xoay lại. Guardrail đầu ra tiếp tục kiểm báo cáo sau khi hai ảnh vượt các bước đầu vào. [Lệnh hiệu chỉnh và biến cấu hình](../../demo/gpu/README.md#upright-orientation)
+
+## Sonnet 5.5 duyệt ảnh đầu vào
+
+1. Viết test trước cho đồng thuận giữa Sonnet và bộ kiểm tra trên máy train, nhầm ô, phản hồi sai cấu trúc, gateway không sẵn sàng, và yêu cầu người gửi đồng ý kiểm tra ảnh qua dịch vụ bên ngoài.
+2. Giữ kiểm tra loại ảnh, góc chụp và chiều ảnh trên máy train. Sau khi cả hai ô vượt qua các bước đó, gửi từng ảnh đã giải mã và bỏ metadata tới Sonnet 5.5 qua API tương thích OpenAI. Xác nhận rõ ảnh đã được khử định danh và người gửi đồng ý gửi ảnh tới dịch vụ bên ngoài. Chỉ chạy model báo cáo khi Sonnet đồng thuận về đúng ô và đúng chiều.
+3. Kiểm tra lại trên ảnh chụp thật công khai, gồm ca chếch từng lọt qua Sonnet và guard local. Một lỗi chấp nhận nhầm làm luồng chưa đạt smoke test. Điều kiện nghiệm thu theo nhóm bệnh nhân và guardrail báo cáo tiếp tục áp dụng khi quyết định bật production.
+
 ## Kết quả hiện tại
 
 - Guard pretrained ở ngưỡng tạm 0,90 cho lọt 8/22 ảnh IRMA. Hai ảnh BRAX cùng một bệnh nhân đều bị chặn. Đây là kết quả kiểm tra lỗi.
@@ -34,3 +42,13 @@ PNG xám 16 bit cần ánh xạ dải sáng trước khi chuyển RGB. Test hồ
 - Tải CSV chú thích, nhãn thủ công và nguồn trích của ROCOv2 qua CLI. Trong 79.789 chú thích, 29 hình từ 27 bài báo phù hợp để rà soát thêm theo từ khóa về góc chếch và X-quang ngực. Các hình chưa được duyệt và mã bài báo không xác định được nhóm bệnh nhân. [ROCOv2 trên Zenodo](https://zenodo.org/records/10821435)
 - Trên cùng 32 bệnh nhân BRAX trong từng nhóm AP, PA và lateral, guard pretrained ở ngưỡng tạm 0,90 cho qua 187/288 phiên bản xoay 90°, 180° hoặc 270°. MobileNet lấy mẫu cân bằng chặn cả 288 phiên bản, nhưng ở ngưỡng 0,90 chỉ nhận đúng 24/32 AP, 29/32 PA và 28/32 lateral đứng đúng chiều. Đây là phép thử chẩn đoán hướng bằng xoay 2D. Các bản xoay vẫn thuộc nhóm bệnh nhân của ảnh gốc.
 - Thử riêng chức năng xác định chiều bằng cách so điểm MobileNet ở bốn góc. Chọn ngưỡng trên 64 bệnh nhân mỗi nhóm trong validation của pilot, sau đó chấm 120 bệnh nhân khác trong từng nhóm BRAX. 359/360 ảnh đúng chiều đạt kiểm tra và 1/1.080 bản xoay qua nhầm ở nhóm AP, góc 180°. Kết quả đo riêng bước xác định chiều. Bản thử chưa được dùng trong dịch vụ.
+- Kiểm định bước xác định chiều với ngưỡng 0,25 logit từ validation. Tập test gồm 350 bệnh nhân trong từng nhóm AP, PA và lateral, lấy từ BRAX chưa dùng trong phép thử chiều trước đó và MIMIC official test. Nhận đúng 349/350 AP cùng toàn bộ PA và lateral đứng đúng chiều. Chặn 3.150 bản xoay của 730 bệnh nhân phân biệt. Báo cáo kiểm định chiều đạt và tách riêng khỏi báo cáo phân loại góc chụp.
+- Chạy các lớp kiểm tra đầu vào trên máy train với 15 ảnh thử công khai. Bản đầu nhận đúng 7/8 ca hợp lệ và chặn 7/7 ca ngoài phạm vi. Gateway trả kết quả bị cắt cho một ca hợp lệ và một ca chếch. Tăng ngân sách phản hồi và yêu cầu Sonnet xem xét hình chiếu chếch trước khi chấp nhận AP, PA hoặc lateral. Bản mới nhận đúng 8/8 ca hợp lệ và chặn 7/7 ca ngoài phạm vi. Một ca chếch bị chặn tại Sonnet, ca chếch còn lại bị chặn trên máy train. Bộ thử dùng hàm báo cáo giả để kiểm tra ca nào đi tới bước tạo báo cáo.
+- Kết quả Sonnet trên ảnh công khai là smoke test. Giữ dịch vụ ở trạng thái paused cho đến khi có báo cáo góc chụp đạt yêu cầu trên tập giữ riêng, gồm ảnh chụp chếch thật và đủ nhóm bệnh nhân hoặc nguồn.
+- Lặp lại riêng ca chếch khó với phiên bản đã mở rộng ngân sách phản hồi. Cả hai lớp vẫn nhận nhầm ảnh vào ô frontal ở 2/5 lượt. Kết quả lặp lại chưa đạt điều kiện mở upload. Đã cập nhật mã dịch vụ trên máy train, xác nhận telemetry hoạt động và trạng thái public vẫn là paused.
+
+## Mở bản thử nghiệm công khai
+
+Người quản lý dự án chấp nhận kết quả của ca chếch khó để mở bản demo nghiên cứu. Viết test cho cờ thử nghiệm rõ ràng ở máy train. Khi bật cờ, dùng ngưỡng 0,90 đã thử cho BiomedCLIP và CXR-View. Vẫn kiểm tra chiều, yêu cầu đồng ý gửi ảnh tới Sonnet, chặn lỗi gateway và kiểm tra báo cáo sau khi sinh. Chế độ mặc định vẫn cần báo cáo kiểm định góc chụp đạt.
+
+Triển khai giao diện và Railway trước khi mở GPU. Xác minh rằng trang công khai yêu cầu đồng ý, lượt gửi thiếu xác nhận bị chặn, ảnh ngoài phạm vi bị chặn và ít nhất một ảnh ngực thử nghiệm đi qua toàn bộ luồng. Kiểm tra giới hạn theo IP và trạng thái telemetry. Tạm dừng nếu luồng triển khai lỗi.

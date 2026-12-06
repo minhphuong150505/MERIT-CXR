@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import httpx
+import pytest
 
 from .conftest import JPEG_BYTES, PNG_BYTES
 from .test_api import _valid_result
@@ -40,6 +41,29 @@ def test_safe_upstream_rejections_are_exposed_without_upstream_text(remote_clien
     response = client.post("/api/analyze", files={"file": ("test.png", PNG_BYTES, "image/png")})
     assert response.status_code == 422
     assert response.json()["error"] == "invalid_lateral_view"
+    assert "private" not in response.text
+
+
+@pytest.mark.parametrize("slot", ["frontal", "lateral"])
+def test_orientation_rejection_tells_user_which_image_to_rotate(remote_client, slot):
+    code = f"invalid_{slot}_orientation"
+    client = remote_client(httpx.MockTransport(lambda _: httpx.Response(422, json={"error": code})))
+    response = client.post("/api/analyze", files={"file": ("test.png", PNG_BYTES, "image/png")})
+    assert response.status_code == 422
+    assert response.json()["error"] == code
+    assert f"Rotate the {slot} image" in response.text
+
+
+def test_external_review_consent_is_forwarded_and_gateway_error_is_safe(remote_client):
+    def gpu(request):
+        assert request.headers["X-External-Review-Consent"] == "1"
+        return httpx.Response(503, json={"error": "input_review_unavailable", "detail": "private upstream detail"})
+
+    client = remote_client(httpx.MockTransport(gpu))
+    response = client.post("/api/analyze", headers={"X-External-Review-Consent": "1"},
+                           files={"file": ("test.png", PNG_BYTES, "image/png")})
+    assert response.status_code == 503
+    assert response.json()["error"] == "input_review_unavailable"
     assert "private" not in response.text
 
 

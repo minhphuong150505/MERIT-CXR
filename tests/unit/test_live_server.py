@@ -1,4 +1,5 @@
 from io import BytesIO
+from threading import Event
 
 from fastapi.testclient import TestClient
 from PIL import Image
@@ -45,3 +46,43 @@ def test_paused_service_reports_hardware_without_accepting_uploads():
         assert client.get("/telemetry", headers=AUTH).json() == {"state": "paused", "cpu_percent": 22}
         assert client.get("/readyz", headers=AUTH).status_code == 503
         assert client.post("/analyze", headers=AUTH).status_code == 503
+
+
+def test_external_image_review_requires_explicit_consent():
+    ready = Event()
+
+    class Model:
+        def analyze(self, *_):
+            raise GuardrailError("input_review_unavailable")
+
+    def load():
+        ready.set()
+        return Model()
+
+    data = BytesIO()
+    Image.new("L", (40, 20)).save(data, format="PNG")
+    files = {"file": ("x.png", data.getvalue(), "image/png")}
+    with TestClient(create_app("fixture-token", load, lambda: {}, require_review_consent=True)) as client:
+        assert ready.wait(2)
+        import time
+
+        for _ in range(100):
+            if client.get("/readyz", headers=AUTH).status_code == 200:
+                break
+            time.sleep(0.01)
+        rejected = client.post("/analyze", headers=AUTH, files=files)
+        assert rejected.status_code == 422
+        assert rejected.json() == {"error": "external_review_consent_required"}
+        reviewed = client.post("/analyze", headers={**AUTH, "X-External-Review-Consent": "1"}, files=files)
+        assert reviewed.status_code == 503
+        assert reviewed.json() == {"error": "input_review_unavailable"}
+
+
+def test_live_model_requires_a_sonnet_gateway(monkeypatch):
+    import pytest
+
+    from merit_cxr.inference.live_model import load_live_model
+
+    monkeypatch.delenv("MERIT_SONNET_REVIEW_URL", raising=False)
+    with pytest.raises(KeyError, match="MERIT_SONNET_REVIEW_URL"):
+        load_live_model()

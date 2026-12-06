@@ -63,3 +63,21 @@ def test_approved_report_is_bound_to_pretrained_assets(tmp_path):
                                   "artifact_sha256": {"biomedclip": "old"}}))
     with pytest.raises(ValueError, match="changed"):
         read_approved_thresholds(report, {"biomedclip": "new"})
+
+
+def test_research_pilot_uses_local_guards_and_explicit_thresholds(tmp_path, monkeypatch):
+    from merit_cxr.inference import pretrained_view_guard as view_guard
+
+    monkeypatch.setattr(view_guard, "load_biomedclip_scorer", lambda _: lambda image: image.width / 10)
+    monkeypatch.setattr(view_guard, "load_cxr_view_scorer", lambda _: lambda image: (0.94, 0.04, 0.02))
+    guard = view_guard.load_pretrained_view_guard(tmp_path, None, research_pilot=True)
+    assert guard.thresholds == Thresholds(0.9, 0.9)
+    assert guard(Image.new("RGB", (8, 8))) == "other"
+    assert guard(Image.new("RGB", (10, 10))) == "frontal"
+
+
+def test_default_pretrained_guard_requires_a_holdout_report(tmp_path):
+    from merit_cxr.inference.pretrained_view_guard import load_pretrained_view_guard
+
+    with pytest.raises(ValueError, match="holdout report"):
+        load_pretrained_view_guard(tmp_path, None)
