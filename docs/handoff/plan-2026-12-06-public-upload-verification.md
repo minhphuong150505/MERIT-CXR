@@ -9,6 +9,8 @@ Kế hoạch này tiếp nối [kế hoạch live inference đã duyệt](plan-2
 
 Trong nghiệm thu đầu ra, tính độ bao phủ theo số câu khác nhau có nhận định đã qua bộ phân tích. Test hồi quy phải chứng minh một câu có nhiều nhận định được tính một lần và report dưới ngưỡng 75% vẫn bị chặn. Đo riêng độ bao phủ, yêu cầu xem lại và quyết định từ chối trên dữ liệu validation đã có quyền sử dụng.
 
+Tách phạm vi của cụm chỉ sự không chắc chắn ở cuối mệnh đề. Cụm này có thể áp dụng cho một chủ ngữ ghép trong cùng mệnh đề. Test hồi quy giữ trạng thái phủ định của nhận định ở mệnh đề đứng trước.
+
 PNG xám 16 bit cần ánh xạ dải sáng trước khi chuyển RGB. Test hồi quy kiểm tra thứ tự sáng tối qua một lần xoay 90°. Bắt đầu lại bước hiệu chỉnh ngưỡng và đánh giá holdout khi thay cách giải mã ảnh.
 
 ## Kết quả hiện tại
@@ -26,3 +28,5 @@ PNG xám 16 bit cần ánh xạ dải sáng trước khi chuyển RGB. Test hồ
 - MobileNet lấy mẫu cân bằng ở ngưỡng 0,90 bỏ sót 4/160 AP, 5/160 PA và 7/160 lateral trên validation, nhưng nhận nhầm ảnh chếch của 4/5 bệnh nhân. Ngưỡng hiệu chỉnh trên validation chặn cả 5 bệnh nhân có ảnh chếch và làm số ảnh hợp lệ bỏ sót tăng lên lần lượt 123/160, 125/160 và 129/160. Giữ upload công khai ở trạng thái paused.
 - Kiểm tra chẩn đoán lỗi guard pretrained ở ngưỡng 0,90 trên một mẫu BRAX cho thấy 59/64 AP vào đúng ô frontal, 64/64 PA vào đúng ô frontal và 63/64 lateral vào đúng ô lateral. Một ảnh AP được nhận nhầm vào ô lateral. Guard chặn cả 64 ảnh cột sống cổ trong phép thử này.
 - Loại PadChest khỏi danh sách nguồn holdout ảnh chếch vì tác giả loại góc oblique khi xây dựng bộ dữ liệu. [Phương pháp chọn ảnh PadChest](https://arxiv.org/pdf/1901.07441#page=5)
+- Bảng dữ liệu EDARib-CXR ghi 829 ảnh chếch và 369 ảnh thẳng từ tổng cộng 500 người. Nếu được duyệt quyền truy cập, cần xác nhận số người có ảnh chếch qua nhóm bệnh nhân trước khi chia tập. Nhóm tác giả nhận yêu cầu chia sẻ trực tiếp. CANDID-PTX chỉ chọn ảnh frontal nên không bổ sung nhóm chếch. [EDARib-CXR](https://ietresearch.onlinelibrary.wiley.com/doi/full/10.1049/cvi2.12239) · [CANDID-PTX](https://pubs.rsna.org/doi/10.1148/ryai.2021210136)
+- Kiểm tra trước và sau bản sửa phạm vi mệnh đề dùng cùng bản nháp từ MedGemma cho mỗi ca validation. Kết quả pass/reject không đổi ở tất cả các lượt, với 2/12 ca trả báo cáo ở mỗi luồng. Trong cả hai luồng, 9/12 ca có độ bao phủ dưới 75%.

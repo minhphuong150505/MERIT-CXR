@@ -68,6 +68,20 @@ class TestParserPolarity(unittest.TestCase):
             self._polarity("Pneumonia cannot be excluded.", "Pneumonia"), UNCERTAIN
         )
 
+    def test_trailing_hedge_stays_in_its_clause(self):
+        for sentence in (
+            "No pneumothorax, pneumonia cannot be excluded.",
+            "No pneumothorax, but pneumonia cannot be excluded.",
+        ):
+            with self.subTest(sentence=sentence):
+                self.assertEqual(self._polarity(sentence, "Pneumothorax"), NEGATIVE)
+                self.assertEqual(self._polarity(sentence, "Pneumonia"), UNCERTAIN)
+
+    def test_trailing_hedge_applies_to_a_coordinated_subject(self):
+        sentence = "Pneumonia and edema cannot be excluded."
+        self.assertEqual(self._polarity(sentence, "Pneumonia"), UNCERTAIN)
+        self.assertEqual(self._polarity(sentence, "Edema"), UNCERTAIN)
+
     def test_plain_assertion_is_positive(self):
         self.assertEqual(
             self._polarity("There is a large pleural effusion.", "Pleural Effusion"),

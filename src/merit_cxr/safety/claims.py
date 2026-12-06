@@ -101,6 +101,7 @@ MEASUREMENT_PATTERN = re.compile(
 )
 
 _SENTENCE_SPLIT = re.compile(r"(?<=[.;])\s+")
+_CLAUSE_BOUNDARY = re.compile(r"[,;]|\s+(?:but|however|although|while)\s+")
 
 
 @dataclass(frozen=True)
@@ -192,25 +193,17 @@ def _first_term(haystack: str, terms: Sequence[str]) -> str | None:
 def detect_polarity(sentence: str, mention_start: int) -> str:
     """Classify the polarity of one finding mention within its sentence.
 
-    Only the text *before* the mention is considered, so "effusion resolved, no
-    pneumothorax" does not mark the effusion negative on account of a cue that
-    belongs to the later clause. Hedging is checked first because several
-    uncertainty cues contain a negation token.
+    Cues are scoped to the clause containing the mention. Hedging is checked
+    first because several uncertainty cues contain a negation token.
     """
     lowered = sentence.lower()
-    # Clause boundary: a cue in an earlier clause does not reach this mention.
-    clause_start = 0
-    for separator in (",", ";", " but ", " however ", " although ", " while "):
-        position = lowered.rfind(separator, 0, mention_start)
-        if position != -1:
-            clause_start = max(clause_start, position + len(separator))
-    prefix = lowered[clause_start:mention_start]
+    prefix = _CLAUSE_BOUNDARY.split(lowered[:mention_start])[-1]
 
     for cue in UNCERTAINTY_CUES:
         if cue in prefix:
             return UNCERTAIN
     # A trailing hedge ("... pneumonia cannot be excluded") still hedges.
-    tail = lowered[mention_start:]
+    tail = _CLAUSE_BOUNDARY.split(lowered[mention_start:], maxsplit=1)[0]
     for cue in ("cannot be excluded", "cannot be ruled out", "is possible", "not excluded"):
         if cue in tail:
             return UNCERTAIN
