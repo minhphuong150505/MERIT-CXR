@@ -15,8 +15,9 @@ _QUOTA = """
 local t = redis.call('TIME')
 local now = tonumber(t[1]) * 1000 + math.floor(tonumber(t[2]) / 1000)
 local window = tonumber(ARGV[1])
+local limit = tonumber(ARGV[3]) or 3
 redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', now - window)
-if redis.call('ZCARD', KEYS[1]) >= 3 then
+if redis.call('ZCARD', KEYS[1]) >= limit then
     local oldest = redis.call('ZRANGE', KEYS[1], 0, 0, 'WITHSCORES')
     return math.ceil((tonumber(oldest[2]) + window - now) / 1000)
 end
@@ -40,13 +41,19 @@ async def gpu_request(request, method: str, path: str, *, timeout: float, review
 
 
 class RedisQuota:
-    def __init__(self, redis, secret: str):
+    def __init__(self, redis, secret: str, *, limit: int = 3, prefix: str = "merit:quota"):
         self.redis = redis
         self.secret = secret
+        self.limit = int(limit)
+        self.prefix = prefix
 
     async def retry_after(self, ip: str) -> int:
         key = digest(self.secret.encode(), ip.encode(), "sha256").hex()
-        return int(await self.redis.eval(_QUOTA, 1, f"merit:quota:{key}", WINDOW_MS, uuid4().hex))
+        return int(
+            await self.redis.eval(
+                _QUOTA, 1, f"{self.prefix}:{key}", WINDOW_MS, uuid4().hex, self.limit
+            )
+        )
 
 
 class MetricsStore:

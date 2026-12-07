@@ -2,6 +2,17 @@
 
 All notable changes to **MERIT-CXR** are documented in this file.
 
+## [Unreleased]
+
+### Explainable AI (XAI) — Live Inference, API, GPU Service & Frontend
+
+- **Stage-1 Class-Specific Grad-CAM**: Added three-class target margin objective ($S_c = z_c - \max_{j \neq c} z_j$) in `merit_cxr.models.mhcac.explanation`, exact `PadToSquareGeometry` inverse projection for MedCLIP-Swin in `merit_cxr.explainability.projection`, and on-demand frontal MHCAC & lateral Swin-LoRA Grad-CAM in `merit_cxr.explainability.stage1_gradcam` with strict hook/state restoration and zero prediction mutation.
+- **R1 Fusion Impact**: Added `merit_cxr.explainability.r1_impact` and wired exact frontal OFF, lateral expert, and R1 fused three-class probabilities + per-class deltas into `UploadedStudyModel.predict_with_details` and `POST /api/analyze` when a lateral radiograph is provided.
+- **Stage-2 Sentence Alignment & Q-Former Cross-Attention**: Added stdlib `merit_cxr.explainability.report_alignment` (CheXpert-14 vs extended taxonomy, clause-aware polarity, Consistent/Inconsistent/Not verifiable alignment) and `merit_cxr.explainability.qformer_attribution` (hook-based Q-Former cross-attention capture and soft-token → visual-patch → original X-ray mapping, kept disabled in UI pending GPU sanity gates).
+- **Backend & GPU Service**: Added authenticated `POST /explain` on `live_server.py` and `POST /api/explain` on `demo/api` with finding/3-class/view validation, external review consent preservation, filename stripping, compact RGBA PNG encoding, GPU single-flight lock, and separate Redis quota (`MERIT_EXPLAIN_QUOTA_PER_MINUTE`).
+- **Live Inference Frontend**: Added interactive finding selection in `FindingsTable`, Canvas-based `HeatmapViewer` (Original / Heatmap / Overlay modes, opacity slider, Frontal / Lateral tabs, aspect-ratio preservation, client-side caching & AbortController), `FindingExplanation` metadata, `R1ImpactPanel`, and `ReportAttribution` sentence explorer. Illustrative cases explicitly show no fabricated XAI.
+- **Benchmarking & Docs**: Added `scripts/benchmark_live_xai.py` (invariance, image-substitution & weight-randomization sanity checks, VRAM/latency harness) and `docs/guides/xai.md`.
+
 ## [0.2.0] - 2026-12-05
 
 ### Architecture & Refactoring

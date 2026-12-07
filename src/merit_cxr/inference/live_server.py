@@ -17,7 +17,12 @@ from .live import MAX_BYTES, GuardrailError, decode_image
 
 logger = logging.getLogger(__name__)
 CONSENT_HEADER = "X-External-Review-Consent"
-UPLOAD_ERRORS = {"file_too_large": 413, "unsupported_type": 415, "input_review_unavailable": 503}
+UPLOAD_ERRORS = {
+    "file_too_large": 413,
+    "unsupported_type": 415,
+    "input_review_unavailable": 503,
+    "explanation_unavailable": 503,
+}
 
 
 def reject(status: int, error: str) -> JSONResponse:
@@ -46,6 +51,16 @@ async def read_view(form, field: str):
 
 def run_views(model, frontal, lateral):
     return model.analyze(decode_image(*frontal), decode_image(*lateral) if lateral else None)
+
+
+def run_explain(model, frontal, lateral, *, finding: str, target_class: str, view: str):
+    return model.explain(
+        decode_image(*frontal),
+        decode_image(*lateral) if lateral else None,
+        finding=finding,
+        target_class=target_class,
+        view=view,
+    )
 
 
 def create_app(token: str, load_model, telemetry, *, require_review_consent: bool = False) -> FastAPI:
@@ -135,6 +150,64 @@ def create_app(token: str, load_model, telemetry, *, require_review_consent: boo
             except Exception as exc:
                 logger.error("GPU inference failed (%s)", type(exc).__name__)
                 return reject(500, "inference_error")
+            finally:
+                await form.close()
+
+    @app.post("/explain")
+    async def explain(request: Request):
+        if app.state.state != "ready":
+            return reject(503, "live_inference_unavailable")
+        if require_review_consent and request.headers.get(CONSENT_HEADER) != "1":
+            return reject(422, "external_review_consent_required")
+        if lock.locked():
+            return reject(503, "gpu_busy")
+        async with lock:
+            if not request.headers.get("content-type", "").lower().startswith("multipart/form-data"):
+                return reject(422, "invalid_image")
+            try:
+                parser = MultiPartParser(
+                    request.headers,
+                    bounded_input(request),
+                    max_files=2,
+                    max_fields=6,
+                    max_part_size=256,
+                )
+                form = await parser.parse()
+            except MultiPartException as exc:
+                if exc.message == "file_too_large":
+                    return reject(413, "file_too_large")
+                return reject(422, "invalid_image")
+            try:
+                if len(form.getlist("file")) != 1 or len(form.getlist("lateral")) > 1:
+                    return reject(422, "invalid_image")
+                frontal = await read_view(form, "file")
+                lateral = await read_view(form, "lateral") if "lateral" in form else None
+                finding = form.get("finding", "")
+                target_class = form.get("target_class", "positive")
+                view = form.get("view", "frontal")
+                if not isinstance(finding, str) or not isinstance(target_class, str) or not isinstance(view, str):
+                    return reject(422, "invalid_request")
+                job = asyncio.create_task(
+                    asyncio.to_thread(
+                        run_explain,
+                        app.state.model,
+                        frontal,
+                        lateral,
+                        finding=finding,
+                        target_class=target_class,
+                        view=view,
+                    )
+                )
+                try:
+                    return await asyncio.shield(job)
+                except asyncio.CancelledError:
+                    await job
+                    raise
+            except GuardrailError as exc:
+                return reject(UPLOAD_ERRORS.get(str(exc), 422), str(exc))
+            except Exception as exc:
+                logger.error("GPU explanation failed (%s)", type(exc).__name__)
+                return reject(500, "explanation_error")
             finally:
                 await form.close()
     return app

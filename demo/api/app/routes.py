@@ -15,7 +15,14 @@ from .cases import get_case, list_cases
 from .config import Settings
 from .live import gpu_request
 from .metrics import METRICS
-from .schemas import AnalyzeResult, CaseDetail, CaseSummary, StatusResponse
+from .schemas import (
+    CHEXPERT_FINDINGS,
+    AnalyzeResult,
+    CaseDetail,
+    CaseSummary,
+    ExplainResponse,
+    StatusResponse,
+)
 
 router = APIRouter(prefix="/api")
 
@@ -109,9 +116,16 @@ _REJECTIONS = {
     "file_too_large": (413, "The image exceeds the file or pixel limit."),
     "unsupported_type": (415, "Only PNG and JPEG images are accepted."),
     "invalid_rotation": (422, "The image rotation is invalid."),
-    "gpu_busy": (503, "The GPU is processing another upload. Try again shortly."),
+    "invalid_finding": (422, "Select one of the 14 supported CheXpert findings."),
+    "invalid_target_class": (422, "Target class must be positive, negative, or uncertain."),
+    "invalid_view": (422, "Explanation view must be frontal or lateral."),
+    "lateral_required": (422, "Upload a lateral chest X-ray to request a lateral explanation."),
+    "explanation_unavailable": (503, "On-demand explanation is not available on the GPU service."),
+    "gpu_busy": (503, "The GPU is processing another request. Try again shortly."),
     "live_inference_unavailable": (503, "The GPU service is unavailable."),
 }
+VALID_TARGET_CLASSES = ("positive", "negative", "uncertain")
+VALID_EXPLAIN_VIEWS = ("frontal", "lateral")
 
 
 async def _bounded_stream(request: Request, limit: int):
@@ -208,3 +222,106 @@ async def analyze(request: Request) -> JSONResponse | AnalyzeResult:
         return result
     except (ValueError, ValidationError):
         return _error(502, "invalid_inference_response", "The inference service answered with an invalid payload.")
+
+
+@router.post("/explain", response_model=ExplainResponse)
+async def explain(request: Request) -> JSONResponse | ExplainResponse:
+    settings = _settings(request)
+    if settings.mode != "remote":
+        return _error(503, "live_inference_unavailable", ILLUSTRATIVE_MESSAGE)
+    if not request.headers.get("content-type", "").lower().startswith("multipart/form-data"):
+        return _error(422, "missing_file", "A frontal chest X-ray is required.")
+    parser = MultiPartParser(
+        request.headers,
+        _bounded_stream(request, 2 * settings.max_upload_bytes + 16384),
+        max_files=2,
+        max_fields=6,
+        max_part_size=256,
+    )
+    try:
+        form = await parser.parse()
+    except MultiPartException as exc:
+        if exc.message == "payload_too_large":
+            return _error(413, "file_too_large", "The upload exceeds the size limit.")
+        return _error(422, "invalid_upload", "The image upload is invalid.")
+
+    try:
+        if len(form.getlist("file")) != 1 or len(form.getlist("lateral")) > 1:
+            return _error(422, "missing_file", "Exactly one frontal chest X-ray is required.")
+
+        finding = form.get("finding", "")
+        if not isinstance(finding, str) or finding not in CHEXPERT_FINDINGS:
+            return _error(422, "invalid_finding", "Select one of the 14 supported CheXpert findings.")
+        target_class = form.get("target_class", "positive")
+        if not isinstance(target_class, str) or target_class not in VALID_TARGET_CLASSES:
+            return _error(422, "invalid_target_class", "Target class must be positive, negative, or uncertain.")
+        view = form.get("view", "frontal")
+        if not isinstance(view, str) or view not in VALID_EXPLAIN_VIEWS:
+            return _error(422, "invalid_view", "Explanation view must be frontal or lateral.")
+        if view == "lateral" and form.get("lateral") is None:
+            return _error(422, "lateral_required", "Upload a lateral chest X-ray to request a lateral explanation.")
+
+        files = {}
+        payload_fields = {
+            "finding": finding,
+            "target_class": target_class,
+            "view": view,
+        }
+        for field in ("file", "lateral"):
+            upload = form.get(field)
+            if upload is None:
+                continue
+            if not isinstance(upload, UploadFile):
+                return _error(422, "invalid_upload", "The image upload is invalid.")
+            data = await upload.read(settings.max_upload_bytes + 1)
+            if len(data) > settings.max_upload_bytes:
+                return _error(413, "file_too_large", "The upload limit is 10 MB per image.")
+            if not data:
+                return _error(400, "empty_file", "The uploaded file is empty.")
+            content_type = (upload.content_type or "").lower()
+            if content_type not in ACCEPTED_TYPES or _sniff_type(data[:16]) != content_type:
+                return _error(415, "unsupported_type", "Only PNG and JPEG images are accepted.")
+            files[field] = (field, data, content_type)
+            rotation = form.get(f"{field}_rotation", "0")
+            if rotation not in ("0", "90", "180", "270"):
+                return _error(422, "invalid_rotation", "The image rotation is invalid.")
+            payload_fields[f"{field}_rotation"] = rotation
+    finally:
+        await form.close()
+
+    try:
+        upstream = await gpu_request(
+            request,
+            "POST",
+            "/explain",
+            timeout=settings.explain_timeout,
+            files=files,
+            data=payload_fields,
+            review_consent=request.headers.get("X-External-Review-Consent") == "1",
+        )
+    except httpx.TimeoutException:
+        return _error(504, "explanation_timeout", "The explanation service did not answer in time.")
+    except httpx.HTTPError:
+        return _error(503, "live_inference_unavailable", "The GPU service is offline.")
+
+    if upstream.status_code != 200:
+        try:
+            code = upstream.json().get("error")
+        except (ValueError, AttributeError):
+            code = None
+        if isinstance(code, str) and code in _REJECTIONS:
+            status_code, message = _REJECTIONS[code]
+            if status_code == upstream.status_code:
+                return _error(status_code, code, message)
+        if upstream.status_code == 503:
+            return _error(503, "live_inference_unavailable", "The GPU service is unavailable.")
+        return _error(502, "explanation_error", "The explanation service returned an unexpected error.")
+
+    try:
+        return ExplainResponse.model_validate(upstream.json())
+    except (ValueError, ValidationError):
+        return _error(
+            502,
+            "invalid_explanation_response",
+            "The explanation service answered with an invalid payload.",
+        )

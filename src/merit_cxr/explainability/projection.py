@@ -554,6 +554,94 @@ def stage1_map_in_original(
     box_w, box_h = max(1, right - left), max(1, bottom - top)
 
     resized = _resize_map(attribution.to(torch.float32), (box_h, box_w), mode)
+    if normalize:
+        resized = normalize_map(resized)
     canvas = torch.full((target_h, target_w), float(outside_value), dtype=torch.float32)
     canvas[top : top + box_h, left : left + box_w] = resized
-    return normalize_map(canvas) if normalize else canvas
+    return canvas
+
+
+@dataclass(frozen=True)
+class PadToSquareGeometry:
+    """Inverse of ``medclip_swin.pad_to_square`` -> square resize.
+
+    MedCLIP-Swin centres the radiograph on a black square of side
+    ``max(min_size, width, height)`` and resizes that square to 224x224.
+    Nothing is cropped out; the shorter axis gets symmetric black padding.
+    """
+
+    frame: OriginalFrame
+    square_size: int
+    pad_left: int
+    pad_top: int
+
+    @classmethod
+    def from_original(
+        cls,
+        frame: OriginalFrame,
+        min_size: int = 224,
+    ) -> PadToSquareGeometry:
+        if not isinstance(frame, OriginalFrame):
+            raise TypeError("frame must be an OriginalFrame")
+        if not isinstance(min_size, int) or isinstance(min_size, bool) or min_size <= 0:
+            raise ValueError(f"min_size must be a positive integer, got {min_size!r}")
+        size = max(min_size, frame.width, frame.height)
+        return cls(
+            frame=frame,
+            square_size=size,
+            pad_left=int((size - frame.width) / 2),
+            pad_top=int((size - frame.height) / 2),
+        )
+
+    def content_box_in_square(self, side: int) -> tuple[float, float, float, float]:
+        """Half-open ``(x0, y0, x1, y1)`` of the real radiograph inside a ``side x side`` map."""
+        if not isinstance(side, int) or isinstance(side, bool) or side <= 0:
+            raise ValueError(f"side must be a positive integer, got {side!r}")
+        scale = side / self.square_size
+        x0 = self.pad_left * scale
+        y0 = self.pad_top * scale
+        x1 = (self.pad_left + self.frame.width) * scale
+        y1 = (self.pad_top + self.frame.height) * scale
+        return (x0, y0, x1, y1)
+
+
+def padded_square_map_in_original(
+    attribution: torch.Tensor,
+    geometry: PadToSquareGeometry,
+    *,
+    canvas_hw: tuple[int, int] | None = None,
+    mode: str = MODE_BILINEAR,
+    normalize: bool = True,
+) -> torch.Tensor:
+    """Carry a square MedCLIP-Swin attribution map back onto the unpadded original frame.
+
+    Upsamples the map to a square whose content region matches ``canvas_hw``,
+    then crops out the padded black borders so aspect ratio is preserved exactly.
+    """
+    if not isinstance(geometry, PadToSquareGeometry):
+        raise TypeError("geometry must be a PadToSquareGeometry")
+    if mode not in MODES:
+        raise ValueError(f"mode must be one of {MODES}, got {mode!r}")
+    if not torch.is_tensor(attribution) or attribution.ndim != 2:
+        raise ValueError("attribution must be a 2-D [H, W] map in the padded square frame")
+    if not torch.isfinite(attribution).all():
+        raise ValueError("attribution contains non-finite values")
+
+    frame = geometry.frame
+    target_h, target_w = canvas_hw if canvas_hw is not None else frame.canvas()
+    # Choose a square canvas large enough to avoid downsampling the unpadded content.
+    square_side = max(
+        int(round(target_w * geometry.square_size / frame.width)),
+        int(round(target_h * geometry.square_size / frame.height)),
+        1,
+    )
+    square_map = _resize_map(attribution.to(torch.float32), (square_side, square_side), mode)
+    x0, y0, x1, y1 = geometry.content_box_in_square(square_side)
+    left = max(0, min(square_side - 1, int(round(x0))))
+    top = max(0, min(square_side - 1, int(round(y0))))
+    right = max(left + 1, min(square_side, int(round(x1))))
+    bottom = max(top + 1, min(square_side, int(round(y1))))
+    cropped = square_map[top:bottom, left:right]
+    if tuple(cropped.shape) != (target_h, target_w):
+        cropped = _resize_map(cropped, (target_h, target_w), mode)
+    return normalize_map(cropped) if normalize else cropped

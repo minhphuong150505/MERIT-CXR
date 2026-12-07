@@ -1,4 +1,4 @@
-import type { Finding } from "./findings";
+import type { Finding, FindingProbabilities, Label } from "./findings";
 
 export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000").replace(
   /\/+$/,
@@ -33,11 +33,102 @@ export type CaseDetail = CaseSummary & {
 export type UploadView = { file: File; rotation: number };
 export type UploadStudy = { frontal: UploadView; lateral?: UploadView; externalReviewConsent: boolean };
 
+export type R1FindingImpact = {
+  name: string;
+  frontal_label: Label;
+  lateral_label: Label;
+  fused_label: Label;
+  frontal_score: number;
+  lateral_score: number;
+  fused_score: number;
+  frontal_probabilities: FindingProbabilities;
+  lateral_probabilities: FindingProbabilities;
+  fused_probabilities: FindingProbabilities;
+  delta_probabilities: FindingProbabilities;
+  label_changed: boolean;
+  max_abs_delta: number;
+};
+
+export type R1FusionImpact = {
+  available: boolean;
+  method: string;
+  num_label_changes: number;
+  findings: R1FindingImpact[];
+  note: string;
+};
+
+export type AlignmentStatus = "consistent" | "inconsistent" | "not_verifiable";
+
+export type SentenceMention = {
+  finding: string;
+  polarity: Label;
+  tier: "chexpert_14" | "extended";
+  stage1_label: Label | null;
+  stage1_score: number | null;
+  stage1_probabilities?: FindingProbabilities | null;
+  alignment: AlignmentStatus;
+};
+
+export type SentenceAlignmentRecord = {
+  index: number;
+  text: string;
+  char_start: number;
+  char_end: number;
+  alignment: AlignmentStatus;
+  has_chexpert14: boolean;
+  has_extended: boolean;
+  mentions: SentenceMention[];
+};
+
+export type ReportAttribution = {
+  labeler: string;
+  lexicon_version: string;
+  lexicon_hash: string;
+  lexicon_labels?: string | null;
+  parse_coverage: number;
+  num_sentences: number;
+  num_labelled_sentences: number;
+  summary: Record<AlignmentStatus, number>;
+  sentences: SentenceAlignmentRecord[];
+  spatial_grounding_available: boolean;
+  note: string;
+};
+
 export type AnalyzeResult = {
   findings: Finding[];
   report_findings: string;
   model_version: string | null;
   illustrative: boolean;
+  r1_fusion?: R1FusionImpact | null;
+  report_attribution?: ReportAttribution | null;
+};
+
+export type ExplainView = "frontal" | "lateral";
+
+export type ExplainRequest = {
+  study: UploadStudy;
+  finding: string;
+  targetClass: Label;
+  view: ExplainView;
+};
+
+export type ExplainResponse = {
+  status: "success";
+  schema_version: string;
+  finding: string;
+  target_class: Label;
+  predicted_class: Label;
+  method: string;
+  view: ExplainView;
+  score: number;
+  class_margin: number;
+  probabilities?: FindingProbabilities | null;
+  heatmap_png_base64: string;
+  width: number;
+  height: number;
+  streams_used?: string[] | null;
+  model_version: string | null;
+  xai_version: string;
 };
 
 export class ApiError extends Error {
@@ -92,5 +183,45 @@ export const api = {
     }
     const headers = study.externalReviewConsent ? { "X-External-Review-Consent": "1" } : undefined;
     return request<AnalyzeResult>("/api/analyze", { method: "POST", body, headers, signal });
+  },
+  explain: async (req: ExplainRequest, signal?: AbortSignal): Promise<ExplainResponse> => {
+    const body = new FormData();
+    body.append("file", req.study.frontal.file);
+    body.append("file_rotation", String(req.study.frontal.rotation));
+    if (req.study.lateral) {
+      body.append("lateral", req.study.lateral.file);
+      body.append("lateral_rotation", String(req.study.lateral.rotation));
+    }
+    body.append("finding", req.finding);
+    body.append("target_class", req.targetClass);
+    body.append("view", req.view);
+    const headers = req.study.externalReviewConsent ? { "X-External-Review-Consent": "1" } : undefined;
+    const payload = await request<ExplainResponse>("/api/explain", {
+      method: "POST",
+      body,
+      headers,
+      signal,
+    });
+    const valid =
+      payload &&
+      payload.status === "success" &&
+      typeof payload.heatmap_png_base64 === "string" &&
+      payload.heatmap_png_base64.length > 0 &&
+      typeof payload.width === "number" &&
+      payload.width > 0 &&
+      typeof payload.height === "number" &&
+      payload.height > 0 &&
+      typeof payload.score === "number" &&
+      Number.isFinite(payload.score) &&
+      typeof payload.class_margin === "number" &&
+      Number.isFinite(payload.class_margin);
+    if (!valid) {
+      throw new ApiError(
+        "The explanation service returned an invalid heatmap payload.",
+        502,
+        "invalid_explanation",
+      );
+    }
+    return payload;
   },
 };

@@ -28,6 +28,8 @@ class Settings:
     mode: DemoMode = "illustrative"
     inference_url: str | None = None
     inference_timeout: float = 60.0
+    explain_timeout: float = 30.0
+    explain_quota_limit: int = 30
     inference_token: str | None = None
     monitor_token: str | None = None
     redis_url: str | None = None
@@ -40,6 +42,8 @@ class Settings:
             raise ValueError(f"MERIT_DEMO_MODE must be 'illustrative' or 'remote', got {self.mode!r}")
         if self.mode == "remote" and not self.inference_url:
             raise ValueError("MERIT_DEMO_MODE=remote needs MERIT_INFERENCE_URL")
+        if self.explain_quota_limit < 1:
+            raise ValueError("MERIT_EXPLAIN_QUOTA_PER_MINUTE must be >= 1")
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -48,6 +52,8 @@ class Settings:
             mode=mode,  # type: ignore[arg-type]  # validated in __post_init__
             inference_url=os.environ.get("MERIT_INFERENCE_URL") or None,
             inference_timeout=float(os.environ.get("MERIT_INFERENCE_TIMEOUT", "60")),
+            explain_timeout=float(os.environ.get("MERIT_EXPLAIN_TIMEOUT", "30")),
+            explain_quota_limit=int(os.environ.get("MERIT_EXPLAIN_QUOTA_PER_MINUTE", "30")),
             inference_token=os.environ.get("MERIT_INFERENCE_TOKEN"),
             monitor_token=os.environ.get("MERIT_MONITOR_TOKEN"),
             redis_url=os.environ.get("REDIS_URL"),

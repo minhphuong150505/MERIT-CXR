@@ -29,6 +29,10 @@ from __future__ import annotations
 __all__ = [
     "attention_capture",
     "projection",
+    "qformer_attribution",
+    "r1_impact",
+    "report_alignment",
     "rollout",
     "sentence_attribution",
+    "stage1_gradcam",
 ]

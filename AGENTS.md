@@ -28,7 +28,7 @@ For full experiment history and host-specific run notes, see `CLAUDE.md` (histor
 | `src/merit_cxr/prompts/` | Stdlib-only prompt schemas, policies, v2 `PromptBuilder`, and paper/context templates (`paper_templates.py`). |
 | `src/merit_cxr/inference/` | Feature precompute & Stage-1 record extraction (`extract_features.py`), Stage-1/R1 classification (`classify.py`), Stage-2 report generation (`generate.py`) and authenticated single-study GPU inference (`live*.py`, `view_guard.py`). |
 | `src/merit_cxr/evaluation/` | 3-class paper-protocol metrics (`classification.py`), Table 3/4 helpers (`paper_protocol.py`), NLG (`nlg.py`), CheXbert CE (`chexbert.py`), bootstrap, error/subgroup analysis, tables. |
-| `src/merit_cxr/explainability/` | Attention capture, rollout, coordinate projection, sentence attribution. |
+| `src/merit_cxr/explainability/` | Stage-1 & lateral class-specific Grad-CAM (`stage1_gradcam.py`), R1 fusion impact (`r1_impact.py`), sentence-level report alignment (`report_alignment.py`), Q-Former cross-attention mapping (`qformer_attribution.py`), attention capture, rollout, coordinate projection (`projection.py`), sentence attribution. |
 | `src/merit_cxr/safety/` | Stdlib-only claim parsing, verification, reconciliation. |
 | `src/merit_cxr/runtime/` | Lazy path/YAML config (`config.py`), atomic checkpoints & resume (`checkpoints.py`), external run workspaces & manifests (`artifacts.py`), cache signatures (`cache.py`), device/budget/logging, and isolated `lavis_bridge.py`. |
 | `third_party/lavis/` | Vendored Salesforce LAVIS fork (BSD-3-Clause). **Do not reformat.** |

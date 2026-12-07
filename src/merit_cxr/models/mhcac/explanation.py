@@ -77,9 +77,89 @@ def _cam_from_gradients(activations, gradients, grid_hw):
 
     activations_fp32 = activations.float()
     gradients_fp32 = gradients.float()
+    if not torch.isfinite(activations_fp32).all() or not torch.isfinite(gradients_fp32).all():
+        raise ValueError("activations and gradients must be finite")
     channel_weights = gradients_fp32.mean(dim=1, keepdim=True)
     cam = F.relu((channel_weights * activations_fp32).sum(dim=-1))
     return cam.reshape(activations.shape[0], height, width)
+
+
+_CLASS_NAME_TO_INDEX = {"negative": 0, "positive": 1, "uncertain": 2}
+
+
+def resolve_target_class(target_class: int | str) -> int:
+    """Resolve a canonical three-class target (0=negative, 1=positive, 2=uncertain)."""
+    if isinstance(target_class, bool):
+        raise ValueError(f"target_class must be one of negative/positive/uncertain or 0/1/2, got {target_class!r}")
+    if isinstance(target_class, int):
+        if target_class not in (0, 1, 2):
+            raise ValueError(f"target_class index {target_class} outside {{0, 1, 2}}")
+        return target_class
+    key = str(target_class).strip().lower()
+    if key not in _CLASS_NAME_TO_INDEX:
+        raise ValueError(
+            f"target_class must be one of ('negative', 'positive', 'uncertain'), got {target_class!r}"
+        )
+    return _CLASS_NAME_TO_INDEX[key]
+
+
+def class_margin_score(logits: torch.Tensor, label_index: int, target_class: int | str) -> torch.Tensor:
+    """Three-class target margin ``S_c = z_c - max_{j != c}(z_j)`` for one finding.
+
+    Enforces the repository's three-class invariant (Negative=0, Positive=1,
+    Uncertain=2) and returns a ``[B]`` float32 tensor preserving autograd.
+    """
+    if not torch.is_tensor(logits):
+        raise TypeError("logits must be a torch.Tensor")
+    if logits.ndim != 3 or logits.shape[-1] != 3:
+        raise ValueError(
+            f"expected three-class logits [B, A, 3] with exactly 3 classes, got {tuple(logits.shape)}"
+        )
+    if isinstance(label_index, bool) or not isinstance(label_index, int):
+        raise ValueError(f"label_index must be an integer, got {label_index!r}")
+    if not 0 <= label_index < logits.shape[1]:
+        raise ValueError(f"label_index {label_index} outside [0, {logits.shape[1]})")
+    cls_idx = resolve_target_class(target_class)
+
+    finding_logits = logits[:, label_index, :].float()
+    if not torch.isfinite(finding_logits).all():
+        raise ValueError("logits contain non-finite values")
+    other_indices = [idx for idx in (0, 1, 2) if idx != cls_idx]
+    other_max = finding_logits[:, other_indices].max(dim=-1).values
+    return finding_logits[:, cls_idx] - other_max
+
+
+def class_specific_grad_cam(
+    logits: torch.Tensor,
+    activations: torch.Tensor,
+    grid_hw: tuple[int, int],
+    label_index: int,
+    target_class: int | str,
+    *,
+    retain_graph: bool = False,
+    create_graph: bool = False,
+) -> torch.Tensor:
+    """Compute class-specific Grad-CAM using ``S_c = z_c - max_{j != c}(z_j)``."""
+    height, width = (int(grid_hw[0]), int(grid_hw[1]))
+    if height <= 0 or width <= 0:
+        raise ValueError("grid_hw must contain two positive integers")
+    if activations.ndim != 3:
+        raise ValueError("activations must have shape [B,N,C]")
+    if activations.shape[1] != height * width:
+        raise ValueError(
+            f"activation token count {activations.shape[1]} does not match "
+            f"grid {height}x{width}"
+        )
+    score = class_margin_score(logits, label_index, target_class)
+    if score.numel() != activations.shape[0]:
+        raise ValueError("score batch size does not match activations")
+    gradients = torch.autograd.grad(
+        outputs=score.sum(),
+        inputs=activations,
+        retain_graph=retain_graph,
+        create_graph=create_graph,
+    )[0]
+    return _cam_from_gradients(activations, gradients, grid_hw)
 
 
 def grad_cam(score, activations, grid_hw, create_graph=True):

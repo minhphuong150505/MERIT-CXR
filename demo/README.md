@@ -64,7 +64,8 @@ matching. Change a number in both places, and only after the source record chang
 | GET | `/api/cases` | the 6 illustrative case summaries (with open-licensed image paths & credits) |
 | GET | `/api/cases/{id}` | one case: 14 three-class findings + FINDINGS text; 404 if unknown |
 | GET | `/api/metrics` | the Stage-1 and Stage-2 tables with their caveats |
-| POST | `/api/analyze` | Multipart `file`, optional `lateral`, and optional `file_rotation` and `lateral_rotation` (0/90/180/270). |
+| POST | `/api/analyze` | Multipart `file`, optional `lateral`, and optional `file_rotation` and `lateral_rotation` (0/90/180/270). Returns 14 three-class findings, generated `FINDINGS`, optional `r1_fusion` breakdown, and sentence-level `report_attribution`. |
+| POST | `/api/explain` | On-demand class-specific Grad-CAM (`finding`, `target_class`, `view`, plus uploaded image(s) and rotations). Separate Redis quota (`MERIT_EXPLAIN_QUOTA_PER_MINUTE`). Returns compact RGBA PNG base64; never persists images or heatmaps. |
 | GET | `/api/monitor` | Bearer-authenticated aggregate request and hardware telemetry. |
 
 Interactive docs: <http://localhost:8000/docs>.
@@ -75,7 +76,9 @@ Interactive docs: <http://localhost:8000/docs>.
 |---|---|---|---|
 | `MERIT_DEMO_MODE` | api | `illustrative` | `illustrative` or `remote` |
 | `MERIT_INFERENCE_URL` | api | — | GPU inference endpoint, required in `remote` mode |
-| `MERIT_INFERENCE_TIMEOUT` | api | `60` | seconds |
+| `MERIT_INFERENCE_TIMEOUT` | api | `60` | seconds for `/api/analyze` |
+| `MERIT_EXPLAIN_TIMEOUT` | api | `30` | seconds for `/api/explain` |
+| `MERIT_EXPLAIN_QUOTA_PER_MINUTE` | api | `30` | per-IP sliding-window limit for `/api/explain` (independent of `/api/analyze`'s 3/min upload quota) |
 | `ALLOWED_ORIGINS` | api | `http://localhost:3000,http://127.0.0.1:3000` | comma-separated CORS origins |
 | `PORT` | api | `8000` | set by Railway |
 | `NEXT_PUBLIC_API_BASE_URL` | web | `http://localhost:8000` | public URL of the API (inlined at build time) |

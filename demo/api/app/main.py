@@ -52,8 +52,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if settings.redis_url:
             redis = Redis.from_url(settings.redis_url, decode_responses=True,
                                    socket_connect_timeout=1.0, socket_timeout=2.0)
+            secret = settings.inference_token or settings.redis_url
             app.state.metrics = MetricsStore(redis)
-            app.state.quota = RedisQuota(redis, settings.inference_token or settings.redis_url)
+            app.state.quota = RedisQuota(redis, secret, limit=3, prefix="merit:quota")
+            app.state.explain_quota = RedisQuota(
+                redis, secret, limit=settings.explain_quota_limit, prefix="merit:explain_quota"
+            )
             if settings.inference_url and settings.inference_token:
                 task = asyncio.create_task(collect_gpu(settings, app.state.metrics))
         try:
@@ -78,12 +82,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     @app.middleware("http")
     async def limit_and_measure(request: Request, call_next):
-        if request.method != "POST" or request.url.path not in {"/api/analyze", "/api/analyze/"}:
+        is_analyze = request.method == "POST" and request.url.path in {"/api/analyze", "/api/analyze/"}
+        is_explain = request.method == "POST" and request.url.path in {"/api/explain", "/api/explain/"}
+        if not (is_analyze or is_explain):
             return await call_next(request)
         started = time.monotonic()
         response = None
         if settings.mode == "remote":
-            quota = getattr(app.state, "quota", None)
+            quota = getattr(app.state, "quota" if is_analyze else "explain_quota", None)
             try:
                 if quota:
                     source = request.headers.get("x-real-ip", "") if settings.trust_railway_ip else (
@@ -105,12 +111,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 )
         if response is None:
             response = await call_next(request)
-        metrics = getattr(app.state, "metrics", None)
-        if metrics:
-            try:
-                await metrics.record(response.status_code, round((time.monotonic() - started) * 1000))
-            except RedisError:
-                logger.warning("Upload telemetry write failed")
+        if is_analyze:
+            metrics = getattr(app.state, "metrics", None)
+            if metrics:
+                try:
+                    await metrics.record(response.status_code, round((time.monotonic() - started) * 1000))
+                except RedisError:
+                    logger.warning("Upload telemetry write failed")
         return response
 
     app.add_middleware(
