@@ -54,9 +54,11 @@ class UploadedStudyModel:
         self.lateral, self.llm, self.recipe = lateral, llm, recipe
         self.context, self.prompt = context, prompt
         processor = config.datasets_cfg.mimic_cxr.vis_processor.eval
-        size = int(processor.get("image_size", 448))
-        resize = int(processor.get("resize_size", round(size * 512 / 448)))
-        self.biovil_transform = create_chest_xray_transform_for_inference(resize, size)
+        self._image_size = int(processor.get("image_size", 448))
+        self._resize_size = int(processor.get("resize_size", round(self._image_size * 512 / 448)))
+        self.biovil_transform = create_chest_xray_transform_for_inference(
+            self._resize_size, self._image_size
+        )
 
     def stage1_inputs(self, frontal):
         from PIL import ImageOps
@@ -76,18 +78,22 @@ class UploadedStudyModel:
             inputs["pubmedclip_image"] = pubmedclip_preprocess(gray)
         return {name: value.unsqueeze(0).to(self.device) for name, value in inputs.items()}
 
-    def __call__(self, frontal, lateral):
+    def predict_with_details(self, frontal, lateral):
         import torch
 
+        from merit_cxr.explainability.r1_impact import build_r1_fusion_impact
         from merit_cxr.models.encoders.medclip_swin import medclip_preprocess
 
+        r1_fusion = None
         with torch.inference_mode():
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 logits, tokens = self.stage1.forward_image(self.stage1_inputs(frontal))
-                p = logits.float().softmax(-1).cpu().numpy()
+                p_off = logits.float().softmax(-1).cpu().numpy()
+                p = p_off
                 if lateral is not None:
                     pixels = medclip_preprocess(lateral).unsqueeze(0).to(self.device)
                     fused = []
+                    seed_lateral = []
                     for (encoder, heads), a, b in zip(self.lateral, self.recipe.a, self.recipe.b, strict=True):
                         votes = []
                         for configure_fold, head in heads:
@@ -95,8 +101,16 @@ class UploadedStudyModel:
                             embeddings = encoder(pixels)
                             scores = head([embeddings[:, 1:]], [embeddings[:, 0]])
                             votes.append(scores.float().softmax(-1).cpu().numpy())
-                        fused.append(r1_apply_params(p, [np.mean(votes, axis=0)], a[:, None], b))
+                        seed_lat = np.mean(votes, axis=0)
+                        seed_lateral.append(seed_lat)
+                        fused.append(r1_apply_params(p_off, [seed_lat], a[:, None], b))
                     p = np.mean(fused, axis=0)
+                    p_lateral = np.mean(seed_lateral, axis=0)
+                    try:
+                        r1_fusion = build_r1_fusion_impact(p_off[0], p_lateral[0], p[0])
+                    except Exception as exc:  # pragma: no cover - defensive isolation
+                        logger.warning("R1 fusion breakdown failed (%s)", type(exc).__name__)
+                        r1_fusion = None
             if tuple(p.shape) != (1, 14, 3) or tuple(tokens.shape[:2]) != (1, 32):
                 raise ValueError("Unexpected Stage-1 output dimensions")
             context = replace(self.context, cutpoints=self.recipe.r1_cut) if lateral is not None else self.context
@@ -112,7 +126,61 @@ class UploadedStudyModel:
             name: dict(zip(CLASS_NAMES, map(float, values), strict=True))
             for name, values in zip(CHEXPERT_FINDINGS, p[0], strict=True)
         }
+        return probabilities, text, r1_fusion
+
+    def __call__(self, frontal, lateral):
+        probabilities, text, _r1_fusion = self.predict_with_details(frontal, lateral)
         return probabilities, text
+
+    def explain(
+        self,
+        frontal,
+        lateral,
+        *,
+        finding: str,
+        target_class: str = "positive",
+        view: str = "frontal",
+        model_version: str | None = None,
+    ) -> dict[str, Any]:
+        from merit_cxr.data.transforms import resolve_pubmedclip_preprocess
+        from merit_cxr.explainability.stage1_gradcam import (
+            explain_stage1_frontal,
+            explain_stage1_lateral,
+        )
+
+        from .live import GuardrailError
+
+        if view == "lateral":
+            if lateral is None:
+                raise GuardrailError("lateral_required")
+            result = explain_stage1_lateral(
+                self.lateral,
+                lateral,
+                finding=finding,
+                target_class=target_class,
+                device=self.device,
+                model_version=model_version,
+            )
+            return result.to_payload()
+
+        cfg = self.config.model_cfg
+        pubmed_mode = resolve_pubmedclip_preprocess(
+            cfg.get("pubmedclip", {}).get("preprocess")
+        )
+        swin_backend = str(cfg.get("swin", {}).get("backend", "medclip")).lower()
+        result = explain_stage1_frontal(
+            self.stage1,
+            self.stage1_inputs(frontal),
+            original_size=frontal.size,
+            finding=finding,
+            target_class=target_class,
+            resize_size=self._resize_size,
+            crop_size=self._image_size,
+            pubmedclip_preprocess=pubmed_mode,
+            swin_backend=swin_backend,
+            model_version=model_version,
+        )
+        return result.to_payload()
 
 
 def load_lateral_folds(paths_by_seed: list, config: Any, device):

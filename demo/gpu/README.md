@@ -72,3 +72,7 @@ tailscale funnel status
 For automatic start before login, a host administrator enables lingering for the service account with `loginctl enable-linger`. Funnel uses HTTPS port 8443 and local port 8011; inspect existing routes before choosing ports. A reserved listener on 443 can continue to serve its own application.
 
 Use `systemctl --user stop merit-cxr-inference` before a training job that needs the GPU. Start it again after training. The public site checks readiness and can continue serving examples during the pause. The dashboard retains its last hardware sample and Railway continues measuring uploads. Inspect initialization using `journalctl --user -u merit-cxr-inference` and hardware with `nvidia-smi`.
+
+## On-demand XAI (`POST /explain`)
+
+The GPU service also exposes `POST /explain` behind the same bearer token, consent header (`X-External-Review-Consent: 1`), input view/orientation guardrails, and single-flight GPU lock (`503 gpu_busy`). It computes class-specific Grad-CAM for one finding and one three-class target at a time without modifying normal inference predictions or persisting images/heatmaps. Before enabling public XAI, run `scripts/benchmark_live_xai.py` with approved research images to confirm prediction invariance, sanity checks, peak VRAM, and latency (see `docs/guides/xai.md`).

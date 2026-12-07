@@ -722,24 +722,33 @@ class QFormerCrossAttentionUnavailable(NotImplementedError):
     """The Q-Former stage is declared but deliberately not implemented here."""
 
 
-def qformer_cross_attention(*_args, **_kwargs):
-    """Would map a soft token to image regions. Not implemented in this branch.
+def qformer_cross_attention(
+    soft_token_attribution: torch.Tensor | None = None,
+    cross_attentions: torch.Tensor | Sequence[torch.Tensor] | None = None,
+    *,
+    gradients: torch.Tensor | None = None,
+    normalize: bool = True,
+) -> torch.Tensor:
+    """Map Q-Former soft-token attribution to original visual tokens using captured cross-attention.
 
-    Kept as a named entry point so callers can be written against it, and so the
-    reason is recorded where someone will look for it rather than in a commit
-    message.
-
-    The 32 soft tokens are ``query_output.last_hidden_state``: each has already
-    cross-attended over all 246 visual tokens, and those cross-attention weights
-    are NOT in the cached Stage-2 record, which holds only ``[32, 768]``.
-    Producing a region map therefore means re-running Stage 1 with its own
-    hooks -- a separate piece of work, not a variation on this one.
+    When called without live Stage-1 ``cross_attentions`` (for instance on a cached
+    Stage-2 record that holds only ``[32, 768]`` soft tokens), raises
+    :class:`QFormerCrossAttentionUnavailable` rather than fabricating a spatial map.
     """
-    raise QFormerCrossAttentionUnavailable(
-        "Q-Former cross-attention capture is not implemented in this branch. "
-        "Rolling to soft tokens says WHICH soft token a sentence used, not which "
-        "image region; the weights that would relate the two are not in the "
-        "Stage-2 record and need a Stage-1 re-run"
+    if soft_token_attribution is None or cross_attentions is None:
+        raise QFormerCrossAttentionUnavailable(
+            "Q-Former cross-attention weights are not in the Stage-2 record and "
+            "need a Stage-1 re-run via capture_qformer_cross_attention(). "
+            "Rolling to soft tokens alone says WHICH soft token a sentence used, "
+            "not which image region."
+        )
+    from merit_cxr.explainability.qformer_attribution import map_soft_tokens_to_visual_tokens
+
+    return map_soft_tokens_to_visual_tokens(
+        soft_token_attribution,
+        cross_attentions,
+        gradients=gradients,
+        normalize=normalize,
     )
 
 

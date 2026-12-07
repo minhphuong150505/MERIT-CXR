@@ -1,6 +1,13 @@
 export type Label = "positive" | "negative" | "uncertain";
 
-export type Finding = { name: string; label: Label; score: number | null };
+export type FindingProbabilities = Record<Label, number>;
+
+export type Finding = {
+  name: string;
+  label: Label;
+  score: number | null;
+  probabilities?: FindingProbabilities | null;
+};
 
 /** Display order when sorting by label: Positive first, then Uncertain, then Negative. */
 export const LABEL_ORDER: Record<Label, number> = { positive: 0, uncertain: 1, negative: 2 };
