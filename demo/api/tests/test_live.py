@@ -8,7 +8,10 @@ from .test_api import _valid_result
 
 
 def test_live_status_tracks_gpu_and_uses_service_token(remote_client):
-    states = iter([httpx.Response(503, json={"status": "warming"}), httpx.Response(200, json={"status": "ready"})])
+    states = iter([
+        httpx.Response(503, json={"status": "warming", "image_review_provider": "Example Review Service"}),
+        httpx.Response(200, json={"status": "ready", "image_review_provider": "Example Review Service"}),
+    ])
 
     def gpu(request):
         assert request.url.path == "/readyz"

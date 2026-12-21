@@ -44,6 +44,8 @@ EXIF and the uploader's selected rotation are applied before the model checks. W
 
 Set `MERIT_SONNET_REVIEW_URL` to the HTTPS base URL of the approved OpenAI-compatible gateway. Set `MERIT_SONNET_REVIEW_API_KEY` in the private service environment file. Both values are required for active inference. Keep the credential out of the frontend and Railway, which forwards only the upload and the consent header to the training machine.
 
+Set `MERIT_IMAGE_REVIEW_PROVIDER` to the name of the provider behind that gateway, exactly as the host is configured; do not guess it. `/readyz` reports it, Railway passes it on in `/api/status`, and the upload form names it in the consent text. The service refuses to start live inference without it (it starts only with `MERIT_INFERENCE_PAUSED=1`).
+
 The upload form requests consent for external review. Both images must pass the local view and orientation checks before the service sends each normalized image, encoded without metadata, to `claude-sonnet-5-5`. Remove visible identifiers before upload. The model must confirm the requested view and upright orientation. A gateway error or invalid response stops report generation. The public demo returns the generated draft directly as research output.
 
 ## Public research pilot

@@ -1,7 +1,7 @@
 > Source: `demo/` (2 ứng dụng: `api/`, `web/`)
 
 > Status: ✅ ACTIVE (chế độ illustrative) · chưa deploy
-> Last verified against source: 2026-12-05 · branch `feat/demo-website`
+> Last verified against source: 2026-12-21 · branch `security/live-demo-gating` (cổng mã mời cho live demo)
 
 # `demo/`
 
@@ -41,7 +41,18 @@ Stage 1 / Stage 2. Xóa `demo/` không làm thay đổi pipeline.
 | GET | `/api/status` | mode, có live inference không, giới hạn upload |
 | GET | `/api/cases`, `/api/cases/{id}` | 3 ca minh họa; 404 nếu không có |
 | GET | `/api/metrics` | bảng Stage 1 / Stage 2 + caveat |
-| POST | `/api/analyze` | xem bảng mode |
+| POST | `/api/analyze`, `/api/explain` | xem bảng mode; ở `remote` cần session hợp lệ (401) và đã chấp nhận điều khoản (403) |
+| GET/POST/DELETE | `/api/session`, POST `/api/session/terms` | đổi mã mời lấy cookie `__Host-merit_session` (≤ 8 h), ghi phiên bản điều khoản + thời điểm đồng ý |
+
+## Cổng mã mời (2026-12-21)
+
+Live demo chỉ dành cho người có mã mời (PhysioNet DUA + điều khoản HAI-DEF). `api/app/invites.py`: CLI
+`python -m app.invites create|list|revoke`; Redis chỉ giữ HMAC-SHA256(`MERIT_INVITE_PEPPER`, mã), nhãn trung tính,
+ngày tạo/hết hạn, cờ thu hồi, số lần dùng theo nhãn. `api/app/session.py`: token ký bằng `MERIT_SESSION_SECRET`
++ bản ghi phiên trong Redis, giới hạn đăng nhập theo IP (key là HMAC của IP) và trần lỗi toàn cục.
+`api/app/watermark.py`: in nhãn "RESEARCH OUTPUT - NOT FOR CLINICAL USE" vào PNG Grad-CAM. `/api/status` không trả
+`MERIT_INFERENCE_URL`; trả `image_review_provider` do máy GPU báo (`MERIT_IMAGE_REVIEW_PROVIDER`, đọc trong
+`src/merit_cxr/inference/live_server.py`). Web gọi `/api/*` cùng origin, `next.config.ts` rewrite tới `MERIT_API_ORIGIN`.
 
 ## Children
 
@@ -56,7 +67,9 @@ Stage 1 / Stage 2. Xóa `demo/` không làm thay đổi pipeline.
 | `api/Dockerfile`, `api/railway.json` | python:3.11-slim, user không phải root, health check `/healthz` |
 | `web/app/` | trang `/`, `/demo` (hỗ trợ `?case=<id>`), `/results`, `/about` |
 | `web/components/` | chip P/N/U (màu + icon + chữ), bảng finding sắp xếp được, biểu đồ thanh có tab, drop-zone |
-| `web/lib/api.ts` | client gọi `NEXT_PUBLIC_API_BASE_URL` |
+| `api/app/invites.py`, `api/app/session.py`, `api/app/watermark.py` | cổng mã mời, phiên, nhãn research trên overlay |
+| `web/lib/api.ts` | client gọi `/api/*` cùng origin (rewrite tới `MERIT_API_ORIGIN`) |
+| `web/lib/live-gate.ts`, `web/components/demo/live-gate.tsx` | `/demo/live`: nhập mã mời → điều khoản → form upload |
 
 ## Callers / callees
 

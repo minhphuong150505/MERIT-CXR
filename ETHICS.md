@@ -64,7 +64,26 @@ Rules this project follows, which anyone using the code must follow too:
 5. **Storage.** Data and derivatives stay on access-controlled local disks of the training machine. Generated reports,
    explanation overlays and prediction files are written outside the repository tree.
 
-## 4. Reporting practice
+## 4. Access to the live demo
+
+The live demo runs a model trained on MIMIC-CXR (PhysioNet Credentialed Health Data Use Agreement) with a report generator
+built on MedGemma (Health AI Developer Foundations terms). It is therefore not a public service.
+
+- **Invitation only.** Live inference requires a personal invite code. Codes are issued to the thesis advisor and committee,
+  team members and reviewers, one code per person, each with an expiry, and can be revoked individually. Codes carry
+  neutral labels (for example `reviewer-1`), never real names, so anonymous reviewers stay anonymous. Visitors without a
+  code see only the illustrative cases, which contain no MIMIC-CXR data.
+- **Stored data.** The demo stores a keyed hash of each code, its label, its dates and usage counts per label. It stores no
+  raw code, no client IP address and no uploaded image, report or heatmap.
+- **Terms before use.** Before the first upload each session accepts research-only terms: no diagnosis, treatment,
+  triage or screening, and no identifiable images, with links to the HAI-DEF Terms of Use and Prohibited Use Policy. The
+  terms version and consent time are recorded for the session.
+- **Marked output.** Every live findings table, report and Grad-CAM overlay is labelled "RESEARCH OUTPUT – NOT FOR
+  CLINICAL USE"; the overlay label is burnt into the image. The page offers no copy, download or PDF function.
+- **External image review.** The consent text names the provider that checks view and orientation and states that only
+  normalized pixels, without file metadata, are sent to it. The live service does not start unless that provider is named.
+
+## 5. Reporting practice
 
 - Results are selected on the validation split. The test split is read once per pre-declared comparison.
 - Every comparison states its sample size, confidence interval and seed count.
@@ -73,7 +92,7 @@ Rules this project follows, which anyone using the code must follow too:
 - Numbers produced under conditions different from the META-CXR paper are labelled as such. In particular, Stage-2 runs
   that use the indication and prior FINDINGS are not a like-for-like comparison with the paper.
 
-## 5. Contact
+## 6. Contact
 
 Questions about responsible use, or a report of a possible data-handling problem, can be raised through this
 repository's issue tracker. Do **not** include any patient data in an issue.

@@ -3,13 +3,24 @@ import test from "node:test";
 
 const origin = process.env.DEMO_TEST_ORIGIN;
 
-test("Demo chooser links to two independent routes", { skip: !origin }, async () => {
+test("Demo chooser offers the illustrative cases and only a small invite line for live", { skip: !origin }, async () => {
   const response = await fetch(new URL("/demo", origin));
   assert.equal(response.status, 200);
   const html = await response.text();
   assert.match(html, /href="\/demo\/cases"/);
-  assert.match(html, /href="\/demo\/live"/);
+  assert.match(html, /Have an invite code\?/);
+  assert.equal(html.match(/href="\/demo\/live"/g)?.length, 1);
+  assert.doesNotMatch(html, /Open upload/);
   assert.doesNotMatch(html, /type="file"/);
+});
+
+test("Live page without a session renders no upload form", { skip: !origin }, async () => {
+  const response = await fetch(new URL("/demo/live", origin));
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.doesNotMatch(html, /type="file"/);
+  assert.doesNotMatch(html, /Generate report/);
+  assert.match(html, /Checking your invitation/);
 });
 
 test("Cases and Live inference render different workflows", { skip: !origin }, async () => {

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 
 import { countLabels, type Finding, LABEL_TEXT, sortFindings } from "@/lib/findings";
+import { RESEARCH_OUTPUT_LABEL } from "@/lib/live-gate";
 import { Sort } from "./icons";
 import { LabelChip } from "./label-chip";
 
@@ -13,11 +14,14 @@ export function FindingsTable({
   caption,
   selectedFinding = null,
   onSelectFinding,
+  researchOutput = false,
 }: {
   findings: Finding[];
   caption: string;
   selectedFinding?: string | null;
   onSelectFinding?: (finding: Finding) => void;
+  /** Model output from the live demo: carries the not-for-clinical-use label. */
+  researchOutput?: boolean;
 }) {
   const [sortBy, setSortBy] = useState<SortKey>("label");
   const rows = useMemo(() => sortFindings(findings, sortBy), [findings, sortBy]);
@@ -43,6 +47,11 @@ export function FindingsTable({
 
   return (
     <div className="overflow-hidden rounded-xl border border-line bg-surface">
+      {researchOutput ? (
+        <p className="border-b border-line bg-ink px-4 py-1.5 text-center text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-paper">
+          {RESEARCH_OUTPUT_LABEL}
+        </p>
+      ) : null}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
         <div>
           <p className="text-sm font-semibold text-ink">14 findings</p>

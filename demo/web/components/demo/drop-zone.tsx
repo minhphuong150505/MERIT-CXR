@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from "react";
 
 import type { DemoStatus, UploadStudy, UploadView } from "@/lib/api";
+import { reviewConsentText } from "@/lib/live-gate";
 import { Lock, Refresh, Upload } from "../icons";
 
 const ACCEPT = ["image/png", "image/jpeg"];
@@ -85,7 +86,9 @@ export function DropZone({
   const [frontal, setFrontal] = useState<UploadView>();
   const [lateral, setLateral] = useState<UploadView>();
   const [consent, setConsent] = useState(false);
-  const live = state.kind === "ready" && state.status.live_inference;
+  // The API reports live only when the GPU names its image-review provider; check again here.
+  const provider = state.kind === "ready" ? state.status.image_review_provider : null;
+  const live = state.kind === "ready" && state.status.live_inference && Boolean(provider);
   const maxMb = state.kind === "ready" ? state.status.max_upload_mb : 10;
   const message = state.kind === "ready" ? state.status.message
     : state.kind === "loading" ? "Checking whether live inference is available…"
@@ -111,9 +114,9 @@ export function DropZone({
           onChange={(event) => setConsent(event.target.checked)} disabled={!live || busy}
           className="mt-0.5 size-4 shrink-0 accent-[#0f5257]" />
         <label htmlFor={consentId} className="text-xs leading-5 text-ink-2">
-          I confirm the images contain no identifiable patient information
-          {lateral ? " and come from the same exam" : ""}. I agree that the images may be sent to an external AI
-          service to check the view and orientation. The output is for research only.
+          {provider
+            ? reviewConsentText(provider, Boolean(lateral))
+            : "Uploads are unavailable until the GPU service names its image review provider."}
         </label>
       </div>
       <button type="submit" disabled={!live || !consent || !frontal || busy}

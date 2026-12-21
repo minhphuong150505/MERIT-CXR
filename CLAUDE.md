@@ -17,6 +17,11 @@ inside this directory.**
   `merit_cxr`, torch or LAVIS. **No MIMIC-CXR data of any kind may go into `demo/`** (no radiograph, report text, ids).
   Metric numbers live twice (`demo/api/app/metrics.py`, `demo/web/lib/metrics.json`), pinned equal by
   `demo/api/tests/test_metrics_sync.py`. Findings are always Positive / Negative / Uncertain. Run/deploy: `demo/README.md`.
+  ⚠ **Live demo is INVITE-ONLY since 2026-12-21** (branch `security/live-demo-gating`): remote mode needs `REDIS_URL`,
+  `MERIT_SESSION_SECRET`, `MERIT_INVITE_PEPPER`; `/api/analyze` + `/api/explain` need a session from an invite code
+  (`python -m app.invites`). The GPU service needs `MERIT_IMAGE_REVIEW_PROVIDER`. Never commit a real invite code, never
+  put a real name in a label, never use Vercel Authentication as the gate (Hobby plan). Web calls same-origin `/api/*`
+  rewritten to `MERIT_API_ORIGIN`. Details: `demo/README.md`, "Access to the live demo".
 
 ## ⚠⚠⚠ PACKAGE LAYOUT SINCE 0.2.0 (2026-12-05, D-032): code lives in `src/merit_cxr/`, old paths are shims
 

@@ -150,7 +150,7 @@ export default function Home() {
             See what a three-class reading looks like.
           </h2>
           <p className="mt-4 max-w-xl text-paper/85">
-            Browse illustrative cases or upload chest X-rays when the inference service is available.
+            Browse illustrative cases to see the findings table and report format.
           </p>
           <Link
             href="/demo"

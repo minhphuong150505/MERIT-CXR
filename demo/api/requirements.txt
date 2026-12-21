@@ -6,3 +6,5 @@ httpx>=0.27
 python-multipart>=0.0.9
 
 redis>=5,<9
+# Burns the research-use label into Grad-CAM overlays (app/watermark.py).
+pillow>=10.3,<14

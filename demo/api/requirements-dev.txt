@@ -1,3 +1,5 @@
 -r requirements.txt
 pytest>=8
 ruff>=0.6
+# In-memory Redis for the invite/session tests; the lua extra runs the quota script.
+fakeredis[lua]>=2.26,<3

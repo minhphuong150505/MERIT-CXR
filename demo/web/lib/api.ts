@@ -1,9 +1,9 @@
 import type { Finding, FindingProbabilities, Label } from "./findings";
+import type { SessionState } from "./live-gate";
 
-export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000").replace(
-  /\/+$/,
-  "",
-);
+// Same-origin on purpose: next.config.ts rewrites /api/* to the demo API, so the HttpOnly,
+// SameSite=Strict invite session cookie is first-party and never crosses sites.
+export const API_BASE_URL = "";
 
 export type DemoStatus = {
   mode: "illustrative" | "remote";
@@ -11,6 +11,7 @@ export type DemoStatus = {
   message: string;
   max_upload_mb: number;
   accepted_types: string[];
+  image_review_provider?: string | null;
 };
 
 export type CaseSummary = {
@@ -129,6 +130,8 @@ export type ExplainResponse = {
   streams_used?: string[] | null;
   model_version: string | null;
   xai_version: string;
+  research_label?: string | null;
+  zero_attribution?: boolean | null;
 };
 
 export class ApiError extends Error {
@@ -145,10 +148,10 @@ export class ApiError extends Error {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, { ...init, cache: "no-store" });
+    response = await fetch(`${API_BASE_URL}${path}`, { ...init, cache: "no-store", credentials: "same-origin" });
   } catch {
     throw new ApiError(
-      `Could not reach the demo API at ${API_BASE_URL}. Is it running?`,
+      "Could not reach the demo API. Is it running?",
       null,
       "network",
     );
@@ -165,11 +168,23 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     }
     throw new ApiError(detail, response.status, code);
   }
+  if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
 
+const json = (body: unknown): RequestInit => ({
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+
 export const api = {
   status: (signal?: AbortSignal) => request<DemoStatus>("/api/status", { signal }),
+  session: (signal?: AbortSignal) => request<SessionState>("/api/session", { signal }),
+  openSession: (code: string) => request<SessionState>("/api/session", json({ code })),
+  acceptTerms: (version: string) =>
+    request<SessionState>("/api/session/terms", json({ version, accepted: true })),
+  endSession: () => request<void>("/api/session", { method: "DELETE" }),
   cases: (signal?: AbortSignal) => request<CaseSummary[]>("/api/cases", { signal }),
   case: (id: string, signal?: AbortSignal) =>
     request<CaseDetail>(`/api/cases/${encodeURIComponent(id)}`, { signal }),

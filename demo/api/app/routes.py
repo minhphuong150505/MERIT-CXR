@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import time
 from secrets import compare_digest
 
 import httpx
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
+from redis.exceptions import RedisError
 from starlette.datastructures import UploadFile
 from starlette.formparsers import MultiPartException, MultiPartParser
 
@@ -21,8 +23,13 @@ from .schemas import (
     CaseDetail,
     CaseSummary,
     ExplainResponse,
+    InviteCode,
+    SessionState,
     StatusResponse,
+    TermsAcceptance,
 )
+from .session import COOKIE_NAME, TERMS_VERSION, Session, client_ip
+from .watermark import RESEARCH_LABEL, stamp_research_label
 
 router = APIRouter(prefix="/api")
 
@@ -47,35 +54,150 @@ def _error(status: int, error: str, detail: str) -> JSONResponse:
     return JSONResponse(status_code=status, content={"error": error, "detail": detail})
 
 
+def _review_provider(body: dict) -> str | None:
+    value = body.get("image_review_provider")
+    if not isinstance(value, str):
+        return None
+    value = " ".join(value.split())
+    return value if 0 < len(value) <= 80 and value.isprintable() else None
+
+
 @router.get("/status", response_model=StatusResponse)
 async def status(request: Request) -> StatusResponse:
+    # Never echoes MERIT_INFERENCE_URL or any GPU detail beyond its state and review provider.
     settings = _settings(request)
-    live = settings.mode == "remote"
+    live = False
     message = ILLUSTRATIVE_MESSAGE
-    if live:
-        message = "Live inference is ready."
-        if settings.inference_token:
-            live = False
-            message = "The GPU service is offline."
-            try:
-                response = await gpu_request(request, "GET", "/readyz", timeout=2.0)
-                if response.status_code == 200 and response.json().get("status") == "ready":
+    provider = None
+    if settings.mode == "remote":
+        message = "The GPU service is offline."
+        try:
+            response = await gpu_request(request, "GET", "/readyz", timeout=2.0)
+            body = response.json()
+            provider = _review_provider(body)
+            if response.status_code == 200 and body.get("status") == "ready":
+                if provider:
                     live, message = True, "Live inference is ready."
-                elif response.status_code == 503:
-                    message = {
-                        "warming": "The GPU service is loading models.",
-                        "paused": "Live inference is paused on the training machine.",
-                        "error": "The GPU service could not load its models.",
-                    }.get(response.json().get("status"), message)
-            except (httpx.HTTPError, ValueError, AttributeError):
-                pass
+                else:
+                    message = "Live inference is off: the GPU service names no image review provider."
+            elif response.status_code == 503:
+                message = {
+                    "warming": "The GPU service is loading models.",
+                    "paused": "Live inference is paused on the training machine.",
+                    "error": "The GPU service could not load its models.",
+                }.get(body.get("status"), message)
+        except (httpx.HTTPError, ValueError, AttributeError):
+            pass
     return StatusResponse(
         mode=settings.mode,
         live_inference=live,
         message=message,
         max_upload_mb=settings.max_upload_bytes // (1024 * 1024),
         accepted_types=list(ACCEPTED_TYPES),
+        image_review_provider=provider,
     )
+
+
+def _session_state(session: Session | None) -> SessionState:
+    if session is None:
+        return SessionState(active=False, terms_version=TERMS_VERSION)
+    return SessionState(active=True, terms_version=TERMS_VERSION,
+                        terms_accepted=session.terms_accepted, expires_at=session.expires_at)
+
+
+def _no_store(response: Response) -> None:
+    response.headers["Cache-Control"] = "no-store"
+
+
+async def _current_session(request: Request) -> Session | None:
+    sessions = getattr(request.app.state, "sessions", None)
+    if sessions is None:
+        return None
+    return await sessions.resolve(request.cookies.get(COOKIE_NAME))
+
+
+@router.get("/session", response_model=SessionState)
+async def session_state(request: Request, response: Response) -> SessionState | JSONResponse:
+    _no_store(response)
+    try:
+        return _session_state(await _current_session(request))
+    except RedisError:
+        return _error(503, "session_unavailable", "Sign-in is temporarily unavailable.")
+
+
+@router.post("/session", response_model=SessionState)
+async def create_session(request: Request) -> SessionState | JSONResponse:
+    """Exchange an invite code for an 8-hour (at most) HttpOnly session cookie."""
+    state = request.app.state
+    if _settings(request).mode != "remote" or getattr(state, "sessions", None) is None:
+        return _error(503, "live_inference_unavailable", "The live demo is not enabled.")
+    try:
+        try:
+            ip = client_ip(request, _settings(request))
+        except ValueError:
+            ip = "unknown"
+        retry = await state.login_limiter.attempt(ip)
+        if retry:
+            return JSONResponse({"error": "rate_limited", "detail": f"Try again in {retry} seconds."},
+                                status_code=429, headers={"Retry-After": str(retry)})
+        try:
+            body = InviteCode.model_validate(await request.json())
+        except (ValueError, ValidationError):
+            body = None
+        invite = await state.invites.lookup(body.code) if body else None
+        if invite is None:
+            await state.login_limiter.failed()
+            # Same answer for unknown, expired and revoked codes.
+            return _error(401, "invalid_invite", "This invite code is not valid.")
+        session, token = await state.sessions.create(invite)
+    except RedisError:
+        return _error(503, "session_unavailable", "Sign-in is temporarily unavailable.")
+    response = JSONResponse(_session_state(session).model_dump(), headers={"Cache-Control": "no-store"})
+    response.set_cookie(COOKIE_NAME, token, max_age=max(1, session.expires_at - int(time.time())),
+                        path="/", secure=True, httponly=True, samesite="strict")
+    return response
+
+
+@router.post("/session/terms", response_model=SessionState)
+async def accept_terms(request: Request) -> SessionState | JSONResponse:
+    """Record, per session, which version of the research-use terms was accepted and when."""
+    try:
+        session = await _current_session(request)
+        if session is None:
+            return _error(401, "unauthorized", "An active invite session is required.")
+        try:
+            body = TermsAcceptance.model_validate(await request.json())
+        except (ValueError, ValidationError):
+            return _error(422, "invalid_terms", "Accept the current research-use terms.")
+        if body.version != TERMS_VERSION:
+            return _error(409, "terms_outdated", "The research-use terms changed. Reload the page.")
+        await request.app.state.sessions.accept_terms(session)
+    except RedisError:
+        return _error(503, "session_unavailable", "Sign-in is temporarily unavailable.")
+    return JSONResponse(SessionState(active=True, terms_version=TERMS_VERSION, terms_accepted=True,
+                                     expires_at=session.expires_at).model_dump(),
+                        headers={"Cache-Control": "no-store"})
+
+
+@router.delete("/session", status_code=204)
+async def end_session(request: Request) -> Response:
+    try:
+        session = await _current_session(request)
+        if session is not None:
+            await request.app.state.sessions.delete(session)
+    except RedisError:
+        pass
+    response = Response(status_code=204, headers={"Cache-Control": "no-store"})
+    response.delete_cookie(COOKIE_NAME, path="/", secure=True, httponly=True, samesite="strict")
+    return response
+
+
+def _require_session(request: Request) -> JSONResponse | None:
+    # The middleware in main.py authenticates; this is a second check in case a route is reached
+    # some other way (a new path alias, a middleware refactor).
+    if getattr(request.state, "session", None) is None:
+        return _error(401, "unauthorized", "An active invite session is required.")
+    return None
 
 
 @router.get("/cases", response_model=list[CaseSummary])
@@ -155,6 +277,8 @@ async def analyze(request: Request) -> JSONResponse | AnalyzeResult:
     settings = _settings(request)
     if settings.mode != "remote":
         return _error(503, "live_inference_unavailable", ILLUSTRATIVE_MESSAGE)
+    if denied := _require_session(request):
+        return denied
     if not request.headers.get("content-type", "").lower().startswith("multipart/form-data"):
         return _error(422, "missing_file", "A frontal chest X-ray is required.")
     parser = MultiPartParser(
@@ -229,6 +353,8 @@ async def explain(request: Request) -> JSONResponse | ExplainResponse:
     settings = _settings(request)
     if settings.mode != "remote":
         return _error(503, "live_inference_unavailable", ILLUSTRATIVE_MESSAGE)
+    if denied := _require_session(request):
+        return denied
     if not request.headers.get("content-type", "").lower().startswith("multipart/form-data"):
         return _error(422, "missing_file", "A frontal chest X-ray is required.")
     parser = MultiPartParser(
@@ -318,7 +444,12 @@ async def explain(request: Request) -> JSONResponse | ExplainResponse:
         return _error(502, "explanation_error", "The explanation service returned an unexpected error.")
 
     try:
-        return ExplainResponse.model_validate(upstream.json())
+        result = ExplainResponse.model_validate(upstream.json())
+        png, width, height, zero = stamp_research_label(result.heatmap_png_base64)
+        return result.model_copy(update={
+            "heatmap_png_base64": png, "width": width, "height": height,
+            "zero_attribution": zero, "research_label": RESEARCH_LABEL,
+        })
     except (ValueError, ValidationError):
         return _error(
             502,

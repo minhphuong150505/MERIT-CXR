@@ -173,6 +173,9 @@ class ExplainResponse(BaseModel):
     streams_used: list[str] | None = None
     model_version: str | None = None
     xai_version: str
+    # Set by demo/api after it burns the research-use label into the PNG.
+    research_label: str | None = None
+    zero_attribution: bool | None = None
 
     @field_validator("finding")
     @classmethod
@@ -208,6 +211,24 @@ class StatusResponse(BaseModel):
     message: str
     max_upload_mb: int
     accepted_types: list[str]
+    # Who reviews uploaded pixels before inference; reported by the GPU service, never guessed here.
+    image_review_provider: str | None = None
+
+
+class InviteCode(BaseModel):
+    code: str = Field(min_length=1, max_length=128)
+
+
+class TermsAcceptance(BaseModel):
+    version: str = Field(min_length=1, max_length=32)
+    accepted: Literal[True]
+
+
+class SessionState(BaseModel):
+    active: bool
+    terms_version: str
+    terms_accepted: bool = False
+    expires_at: int | None = None
 
 
 class ErrorBody(BaseModel):
