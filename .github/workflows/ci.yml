@@ -25,14 +25,15 @@ jobs:
       - name: Install CPU PyTorch and test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+          # Pinned to the last set that passed: torch 2.16 removed torch.jit.script, which timm 0.9.16 calls on import.
+          pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0 torchvision==0.29.2
           pip install \
             numpy pandas scipy scikit-learn omegaconf PyYAML Pillow \
             transformers==4.53.2 tokenizers==0.21.4 huggingface-hub==0.33.4 \
             timm==0.9.16 peft==0.15.2 accelerate==1.8.1 \
             einops iopath ftfy regex tqdm packaging nltk matplotlib scikit-image \
             pytest ruff
-          pip install -r demo/api/requirements.txt
+          pip install -r demo/api/requirements-dev.txt   # runtime deps + fakeredis for the invite-gate tests
           pip install --no-deps --no-build-isolation -e .
 
       - name: Ruff lint check
