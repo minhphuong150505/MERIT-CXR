@@ -63,9 +63,13 @@ def run_explain(model, frontal, lateral, *, finding: str, target_class: str, vie
     )
 
 
-def create_app(token: str, load_model, telemetry, *, require_review_consent: bool = False) -> FastAPI:
+def create_app(token: str, load_model, telemetry, *, require_review_consent: bool = False,
+               image_review_provider: str | None = None) -> FastAPI:
+    """``image_review_provider`` is reported by ``/readyz`` so the demo can name, in its consent
+    text, the service that receives the normalised pixels. It comes from the host's environment."""
     if not token:
         raise ValueError("MERIT_GPU_TOKEN is required")
+    image_review_provider = (image_review_provider or "").strip() or None
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -106,7 +110,10 @@ def create_app(token: str, load_model, telemetry, *, require_review_consent: boo
     @app.get("/readyz")
     async def readiness():
         state = app.state.state
-        return JSONResponse({"status": state}, status_code=200 if state == "ready" else 503)
+        body = {"status": state}
+        if image_review_provider:
+            body["image_review_provider"] = image_review_provider
+        return JSONResponse(body, status_code=200 if state == "ready" else 503)
 
     @app.get("/telemetry")
     async def hardware():
@@ -241,8 +248,13 @@ def sample_hardware() -> dict:
 
 
 def app_from_env() -> FastAPI:
+    paused = os.environ.get("MERIT_INFERENCE_PAUSED") == "1"
+    provider = os.environ.get("MERIT_IMAGE_REVIEW_PROVIDER", "").strip()
+    if not paused and not provider:
+        # Users consent to an image review by a named provider; without the name, no live service.
+        raise ValueError("MERIT_IMAGE_REVIEW_PROVIDER is required unless MERIT_INFERENCE_PAUSED=1")
     from .live_model import load_live_model
 
-    loader = None if os.environ.get("MERIT_INFERENCE_PAUSED") == "1" else load_live_model
+    loader = None if paused else load_live_model
     return create_app(os.environ["MERIT_GPU_TOKEN"], loader, sample_hardware,
-                      require_review_consent=True)
+                      require_review_consent=True, image_review_provider=provider or None)

@@ -65,7 +65,8 @@ export function ReportAttribution({
   return (
     <section
       aria-labelledby="report-xai-heading"
-      className="rounded-xl border border-line bg-surface p-5 shadow-card sm:p-6"
+      // select-none: the generated report's sentences are not meant to be copied out (HAI-DEF terms).
+      className="select-none rounded-xl border border-line bg-surface p-5 shadow-card sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4">
         <div>

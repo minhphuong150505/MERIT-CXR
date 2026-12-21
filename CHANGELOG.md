@@ -4,6 +4,22 @@ All notable changes to **MERIT-CXR** are documented in this file.
 
 ## [Unreleased]
 
+### Live demo access control (PhysioNet DUA, HAI-DEF)
+
+- **Invite-only live demo**: `demo/api` gates `/api/analyze` and `/api/explain` behind per-person invite codes
+  (`python -m app.invites create|list|revoke`; Redis keeps only an HMAC-SHA256 of each code) and signed 8-hour
+  `HttpOnly`/`Secure`/`SameSite=Strict` session cookies (`/api/session`), with per-IP and global rate limits and usage
+  counted per invite label. Remote mode now requires `MERIT_SESSION_SECRET` and `MERIT_INVITE_PEPPER`.
+- **Research-use terms**: `/demo/live` asks for an invite code, then a terms dialog linking the HAI-DEF Terms of Use and
+  Prohibited Use Policy; the session records the terms version and consent time. Public pages no longer promote the
+  live demo, apart from a small "Have an invite code?" link.
+- **Marked output**: "RESEARCH OUTPUT – NOT FOR CLINICAL USE" on live findings tables and reports, burnt server-side into
+  every Grad-CAM PNG; generated reports cannot be selected.
+- **Named image review**: the GPU service reads `MERIT_IMAGE_REVIEW_PROVIDER`, refuses to go live without it, and reports
+  it through `/readyz` -> `/api/status` into the consent text. `/api/status` no longer depends on, or reveals, the
+  inference URL.
+- **Same-origin API**: `demo/web` rewrites `/api/*` to `MERIT_API_ORIGIN` (replaces `NEXT_PUBLIC_API_BASE_URL`).
+
 ### Explainable AI (XAI) — Live Inference, API, GPU Service & Frontend
 
 - **Stage-1 Class-Specific Grad-CAM**: Added three-class target margin objective ($S_c = z_c - \max_{j \neq c} z_j$) in `merit_cxr.models.mhcac.explanation`, exact `PadToSquareGeometry` inverse projection for MedCLIP-Swin in `merit_cxr.explainability.projection`, and on-demand frontal MHCAC & lateral Swin-LoRA Grad-CAM in `merit_cxr.explainability.stage1_gradcam` with strict hook/state restoration and zero prediction mutation.

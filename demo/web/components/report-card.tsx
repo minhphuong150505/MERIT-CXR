@@ -1,3 +1,5 @@
+import { RESEARCH_OUTPUT_LABEL } from "@/lib/live-gate";
+
 export function ReportCard({
   text,
   illustrative,
@@ -8,7 +10,13 @@ export function ReportCard({
   modelVersion?: string | null;
 }) {
   return (
-    <article className="relative rounded-xl border border-line bg-surface p-6 shadow-card sm:p-8">
+    // select-none: a generated report is not meant to be copied out of the page (HAI-DEF terms).
+    <article className={`relative rounded-xl border border-line bg-surface p-6 shadow-card sm:p-8${illustrative ? "" : " select-none"}`}>
+      {illustrative ? null : (
+        <p className="-mx-6 -mt-6 mb-5 rounded-t-xl bg-ink px-4 py-1.5 text-center text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-paper sm:-mx-8 sm:-mt-8">
+          {RESEARCH_OUTPUT_LABEL}
+        </p>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-line-strong pb-4">
         <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">Report — FINDINGS</h3>
         {illustrative ? (

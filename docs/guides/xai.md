@@ -121,4 +121,4 @@ Verify:
 ### Deployment Checklist
 1. **GPU Server (`~/merit-cxr-live`)**: pull branch, restart `systemctl --user restart merit-cxr-inference`, confirm `/readyz` and `/explain` via Funnel (`tailscale funnel status`).
 2. **Railway (`demo/api`)**: deploy updated API; optionally tune `MERIT_EXPLAIN_TIMEOUT` (default `30`) and `MERIT_EXPLAIN_QUOTA_PER_MINUTE` (default `30`). Existing `MERIT_INFERENCE_URL`, `MERIT_INFERENCE_TOKEN`, `REDIS_URL`, and `MERIT_TRUST_RAILWAY_IP=1` require no breaking changes.
-3. **Vercel (`demo/web`)**: deploy updated frontend; `NEXT_PUBLIC_API_BASE_URL` continues pointing to the Railway API.
+3. **Vercel (`demo/web`)**: deploy updated frontend; `MERIT_API_ORIGIN` points the same-origin `/api/*` rewrite at the Railway API (it replaced `NEXT_PUBLIC_API_BASE_URL` with the invite gate).

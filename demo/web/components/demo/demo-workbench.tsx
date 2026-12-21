@@ -132,7 +132,7 @@ export function CasesWorkbench() {
   );
 }
 
-export function LiveWorkbench() {
+export function LiveWorkbench({ onAuthError }: { onAuthError?: () => void } = {}) {
   const [status, setStatus] = useState<DemoStatus | null>();
   const [selection, setSelection] = useState<Selection>({ kind: "none" });
   const heading = useRef<HTMLHeadingElement>(null);
@@ -186,6 +186,7 @@ export function LiveWorkbench() {
       setSelection({ ...next, result });
       revealResult(heading.current);
     }).catch((err: unknown) => {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) onAuthError?.();
       if (!request.signal.aborted) {
         setSelection({ ...next, error: messageOf(err) });
         revealResult(heading.current);
@@ -460,6 +461,7 @@ function ResultPanel({
             caption={`Fourteen findings for ${title ?? "this study"}, each Positive, Negative or Uncertain`}
             selectedFinding={isLiveResult ? selectedFinding?.name ?? null : null}
             onSelectFinding={isLiveResult ? handleSelectFinding : undefined}
+            researchOutput={!data.illustrative}
           />
 
           <div ref={xaiAnchorRef} className="scroll-mt-20">

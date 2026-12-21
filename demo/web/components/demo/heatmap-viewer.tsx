@@ -99,7 +99,8 @@ export function HeatmapViewer({
             for (let i = 3; i < pixels.length; i += 4) {
               if (pixels[i] > maxAlpha) maxAlpha = pixels[i];
             }
-            setZeroSensitivity(maxAlpha === 0);
+            // The API burns an opaque label band into the PNG, so prefer its pre-label measurement.
+            setZeroSensitivity(explanation.zero_attribution ?? maxAlpha === 0);
           }
 
           ctx.save();

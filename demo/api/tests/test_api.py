@@ -6,7 +6,7 @@ import pytest
 from app.config import Settings
 from app.schemas import CHEXPERT_FINDINGS
 
-from .conftest import JPEG_BYTES, PNG_BYTES
+from .conftest import JPEG_BYTES, PNG_BYTES, REMOTE_SECRETS
 
 LABELS = {"positive", "negative", "uncertain"}
 
@@ -156,12 +156,47 @@ def test_cors_allows_configured_origin():
 
 def test_remote_mode_needs_url():
     with pytest.raises(ValueError):
-        Settings(mode="remote")
+        Settings(mode="remote", **REMOTE_SECRETS)
+
+
+@pytest.mark.parametrize("missing", ["redis_url", "session_secret", "invite_pepper"])
+def test_remote_mode_needs_every_gate_secret(missing):
+    values = {**REMOTE_SECRETS, missing: None}
+    with pytest.raises(ValueError, match="remote needs"):
+        Settings(mode="remote", inference_url="http://gpu.test/analyze", **values)
+
+
+@pytest.mark.parametrize("missing", ["REDIS_URL", "MERIT_SESSION_SECRET", "MERIT_INVITE_PEPPER"])
+def test_remote_from_env_refuses_to_start_without_a_gate_secret(monkeypatch, missing):
+    monkeypatch.setenv("MERIT_DEMO_MODE", "remote")
+    monkeypatch.setenv("MERIT_INFERENCE_URL", "http://gpu.test/analyze")
+    monkeypatch.setenv("REDIS_URL", REMOTE_SECRETS["redis_url"])
+    monkeypatch.setenv("MERIT_SESSION_SECRET", REMOTE_SECRETS["session_secret"])
+    monkeypatch.setenv("MERIT_INVITE_PEPPER", REMOTE_SECRETS["invite_pepper"])
+    monkeypatch.delenv(missing)
+    with pytest.raises(ValueError, match=missing):
+        Settings.from_env()
+
+
+def test_remote_gate_secrets_must_be_long_and_distinct():
+    with pytest.raises(ValueError, match="at least 32"):
+        Settings(mode="remote", inference_url="http://gpu.test/analyze",
+                 **{**REMOTE_SECRETS, "session_secret": "short"})
+    with pytest.raises(ValueError, match="must differ"):
+        Settings(mode="remote", inference_url="http://gpu.test/analyze",
+                 **{**REMOTE_SECRETS, "invite_pepper": REMOTE_SECRETS["session_secret"]})
+
+
+def test_illustrative_mode_needs_no_gate_secrets():
+    assert Settings().mode == "illustrative"
 
 
 def test_from_env(monkeypatch):
     monkeypatch.setenv("MERIT_DEMO_MODE", "remote")
     monkeypatch.setenv("MERIT_INFERENCE_URL", "http://gpu.test/analyze")
+    monkeypatch.setenv("REDIS_URL", REMOTE_SECRETS["redis_url"])
+    monkeypatch.setenv("MERIT_SESSION_SECRET", REMOTE_SECRETS["session_secret"])
+    monkeypatch.setenv("MERIT_INVITE_PEPPER", REMOTE_SECRETS["invite_pepper"])
     monkeypatch.setenv("ALLOWED_ORIGINS", "https://a.example/, https://b.example")
     settings = Settings.from_env()
     assert settings.mode == "remote"
@@ -244,7 +279,8 @@ def test_remote_timeout_is_504(remote_client):
 
 
 def test_remote_status(remote_client):
-    client = remote_client()
+    client = remote_client(httpx.MockTransport(lambda _: httpx.Response(
+        200, json={"status": "ready", "image_review_provider": "Example Review Service"})))
     body = client.get("/api/status").json()
     assert body["mode"] == "remote"
     assert body["live_inference"] is True

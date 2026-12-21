@@ -86,3 +86,24 @@ def test_live_model_requires_a_sonnet_gateway(monkeypatch):
     monkeypatch.delenv("MERIT_SONNET_REVIEW_URL", raising=False)
     with pytest.raises(KeyError, match="MERIT_SONNET_REVIEW_URL"):
         load_live_model()
+
+
+def test_readiness_reports_the_configured_image_review_provider():
+    with TestClient(create_app("fixture-token", None, lambda: {},
+                               image_review_provider="  Example Review Service ")) as client:
+        body = client.get("/readyz", headers=AUTH).json()
+        assert body == {"status": "paused", "image_review_provider": "Example Review Service"}
+    with TestClient(create_app("fixture-token", None, lambda: {})) as client:
+        assert "image_review_provider" not in client.get("/readyz", headers=AUTH).json()
+
+
+def test_live_service_refuses_to_start_without_a_review_provider(monkeypatch):
+    import pytest
+
+    from merit_cxr.inference import live_server
+
+    monkeypatch.setenv("MERIT_GPU_TOKEN", "fixture-token")
+    monkeypatch.delenv("MERIT_INFERENCE_PAUSED", raising=False)
+    monkeypatch.setenv("MERIT_IMAGE_REVIEW_PROVIDER", "   ")
+    with pytest.raises(ValueError, match="MERIT_IMAGE_REVIEW_PROVIDER"):
+        live_server.app_from_env()

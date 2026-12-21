@@ -4,10 +4,20 @@ import type { ReactNode } from "react";
 import { ArrowRight } from "@/components/icons";
 import { ETHICS_URL } from "@/lib/site";
 
+// The live demo is invite-only, so public pages do not advertise it: only the live page itself
+// shows its tab, and the illustrative page keeps one small "Have an invite code?" line.
 const links = [
   { href: "/demo/cases", label: "Illustrative cases", mode: "cases" },
   { href: "/demo/live", label: "Live inference", mode: "live" },
 ] as const;
+
+export function InviteLine() {
+  return (
+    <p className="mt-10 text-center text-xs text-muted">
+      <Link href="/demo/live" className="underline underline-offset-2 hover:text-ink">Have an invite code?</Link>
+    </p>
+  );
+}
 
 export function DemoPageFrame({ mode, title, description, children }: {
   mode: "cases" | "live";
@@ -22,7 +32,7 @@ export function DemoPageFrame({ mode, title, description, children }: {
           <ArrowRight aria-hidden="true" className="size-4 rotate-180" /> All demos
         </Link>
         <ul className="flex flex-wrap gap-1.5">
-          {links.map((link) => (
+          {links.filter((link) => link.mode === "cases" || mode === "live").map((link) => (
             <li key={link.mode}>
               <Link href={link.href} aria-current={link.mode === mode ? "page" : undefined}
                 className={`inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold ${link.mode === mode
@@ -45,6 +55,7 @@ export function DemoPageFrame({ mode, title, description, children }: {
         <a href={ETHICS_URL} className="font-semibold underline underline-offset-2">Ethics statement</a>
       </aside>
       <div className="mt-7 sm:mt-9">{children}</div>
+      {mode === "cases" ? <InviteLine /> : null}
     </div>
   );
 }

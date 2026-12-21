@@ -3,12 +3,23 @@
 from __future__ import annotations
 
 import base64
+from io import BytesIO
 
 import httpx
 import pytest
+from PIL import Image
 
 from .conftest import JPEG_BYTES, PNG_BYTES
 from .test_api import _valid_result
+
+
+def _heatmap_png(size: tuple[int, int] = (448, 448), alpha: int = 160) -> bytes:
+    """A synthetic RGBA attribution map: transparent top half, coloured bottom half."""
+    image = Image.new("RGBA", size, (0, 0, 0, 0))
+    image.paste((230, 80, 20, alpha), (0, size[1] // 2, size[0], size[1]))
+    buffer = BytesIO()
+    image.save(buffer, format="PNG")
+    return buffer.getvalue()
 
 
 def _valid_explain_payload(
@@ -28,7 +39,7 @@ def _valid_explain_payload(
         "score": 0.87,
         "class_margin": 1.92,
         "probabilities": {"negative": 0.08, "positive": 0.87, "uncertain": 0.05},
-        "heatmap_png_base64": base64.b64encode(PNG_BYTES).decode("ascii"),
+        "heatmap_png_base64": base64.b64encode(_heatmap_png()).decode("ascii"),
         "width": 448,
         "height": 448,
         "streams_used": ["biovil", "pubmedclip", "swin"],
