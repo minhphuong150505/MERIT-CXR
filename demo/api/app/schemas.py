@@ -213,6 +213,8 @@ class StatusResponse(BaseModel):
     accepted_types: list[str]
     # Who reviews uploaded pixels before inference; reported by the GPU service, never guessed here.
     image_review_provider: str | None = None
+    # True only when the GPU service states that it sends no pixels to an external reviewer.
+    image_review_local: bool = False
 
 
 class InviteCode(BaseModel):

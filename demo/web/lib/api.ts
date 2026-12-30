@@ -12,6 +12,7 @@ export type DemoStatus = {
   max_upload_mb: number;
   accepted_types: string[];
   image_review_provider?: string | null;
+  image_review_local?: boolean;
 };
 
 export type CaseSummary = {

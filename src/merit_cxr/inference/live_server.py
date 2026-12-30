@@ -6,6 +6,7 @@ import asyncio
 import logging
 import os
 from contextlib import asynccontextmanager, suppress
+from functools import partial
 from secrets import compare_digest
 
 from fastapi import FastAPI, Request
@@ -64,12 +65,15 @@ def run_explain(model, frontal, lateral, *, finding: str, target_class: str, vie
 
 
 def create_app(token: str, load_model, telemetry, *, require_review_consent: bool = False,
-               image_review_provider: str | None = None) -> FastAPI:
+               image_review_provider: str | None = None, local_review: bool = False) -> FastAPI:
     """``image_review_provider`` is reported by ``/readyz`` so the demo can name, in its consent
-    text, the service that receives the normalised pixels. It comes from the host's environment."""
+    text, the service that receives the normalised pixels. It comes from the host's environment.
+    ``local_review`` reports instead that no external service receives them."""
     if not token:
         raise ValueError("MERIT_GPU_TOKEN is required")
     image_review_provider = (image_review_provider or "").strip() or None
+    if local_review and (image_review_provider or require_review_consent):
+        raise ValueError("Local image review has no external provider or consent")
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -113,6 +117,8 @@ def create_app(token: str, load_model, telemetry, *, require_review_consent: boo
         body = {"status": state}
         if image_review_provider:
             body["image_review_provider"] = image_review_provider
+        if local_review:
+            body["image_review"] = "local"
         return JSONResponse(body, status_code=200 if state == "ready" else 503)
 
     @app.get("/telemetry")
@@ -249,12 +255,18 @@ def sample_hardware() -> dict:
 
 def app_from_env() -> FastAPI:
     paused = os.environ.get("MERIT_INFERENCE_PAUSED") == "1"
-    provider = os.environ.get("MERIT_IMAGE_REVIEW_PROVIDER", "").strip()
-    if not paused and not provider:
+    external = os.environ.get("MERIT_EXTERNAL_IMAGE_REVIEW", "1").strip()
+    if external not in ("0", "1"):
+        raise ValueError("MERIT_EXTERNAL_IMAGE_REVIEW must be 0 or 1")
+    local_review = external == "0"
+    # With the external review off, a leftover provider name must not reach the consent text.
+    provider = "" if local_review else os.environ.get("MERIT_IMAGE_REVIEW_PROVIDER", "").strip()
+    if not paused and not local_review and not provider:
         # Users consent to an image review by a named provider; without the name, no live service.
         raise ValueError("MERIT_IMAGE_REVIEW_PROVIDER is required unless MERIT_INFERENCE_PAUSED=1")
     from .live_model import load_live_model
 
-    loader = None if paused else load_live_model
+    loader = None if paused else partial(load_live_model, external_review=not local_review)
     return create_app(os.environ["MERIT_GPU_TOKEN"], loader, sample_hardware,
-                      require_review_consent=True, image_review_provider=provider or None)
+                      require_review_consent=not local_review, image_review_provider=provider or None,
+                      local_review=local_review)

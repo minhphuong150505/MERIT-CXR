@@ -107,3 +107,25 @@ def test_live_service_refuses_to_start_without_a_review_provider(monkeypatch):
     monkeypatch.setenv("MERIT_IMAGE_REVIEW_PROVIDER", "   ")
     with pytest.raises(ValueError, match="MERIT_IMAGE_REVIEW_PROVIDER"):
         live_server.app_from_env()
+
+
+def test_external_review_can_be_switched_off_explicitly(monkeypatch):
+    import pytest
+
+    from merit_cxr.inference import live_model, live_server
+
+    seen = {}
+    monkeypatch.setattr(live_model, "load_live_model", lambda **kwargs: seen.update(kwargs) or object())
+    monkeypatch.setenv("MERIT_GPU_TOKEN", "fixture-token")
+    monkeypatch.delenv("MERIT_INFERENCE_PAUSED", raising=False)
+    monkeypatch.setenv("MERIT_IMAGE_REVIEW_PROVIDER", "Leftover Provider")
+    monkeypatch.setenv("MERIT_EXTERNAL_IMAGE_REVIEW", "0")
+    with TestClient(live_server.app_from_env()) as client:
+        body = client.get("/readyz", headers=AUTH).json()
+        assert body["image_review"] == "local"
+        assert "image_review_provider" not in body
+    assert seen == {"external_review": False}
+
+    monkeypatch.setenv("MERIT_EXTERNAL_IMAGE_REVIEW", "off")
+    with pytest.raises(ValueError, match="MERIT_EXTERNAL_IMAGE_REVIEW"):
+        live_server.app_from_env()

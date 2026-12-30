@@ -21,7 +21,8 @@ inside this directory.**
   `MERIT_SESSION_SECRET`, `MERIT_INVITE_PEPPER`; `/api/analyze` + `/api/explain` need a session from an invite code
   (`python -m app.invites`). The GPU service needs `MERIT_IMAGE_REVIEW_PROVIDER`. Never commit a real invite code, never
   put a real name in a label, never use Vercel Authentication as the gate (Hobby plan). Web calls same-origin `/api/*`
-  rewritten to `MERIT_API_ORIGIN`. Details: `demo/README.md`, "Access to the live demo".
+  rewritten to `MERIT_API_ORIGIN`. Since 2026-12-30 the host runs with `MERIT_EXTERNAL_IMAGE_REVIEW=0` (user decision:
+  no Sonnet review, local guards only) and serves a tailnet-only copy from `~/merit-cxr-demo-local` (port 8444). Details: `demo/README.md`, "Access to the live demo".
 
 ## ⚠⚠⚠ PACKAGE LAYOUT SINCE 0.2.0 (2026-12-05, D-032): code lives in `src/merit_cxr/`, old paths are shims
 

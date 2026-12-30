@@ -69,14 +69,17 @@ async def status(request: Request) -> StatusResponse:
     live = False
     message = ILLUSTRATIVE_MESSAGE
     provider = None
+    local_review = False
     if settings.mode == "remote":
         message = "The GPU service is offline."
         try:
             response = await gpu_request(request, "GET", "/readyz", timeout=2.0)
             body = response.json()
             provider = _review_provider(body)
+            # Explicit "local" from the GPU: no external service receives the pixels.
+            local_review = provider is None and body.get("image_review") == "local"
             if response.status_code == 200 and body.get("status") == "ready":
-                if provider:
+                if provider or local_review:
                     live, message = True, "Live inference is ready."
                 else:
                     message = "Live inference is off: the GPU service names no image review provider."
@@ -95,6 +98,7 @@ async def status(request: Request) -> StatusResponse:
         max_upload_mb=settings.max_upload_bytes // (1024 * 1024),
         accepted_types=list(ACCEPTED_TYPES),
         image_review_provider=provider,
+        image_review_local=local_review,
     )
 
 

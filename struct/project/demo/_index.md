@@ -52,7 +52,8 @@ ngày tạo/hết hạn, cờ thu hồi, số lần dùng theo nhãn. `api/app/s
 + bản ghi phiên trong Redis, giới hạn đăng nhập theo IP (key là HMAC của IP) và trần lỗi toàn cục.
 `api/app/watermark.py`: in nhãn "RESEARCH OUTPUT - NOT FOR CLINICAL USE" vào PNG Grad-CAM. `/api/status` không trả
 `MERIT_INFERENCE_URL`; trả `image_review_provider` do máy GPU báo (`MERIT_IMAGE_REVIEW_PROVIDER`, đọc trong
-`src/merit_cxr/inference/live_server.py`). Web gọi `/api/*` cùng origin, `next.config.ts` rewrite tới `MERIT_API_ORIGIN`.
+`src/merit_cxr/inference/live_server.py`), hoặc `image_review_local=true` khi máy GPU đặt `MERIT_EXTERNAL_IMAGE_REVIEW=0`
+(tắt Sonnet, chỉ còn bộ kiểm tra tại chỗ). Web gọi `/api/*` cùng origin, `next.config.ts` rewrite tới `MERIT_API_ORIGIN`.
 
 ## Children
 

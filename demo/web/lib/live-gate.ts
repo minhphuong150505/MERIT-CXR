@@ -33,12 +33,16 @@ export const TERMS_POINTS = [
   "I will not share my invite code or this session with anyone.",
 ] as const;
 
-/** Name of the image-review provider for the consent sentence; never guessed on the client. */
-export function reviewConsentText(provider: string, withLateral: boolean): string {
+/** Consent sentence: names the configured provider, or (null) says the review is local. Never guessed. */
+export function reviewConsentText(provider: string | null, withLateral: boolean): string {
   return (
     "I confirm the images contain no identifiable patient information" +
     (withLateral ? " and come from the same exam" : "") +
-    `. I agree that normalized image pixels, without file metadata, may be sent to ${provider} to ` +
-    "check the view and orientation. The output is for research only."
+    (provider
+      ? `. I agree that normalized image pixels, without file metadata, may be sent to ${provider} to ` +
+        "check the view and orientation."
+      : ". The view and orientation are checked by this service's own models; images are not sent to " +
+        "an external review service.") +
+    " The output is for research only."
   );
 }

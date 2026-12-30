@@ -20,6 +20,13 @@ test("consent names the configured review provider and says only normalized pixe
   assert.doesNotMatch(text, /an external AI service/);
 });
 
+test("consent says nothing leaves for review when the review is local", () => {
+  const text = reviewConsentText(null, false);
+  assert.match(text, /not sent to an external review service/);
+  assert.match(text, /no identifiable patient information/);
+  assert.doesNotMatch(text, /may be sent|null/);
+});
+
 test("session calls are same-origin JSON requests with credentials", async (t) => {
   const seen = [];
   t.mock.method(globalThis, "fetch", async (url, request) => {
