@@ -86,9 +86,10 @@ export function DropZone({
   const [frontal, setFrontal] = useState<UploadView>();
   const [lateral, setLateral] = useState<UploadView>();
   const [consent, setConsent] = useState(false);
-  // The API reports live only when the GPU names its image-review provider; check again here.
+  // The API reports live only when the GPU names its review provider or states that review is local.
   const provider = state.kind === "ready" ? state.status.image_review_provider : null;
-  const live = state.kind === "ready" && state.status.live_inference && Boolean(provider);
+  const localReview = state.kind === "ready" && !provider && state.status.image_review_local === true;
+  const live = state.kind === "ready" && state.status.live_inference && (Boolean(provider) || localReview);
   const maxMb = state.kind === "ready" ? state.status.max_upload_mb : 10;
   const message = state.kind === "ready" ? state.status.message
     : state.kind === "loading" ? "Checking whether live inference is available…"
@@ -97,7 +98,7 @@ export function DropZone({
   return (
     <form onSubmit={(event) => {
       event.preventDefault();
-      if (live && consent && frontal && !busy) onFile({ frontal, lateral, externalReviewConsent: consent });
+      if (live && consent && frontal && !busy) onFile({ frontal, lateral, externalReviewConsent: consent && Boolean(provider) });
     }} className="space-y-3">
       {live ? null : (
         <p className="flex gap-2 rounded-xl bg-paper-2 p-3 text-sm text-ink-2" aria-live="polite">
@@ -114,8 +115,8 @@ export function DropZone({
           onChange={(event) => setConsent(event.target.checked)} disabled={!live || busy}
           className="mt-0.5 size-4 shrink-0 accent-[#0f5257]" />
         <label htmlFor={consentId} className="text-xs leading-5 text-ink-2">
-          {provider
-            ? reviewConsentText(provider, Boolean(lateral))
+          {provider || localReview
+            ? reviewConsentText(provider ?? null, Boolean(lateral))
             : "Uploads are unavailable until the GPU service names its image review provider."}
         </label>
       </div>

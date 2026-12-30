@@ -269,11 +269,18 @@ def load_predictor() -> UploadedStudyModel:
     return predict
 
 
-def load_live_model() -> LiveInference:
+def load_live_model(*, external_review: bool = True) -> LiveInference:
+    """``external_review=False`` keeps the local view and orientation guards and sends no pixels out."""
     from .orientation_guard import load_orientation_guard
-    from .sonnet_review import SonnetReviewer
 
-    review_image = SonnetReviewer(os.environ["MERIT_SONNET_REVIEW_URL"], os.environ["MERIT_SONNET_REVIEW_API_KEY"])
+    review_image = None
+    if external_review:
+        from .sonnet_review import SonnetReviewer
+
+        review_image = SonnetReviewer(os.environ["MERIT_SONNET_REVIEW_URL"],
+                                      os.environ["MERIT_SONNET_REVIEW_API_KEY"])
+    else:
+        logger.warning("External image review is off; only the local view and orientation guards run")
     research_pilot = os.environ.get("MERIT_PUBLIC_RESEARCH_PILOT") == "1"
     if research_pilot:
         logger.warning("Research pilot enabled with provisional projection thresholds")

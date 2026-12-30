@@ -274,6 +274,16 @@ def test_live_stays_off_when_gpu_names_no_review_provider(remote_client):
     assert "review provider" in body["message"]
 
 
+@pytest.mark.parametrize(("review", "live"), [("local", True), ("external", False), (True, False)])
+def test_live_without_a_provider_needs_an_explicit_local_review(remote_client, review, live):
+    transport = httpx.MockTransport(
+        lambda request: httpx.Response(200, json={"status": "ready", "image_review": review}))
+    body = remote_client(transport, session=False).get("/api/status").json()
+    assert body["live_inference"] is live
+    assert body["image_review_local"] is live
+    assert body["image_review_provider"] is None
+
+
 def test_illustrative_status_has_no_provider(client):
     assert client.get("/api/status").json()["image_review_provider"] is None
 

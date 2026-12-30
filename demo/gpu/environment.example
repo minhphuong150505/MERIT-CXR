@@ -9,6 +9,8 @@ MERIT_PRETRAINED_GUARD_DIR=
 MERIT_PRETRAINED_GUARD_REPORT=
 MERIT_ORIENTATION_GUARD=
 MERIT_ORIENTATION_GUARD_REPORT=
+# 0 = no external image review: only the local view/orientation guards run, no pixels leave the host.
+MERIT_EXTERNAL_IMAGE_REVIEW=1
 MERIT_SONNET_REVIEW_URL=
 MERIT_SONNET_REVIEW_API_KEY=
 # Name of the provider behind MERIT_SONNET_REVIEW_URL, shown in the upload consent text.

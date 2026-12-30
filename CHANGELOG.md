@@ -4,6 +4,11 @@ All notable changes to **MERIT-CXR** are documented in this file.
 
 ## [Unreleased]
 
+### Live demo: optional external image review
+
+- `MERIT_EXTERNAL_IMAGE_REVIEW=0` on the GPU service switches the Sonnet image review off (default stays on). Local view
+  and orientation guards still run; `/readyz` and `/api/status` report a local review and the consent text says so.
+
 ### Live demo access control (PhysioNet DUA, HAI-DEF)
 
 - **Invite-only live demo**: `demo/api` gates `/api/analyze` and `/api/explain` behind per-person invite codes

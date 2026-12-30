@@ -97,6 +97,7 @@ Interactive docs: <http://localhost:8000/docs>.
 | `MERIT_SESSION_SECRET` | api | — | required in `remote` mode, >= 32 random chars: signs session cookies |
 | `MERIT_INVITE_PEPPER` | api | — | required in `remote` mode, >= 32 random chars, different from the session secret: HMAC key for invite codes |
 | `MERIT_IMAGE_REVIEW_PROVIDER` | gpu | — | name of the image-review provider, shown in the consent text; the GPU service refuses to go live without it |
+| `MERIT_EXTERNAL_IMAGE_REVIEW` | gpu | `1` | `0` switches the external (Sonnet) image review off: only the local guards run and no provider name is needed |
 | `MERIT_API_ORIGIN` | web | `http://localhost:8000` | server-side rewrite target for `/api/*` (read at build time). Replaces `NEXT_PUBLIC_API_BASE_URL`, which is no longer read |
 
 Generate the two API secrets with `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
@@ -120,6 +121,14 @@ Deploy `api/` to Railway and `web/` to Vercel using their existing project roots
   Deployments** before deploying with `MERIT_DASHBOARD_ENABLED=1`. Configure
   `MERIT_MONITOR_API_URL` to the Railway base URL and `MERIT_MONITOR_TOKEN` to the matching
   Railway secret. Open `/monitor` after signing in.
+
+### Private copy on the training machine
+
+Since 2026-12-30 the training machine also runs the whole demo in `~/merit-cxr-demo-local`
+(`docker-compose.yml`: Redis 6390, API 8012, web 3100, all on 127.0.0.1), published by
+`tailscale serve --https=8444` to the tailnet only. Never enable Funnel for 8444. It still needs an
+invite code: `docker compose exec api python -m app.invites create --label <slug>`. After a change,
+pull `repo/`, rebuild `api` and run the web build again (`MERIT_API_ORIGIN=http://127.0.0.1:8012`).
 
 ## Access to the live demo
 

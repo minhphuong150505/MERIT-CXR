@@ -48,9 +48,11 @@ Set `MERIT_IMAGE_REVIEW_PROVIDER` to the name of the provider behind that gatewa
 
 The upload form requests consent for external review. Both images must pass the local view and orientation checks before the service sends each normalized image, encoded without metadata, to `claude-sonnet-5-5`. Remove visible identifiers before upload. The model must confirm the requested view and upright orientation. A gateway error or invalid response stops report generation. The public demo returns the generated draft directly as research output.
 
+Set `MERIT_EXTERNAL_IMAGE_REVIEW=0` to switch this review off. The local view and orientation guards still run, no pixels are sent to a gateway, the gateway and provider variables are ignored, and `/readyz` reports `"image_review": "local"` so the consent text says so. The review was also the check for oblique views, so with `MERIT_PUBLIC_RESEARCH_PILOT=1` more oblique images can pass. The default is `1`.
+
 ## Public research pilot
 
-Set `MERIT_PUBLIC_RESEARCH_PILOT=1` only for the approved research demo using the pretrained guard. It uses the provisional BiomedCLIP and CXR-View thresholds of 0.90, which can admit oblique views. Keep the orientation report, Sonnet review and consent configured. Deploy the consent-enabled frontend and API before unpausing the GPU service. Set the pilot variable to 0 to restore the projection holdout requirement.
+Set `MERIT_PUBLIC_RESEARCH_PILOT=1` only for the approved research demo using the pretrained guard. It uses the provisional BiomedCLIP and CXR-View thresholds of 0.90, which can admit oblique views. Keep the orientation report configured, and the Sonnet review and consent unless the external review is switched off. Deploy the consent-enabled frontend and API before unpausing the GPU service. Set the pilot variable to 0 to restore the projection holdout requirement.
 
 ## Model artifacts
 
