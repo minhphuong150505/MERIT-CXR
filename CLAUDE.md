@@ -145,6 +145,7 @@ improves the reports. D-031 unchanged. Details: every flag of the 2026-11-30 PAP
 PAPERR1 - PAPER isolates R1 without context. New opt-in: `--cue-override*` also accepts `--cue-rule paper_thresholds` with an npz
 from `scripts/r1_eq22_cues.py` (copies the R1 recipe bit for bit, refits Eq. 22 on val PL; `load_override` refuses an npz built for
 the other rule). Rule fixed beforehand, results: `docs/handoff/plan-2026-12-04-stage2-paper-r1.md`.
+✅ **Reviewer-response queue DONE 2026-12-28 (`~/rq_*_20261220/`, `~/rev*_20261220/`, report `docs/results/review_experiments_2026-12-30.md`):** B1 (= PAPER + context lines only) - PAPER BERTScore +0.0984 [+0.0926, +0.1040], CheXbert micro F1-14 +0.0599, i.e. **the context lines carry almost all of OFFCTX - PAPER**; cutpoints + `oracle_mix` (B2 - B1) CheXbert +0.0135 [+0.0053, +0.0220], below NB; LR 3e-4 vs 1e-4 within noise. Full-budget Stage-2 seed pair (OFFCTX s17 - s16): BERTScore +0.0017, CheXbert micro +0.0075 (~ R1's share). Stage-1 OFF 3 seeds: wF1 0.7753 +- 0.0032, F1-5 0.6566 +- 0.0058 (R1 not refitted on s17/s18). Patient bootstrap leaves every verdict unchanged; PAPER is no better than copying the prior FINDINGS. D2 on test +0.0182 [+0.0090, +0.0252] is conditional only (val D2 failed first). D-031 unchanged.
 ⚠ The `mimic_cxr_full.yaml` edit changes its size/mtime, so in a checkout that pulls it the Stage-2
 `cohort_id` and the `oracle_mix` draw change (the mtime trap below); the user accepted this.
 ✅ **Verified on the training host 2026-11-27** (`~/d029check_20261127/`, fresh clone of `53b86b2` at
